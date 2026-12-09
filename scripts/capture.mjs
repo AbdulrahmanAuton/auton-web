@@ -12,6 +12,8 @@ const OUT = process.env.OUT || 'captures';
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const dark = args.includes('--dark'), phone = args.includes('--phone');
+// --extras-first: dark and phone only for the first screen of each flow (keeps the review set small).
+const extrasFirst = args.includes('--extras-first');
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const browser = await chromium.launch();
@@ -23,41 +25,47 @@ const screens = (await p0.evaluate(() => window.__SCREENS)).filter((s) => !only 
 await ctx0.close();
 
 const out = [];
-const variants = [];
-for (const lang of ['en', 'ar']) {
-  variants.push({ lang, theme: 'light', w: 1440, h: 900 });
-  if (dark) variants.push({ lang, theme: 'dark', w: 1440, h: 900 });
-  if (phone) variants.push({ lang, theme: 'light', w: 390, h: 844 });
-}
-let n = 0, failed = 0;
-for (const s of screens) {
-  for (const state of [null, ...(s.states || [])]) {
-    for (const v of variants) {
-      const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
-      await ctx.addInitScript(([lang, theme, as]) => {
-        localStorage.setItem('auton-lang', lang); localStorage.setItem('auton-theme', theme);
-        if (as !== 'signed-out') localStorage.setItem('auton-session', JSON.stringify({ personId: as, orgId: 'org_rf' }));
-        else localStorage.removeItem('auton-session');
-      }, [v.lang, v.theme, s.as || 'p_noura']);
-      const page = await ctx.newPage();
-      const errors = [];
-      page.on('pageerror', (e) => errors.push(String(e)));
-      const url = `${BASE}${s.path}${state ? (s.path.includes('?') ? '&' : '?') + 'state=' + state : ''}`;
-      const dir = `${OUT}/${s.segment}/${s.flow}`;
-      mkdirSync(dir, { recursive: true });
-      const file = `${dir}/${String(s.order ?? 0).padStart(2, '0')}-${slug(s.title.en)}${state ? '-' + state : ''}-${v.lang}-${v.theme}${v.w < 600 ? '-phone' : ''}.jpg`;
-      try {
-        await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 });
-        await page.waitForTimeout(state === 'loading' ? 300 : 900);
-        if (s.click) { await page.click(typeof s.click === 'string' ? s.click : s.click[v.lang], { timeout: 5000 }); await page.waitForTimeout(700); }
-        await page.screenshot({ path: file, type: 'jpeg', quality: 82 });
-        out.push({ ...s, state, lang: v.lang, theme: v.theme, phone: v.w < 600, file, errors });
-        n++;
-      } catch (e) { failed++; console.error(`failed ${url}: ${e.message.split('\n')[0]}`); }
-      await ctx.close();
-    }
+const variantsFor = (full) => {
+  const v = [];
+  for (const lang of ['en', 'ar']) {
+    v.push({ lang, theme: 'light', w: 1440, h: 900 });
+    if (full && (dark || extrasFirst)) v.push({ lang, theme: 'dark', w: 1440, h: 900 });
+    if (full && (phone || extrasFirst)) v.push({ lang, theme: 'light', w: 390, h: 844 });
   }
+  return v;
+};
+const firstOfFlow = new Set();
+for (const s of [...screens].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))) if (!firstOfFlow.has(s.flow)) firstOfFlow.add(s.flow) && (s._first = true);
+let n = 0, failed = 0;
+const tasks = [];
+for (const s of screens) for (const state of [null, ...(s.states || [])]) for (const v of variantsFor(!state && (!extrasFirst || s._first))) tasks.push({ s, state, v });
+const WORKERS = Number(process.env.WORKERS || 4);
+async function run({ s, state, v }) {
+  const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+  await ctx.addInitScript(([lang, theme, as]) => {
+    localStorage.setItem('auton-lang', lang); localStorage.setItem('auton-theme', theme);
+    if (as !== 'signed-out') localStorage.setItem('auton-session', JSON.stringify({ personId: as, orgId: 'org_rf' }));
+    else localStorage.removeItem('auton-session');
+  }, [v.lang, v.theme, s.as || 'p_noura']);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  const url = `${BASE}${s.path}${state ? (s.path.includes('?') ? '&' : '?') + 'state=' + state : ''}`;
+  const dir = `${OUT}/${s.segment}/${s.flow}`;
+  mkdirSync(dir, { recursive: true });
+  const file = `${dir}/${String(s.order ?? 0).padStart(2, '0')}-${slug(s.title.en)}${state ? '-' + state : ''}-${v.lang}-${v.theme}${v.w < 600 ? '-phone' : ''}.jpg`;
+  try {
+    await page.goto(url, { waitUntil: 'networkidle', timeout: 25000 });
+    await page.waitForTimeout(state === 'loading' ? 300 : 900);
+    if (s.click) { await page.click(typeof s.click === 'string' ? s.click : s.click[v.lang], { timeout: 5000 }); await page.waitForTimeout(700); }
+    await page.screenshot({ path: file, type: 'jpeg', quality: 82 });
+    out.push({ ...s, state, lang: v.lang, theme: v.theme, phone: v.w < 600, file, errors });
+    n++;
+  } catch (e) { failed++; console.error(`failed ${url} (${v.lang}${v.w < 600 ? ' phone' : ''}): ${e.message.split('\n')[0]}`); }
+  await ctx.close();
 }
+let next = 0;
+await Promise.all(Array.from({ length: WORKERS }, async () => { while (next < tasks.length) { const t = tasks[next++]; await run(t); if ((n + failed) % 100 === 0) console.log(`${n + failed} of ${tasks.length}`); } }));
 await browser.close();
 // Merge with earlier runs (other flows), replacing entries for the flows captured now.
 let prev = [];
