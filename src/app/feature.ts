@@ -42,7 +42,7 @@ export type Screen = {
   as?: string;             // person id to view as (defaults to p_noura, admin)
   states?: ForcedState[];  // extra states to capture besides the default
   /** Optional: CSS selector to click before capturing (open a dialog or sheet). */
-  click?: string;
+  click?: string | { en: string; ar: string };
   order?: number;
   /** Requirement segment when it differs from the feature's (M1 lives in auth but belongs to member). */
   segment?: Feature['segment'];

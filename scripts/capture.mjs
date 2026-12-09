@@ -5,9 +5,10 @@
 //   npm run capture -- --only A2,P4    some flows
 //   --dark  also capture dark theme   --phone  also a 390x844 capture
 import { chromium } from 'playwright';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = process.env.BASE || 'http://localhost:5500';
+const OUT = process.env.OUT || 'captures';
 const args = process.argv.slice(2);
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
 const dark = args.includes('--dark'), phone = args.includes('--phone');
@@ -42,14 +43,14 @@ for (const s of screens) {
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e)));
       const url = `${BASE}${s.path}${state ? (s.path.includes('?') ? '&' : '?') + 'state=' + state : ''}`;
-      const dir = `captures/${s.segment}/${s.flow}`;
+      const dir = `${OUT}/${s.segment}/${s.flow}`;
       mkdirSync(dir, { recursive: true });
-      const file = `${dir}/${String(s.order ?? 0).padStart(2, '0')}-${slug(s.title.en)}${state ? '-' + state : ''}-${v.lang}-${v.theme}${v.w < 600 ? '-phone' : ''}.png`;
+      const file = `${dir}/${String(s.order ?? 0).padStart(2, '0')}-${slug(s.title.en)}${state ? '-' + state : ''}-${v.lang}-${v.theme}${v.w < 600 ? '-phone' : ''}.jpg`;
       try {
         await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 });
         await page.waitForTimeout(state === 'loading' ? 300 : 900);
-        if (s.click) { await page.click(s.click, { timeout: 5000 }); await page.waitForTimeout(700); }
-        await page.screenshot({ path: file });
+        if (s.click) { await page.click(typeof s.click === 'string' ? s.click : s.click[v.lang], { timeout: 5000 }); await page.waitForTimeout(700); }
+        await page.screenshot({ path: file, type: 'jpeg', quality: 82 });
         out.push({ ...s, state, lang: v.lang, theme: v.theme, phone: v.w < 600, file, errors });
         n++;
       } catch (e) { failed++; console.error(`failed ${url}: ${e.message.split('\n')[0]}`); }
@@ -58,5 +59,9 @@ for (const s of screens) {
   }
 }
 await browser.close();
-writeFileSync('captures/index.json', JSON.stringify(out, null, 1));
+// Merge with earlier runs (other flows), replacing entries for the flows captured now.
+let prev = [];
+try { prev = JSON.parse(readFileSync(`${OUT}/index.json`, 'utf8')); } catch { /* first run */ }
+const done = new Set(out.map((o) => o.flow));
+writeFileSync(`${OUT}/index.json`, JSON.stringify([...prev.filter((o) => !done.has(o.flow)), ...out], null, 1));
 console.log(`${n} screenshots, ${failed} failed, ${out.filter((o) => o.errors.length).length} with page errors`);

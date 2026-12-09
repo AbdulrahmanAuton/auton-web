@@ -72,7 +72,7 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
           <UserMenu
             locale={lang} name={bi(user.name)} detail={user.email}
             onProfile={() => nav('/me')} onDeputy={() => nav('/me/deputy')}
-            onSignOut={() => { signOut(); nav('/sign-in'); }}
+            onSignOut={() => { signOut(); nav('/signed-out'); }}
             items={[
               { id: 'theme', label: theme === 'dark' ? t('Light theme', 'المظهر الفاتح') : t('Dark theme', 'المظهر الداكن'), icon: theme === 'dark' ? Sun : Moon, onSelect: () => setTheme(theme === 'dark' ? 'light' : 'dark') },
               { id: 'lang', label: lang === 'ar' ? 'English' : 'العربية', icon: Languages, onSelect: () => setLang(lang === 'ar' ? 'en' : 'ar') },

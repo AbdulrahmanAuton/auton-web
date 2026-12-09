@@ -11,7 +11,7 @@ type Session = {
   /** Effective roles of the signed-in person (everyone is also a business user). */
   roles: Role[];
   has: (...r: Role[]) => boolean;
-  signIn: (personId?: string, next?: string) => void;
+  signIn: (personId?: string, next?: string, orgId?: string) => void;
   signOut: () => void;
   /** Demo only: view the console as another person. */
   switchPerson: (personId: string) => void;
@@ -35,7 +35,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user, roles, orgs: ORGS,
       org: ORGS.find((o) => o.id === state.orgId) ?? ORGS[0],
       has: (...r) => r.some((x) => roles.includes(x)),
-      signIn: (personId = 'p_noura', next) => { save({ ...state, personId }); if (next) window.history.replaceState(null, '', next); },
+      signIn: (personId = 'p_noura', next, orgId) => { save({ ...state, personId, orgId: orgId ?? state.orgId }); if (next) window.history.replaceState(null, '', next); },
       signOut: () => save({ ...state, personId: null }),
       switchPerson: (personId) => save({ ...state, personId }),
       switchOrg: (orgId) => save({ ...state, orgId }),
