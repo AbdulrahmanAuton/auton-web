@@ -78,6 +78,7 @@ export function ChangesPage() {
 }
 
 function ChangeTable({ rows, empty }: { rows: ChangeRecord[]; empty: string }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -93,7 +94,7 @@ function ChangeTable({ rows, empty }: { rows: ChangeRecord[]; empty: string }) {
   ];
   return (
     <DataTable label={t('Changes', 'التغييرات')} columns={cols} rows={rows} getRowId={(c) => c.id} rowLabel={(c) => bi(c.title)} locale={lang}
-      rowHref={(c) => `/settings/changes/${c.id}`} defaultSort={{ id: 'at', direction: 'desc' }}
+      onNavigate={nav} rowHref={(c) => `/settings/changes/${c.id}`} defaultSort={{ id: 'at', direction: 'desc' }}
       empty={<EmptyState kind="cleared" title={empty} locale={lang} headingLevel={3} />} />
   );
 }

@@ -170,7 +170,7 @@ function ResidencyBlock({ residency, version }: { residency: Residency; version:
         regions={[{ code: C.SA, label: t('Saudi Arabia', 'السعودية'), tone: R.stored, detail: t('Customer data, ledger and documents', 'بيانات العميل والسجل والمستندات') }]}
         points={points} updatedAt={new Date(Date.now() - 4 * 60e3)} summary={summary}
       />
-      <FactsRow facts={[
+      <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
         { label: t('Data stored', 'تخزين البيانات'), value: residency.stored.map((s) => label(s.id)).join(t(', ', '، ')) },
         { label: t('Models run', 'تشغيل النماذج'), value: residency.models.map((s) => label(s.id)).join(t(', ', '، ')) },
         { label: t('Stored', 'المخزّن'), value: <bdi dir="ltr">{residency.storedTb} TB</bdi>, numeric: true },

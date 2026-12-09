@@ -138,7 +138,7 @@ export function InvitePage() {
     <PublicFrame title={title}>
       <PublicHeading title={t(`Join ${org} on Auton`, `الانضمام إلى ${org} في Auton`)}
         line={t(`${bi(inv.invitedBy)} invited you.`, `دعاك ${bi(inv.invitedBy)}.`)} />
-      <FactsRow layout="stack" facts={[
+      <FactsRow emptyText={t('Not set', 'غير محدد')} layout="stack" facts={[
         { label: t('Account', 'الحساب'), value: <bdi dir="ltr">{inv.email}</bdi> },
         { label: t('Expires', 'تنتهي'), value: <RelativeTime date={inv.expiresAt} locale={lang} tone="inherit" /> },
       ]} />
@@ -192,7 +192,7 @@ export function EmergencySignInPage() {
     <PublicFrame title={title}>
       <PublicHeading title={t('Signed in with the emergency route', 'تم الدخول عبر مسار الطوارئ')}
         line={t(`${res.notified.map(bi).join(', ')} was told. This session ends at ${formatTime(new Date(res.endsAt), lang)} and cannot be extended.`, `أُبلغ ${res.notified.map(bi).join('، ')}. تنتهي هذه الجلسة الساعة ${formatTime(new Date(res.endsAt), lang)} ولا يمكن تمديدها.`)} />
-      <FactsRow layout="stack" facts={[{ label: t('Recorded as', 'سُجّل برقم'), value: <IdText value={res.ledgerId} locale={lang} /> }]} />
+      <FactsRow emptyText={t('Not set', 'غير محدد')} layout="stack" facts={[{ label: t('Recorded as', 'سُجّل برقم'), value: <IdText value={res.ledgerId} locale={lang} /> }]} />
       <Button variant="primary" fullWidth onClick={() => { signIn('p_noura'); nav('/admin/sso', { replace: true }); }}>{t('Open sign-in settings', 'فتح إعدادات الدخول')}</Button>
     </PublicFrame>
   );

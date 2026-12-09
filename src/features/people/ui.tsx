@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router';
 import { Avatar, Divider, StatusText, Tabs, type DirectoryEntry, type StatusTone } from '@auton/ui';
 import { useApi } from '../../lib/query';
@@ -10,18 +10,6 @@ import { managedTeams } from './logic';
 import type { HoldingKind, ItemType, PersonRecord } from './types';
 
 /** Small shared pieces for the people screens. Compositions of @auton/ui only. */
-
-export function useIsPhone() {
-  const q = '(max-width: 719px)';
-  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(q);
-    const on = () => setM(mq.matches);
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return m;
-}
 
 /** Who is looking and what they may change. Admins: everything; team admins: their teams (P1.2, P1.3, P3.9); auditors read. */
 export function useViewer() {

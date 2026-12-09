@@ -114,7 +114,7 @@ function ScopeBody({ scope, all }: { scope: Scope; all: Scope[] }) {
 
   return (
     <div className="flex flex-col gap-s5 pb-s7">
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={bi(scope.name)}
         description={<bdi dir="auto">{bi(scope.description)}</bdi>}
         facts={facts}

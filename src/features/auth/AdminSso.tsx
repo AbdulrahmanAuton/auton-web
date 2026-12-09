@@ -100,7 +100,7 @@ function SsoBody({ conn, tab, test, onTest, dirty, setDirty, refetch, tabsEl }: 
 
   return (
     <>
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={t('Sign-in and SSO', 'الدخول الموحّد')}
         facts={[
           { label: t('Status', 'الحالة'), value: status },
@@ -594,6 +594,7 @@ function SessionsTab({ conn, canEdit, setDirty, refetch }: { conn: SsoConnection
 /* ------------------------------------------------------------------ run identity (S1.2, S1.3, S1.6) */
 
 function RunIdentityTab() {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -618,7 +619,7 @@ function RunIdentityTab() {
             <p className="mt-s2 text-body-sm text-fg-secondary">{t('Approved by the agent owner, with a scope and an end date.', 'باعتماد مالك الوكيل، مع نطاق وتاريخ انتهاء.')}</p>
             <div className="mt-s3">
               <DataTable label={t('Wider access', 'وصول أوسع')} locale={lang} paging="none" rows={d.exceptions} getRowId={(r) => r.id} rowLabel={(r) => bi(r.agentName)}
-                rowHref={(r) => `/agents/${r.agentId}`}
+                onNavigate={nav} rowHref={(r) => `/agents/${r.agentId}`}
                 columns={[
                   { id: 'agent', header: t('Agent', 'الوكيل'), list: 'title', width: 220, cell: (r) => <span className="flex min-w-0 items-center gap-s2"><Avatar kind="agent" size="sm" name={bi(r.agentName)} agentId={r.agentId} decorative /><span className="truncate">{bi(r.agentName)}</span></span> },
                   { id: 'owner', header: t('Owner', 'المالك'), list: 'meta', width: 170, cell: (r) => bi(r.owner) },
@@ -661,7 +662,7 @@ function HistoryTab() {
   })), [q.data, bi]);
   const status = q.isLoading ? 'loading' : q.error ? (q.error instanceof ApiError && q.error.kind === 'denied' ? 'denied' : q.error instanceof ApiError && q.error.kind === 'offline' ? 'offline' : 'error') : 'ready';
   return (
-    <LedgerTimeline entries={entries} scope="setting" heading={t('Sign-in history', 'سجل الدخول')} status={status} onRetry={() => q.refetch()}
+    <LedgerTimeline entries={entries} scope="setting" heading={false} aria-label={t('Sign-in history', 'سجل الدخول')} status={status} onRetry={() => q.refetch()}
       emptyKind="new" integrity={{ checkedAt: new Date(Date.now() - 600e3) }} locale={lang} />
   );
 }

@@ -1,22 +1,17 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { ArrowLeft, Settings2 } from 'lucide-react';
 import {
   Avatar, Button, Checkbox, DataTable, Dialog, DiffView, Divider, EmptyState, FactsRow, Field, ImpactSummary, InlineAlert, LedgerTimeline, Link, ListRow,
-  Money, PageHeader, RelativeTime, Resizable, Select, StatusText, Tabs, Textarea, useToast, type DataTableColumn, type LedgerEntry,
+  Money, PageHeader, RelativeTime, Resizable, Select, StatusText, Tabs, Textarea, useToast, type DataTableColumn, type LedgerEntry, useMediaQuery, WIDE,
 } from '@auton/ui';
 import { Shell } from '../../app/Shell';
 import { useSession } from '../../app/session';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { decideRequest, endException, extendException, getDurations, KEY, listExceptions, listRequests, setDurations } from './api';
-import { AGENT, daysUntil, isForced, Section, useName, useRefresh, useWords, Who } from './parts';
+import { AGENT, daysUntil, isForced, Section, useName, useRefresh, useWords, Who, useDiffWords } from './parts';
 import type { GrantDurations, ScopeException, ScopeRequest } from './types';
-
-const wide = () => window.matchMedia('(min-width: 1100px)').matches;
-function useWide() {
-  return useSyncExternalStore((cb) => { const m = window.matchMedia('(min-width: 1100px)'); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); }, wide, () => true);
-}
 
 type Tab = 'mine' | 'open' | 'decided' | 'ending';
 const isOpen = (r: ScopeRequest) => r.state === 'waiting' || r.state === 'escalated';
@@ -26,7 +21,7 @@ export function Requests() {
   const t = useT();
   const lang = useLang();
   const nav = useNavigate();
-  const isWide = useWide();
+  const isWide = useMediaQuery(WIDE);
   const { id } = useParams();
   const { user, has } = useSession();
   const [params, setParams] = useSearchParams();
@@ -62,7 +57,7 @@ export function Requests() {
         <>
           <PageHeader title={t('Scope requests', 'طلبات النطاق')}
             actions={has('admin') ? <Button variant="secondary" iconStart={Settings2} onClick={() => setDurOpen(true)}>{t('Durations', 'المدد')}</Button> : undefined} />
-          <Tabs value={tab} label={t('Request views', 'عروض الطلبات')} onValueChange={(v) => { setParams({ tab: v }); if (v === 'ending') nav({ pathname: '/access/requests', search: `tab=${v}` }); }}
+          <Tabs className="mt-s5" value={tab} label={t('Request views', 'عروض الطلبات')} onValueChange={(v) => { setParams({ tab: v }); if (v === 'ending') nav({ pathname: '/access/requests', search: `tab=${v}` }); }}
             items={[
               { value: 'mine', label: t('Waiting for me', 'بانتظاري'), count: mine.length },
               { value: 'open', label: t('All open', 'كل المفتوحة'), count: open.length },
@@ -83,10 +78,10 @@ export function Requests() {
           </Resizable>
         ) : selected ? (
           <div className="flex flex-col gap-s4">
-            <Link href={`/access/requests?${params.toString()}`} onClick={(e) => { e.preventDefault(); nav({ pathname: '/access/requests', search: params.toString() }); }}>
+            <Link standalone href={`/access/requests?${params.toString()}`} onClick={(e) => { e.preventDefault(); nav({ pathname: '/access/requests', search: params.toString() }); }}>
               <ArrowLeft aria-hidden className="size-icon-sm rtl:-scale-x-100" strokeWidth={1.5} absoluteStrokeWidth />{t('Scope requests', 'طلبات النطاق')}
             </Link>
-            <RequestDetail r={selected} max={durations.data?.maxDays ?? 60} />
+            <RequestDetail r={selected} max={durations.data?.maxDays ?? 60} page />
           </div>
         ) : listPane}
       </div>
@@ -145,7 +140,9 @@ function StateText({ r }: { r: ScopeRequest }) {
   return map[r.state];
 }
 
-function RequestDetail({ r, max }: { r: ScopeRequest; max: number }) {
+function RequestDetail({ r, max, page = false }: { r: ScopeRequest; max: number; page?: boolean }) {
+  const H = page ? 'h1' : 'h2';
+  const dw = useDiffWords();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -186,9 +183,9 @@ function RequestDetail({ r, max }: { r: ScopeRequest; max: number }) {
   return (
     <article aria-labelledby="rq-title" className="flex max-w-[880px] flex-col gap-s6 pb-s7">
       <header className="flex flex-col gap-s3">
-        <h2 id="rq-title" className="m-0 font-display text-title-3 text-fg-primary">
+        <H id="rq-title" className="m-0 font-display text-title-3 text-fg-primary">
           {t(`${name(r.requester.id)} asks for ${name(r.agentId)} to use ${bi(r.item)} for ${w.days(r.days)}`, `يطلب ${name(r.requester.id)} أن يستخدم ${name(r.agentId)} ${bi(r.item)} لمدة ${w.days(r.days)}`)}
-        </h2>
+        </H>
         <div className="flex flex-wrap items-center gap-x-s4 gap-y-s1">
           {r.state === 'waiting' && <StatusText detail={<RelativeTime date={r.createdAt} locale={lang} tone="inherit" />}>{r.reviewerId === user?.id ? t('Waiting for you', 'بانتظارك') : t(`Waiting for ${name(r.reviewerId)} (${roleWord[r.reviewerRole!]})`, `بانتظار ${name(r.reviewerId)} (${roleWord[r.reviewerRole!]})`)}</StatusText>}
           {r.state === 'escalated' && <StatusText tone="warning" detail={<RelativeTime date={r.escalatedAt!} locale={lang} tone="inherit" />}>{t('Moved to admins after 2 days', 'نُقل إلى المسؤولين بعد يومين')}</StatusText>}
@@ -197,19 +194,19 @@ function RequestDetail({ r, max }: { r: ScopeRequest; max: number }) {
         </div>
       </header>
 
-      <FactsRow facts={[
+      <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
         { label: t('Agent owner', 'مالك الوكيل'), value: name(ag.ownerId) },
         { label: t('Item', 'العنصر'), value: w.kindOne[r.itemKind] },
         { label: t('Risk', 'المخاطر'), value: <StatusText tone={r.risk === 'high' ? 'warning' : 'neutral'}>{w.risk[r.risk]}</StatusText> },
         { label: t('Asked for', 'المدة المطلوبة'), value: w.days(r.days) },
       ]} />
 
-      <Section id="why" level={3} title={t('Why the agent needs it', 'لماذا يحتاجه الوكيل')}>
+      <Section id="why" level={3} tag={page ? 'h2' : undefined} title={t('Why the agent needs it', 'لماذا يحتاجه الوكيل')}>
         <p className="m-0 max-w-[68ch] text-body text-fg-primary"><bdi dir="auto">{bi(r.reason)}</bdi></p>
       </Section>
 
       {r.evidence && (
-        <Section id="ev" level={3} title={t('Prepared by the agent', 'أعدّه الوكيل')}>
+        <Section id="ev" level={3} tag={page ? 'h2' : undefined} title={t('Prepared by the agent', 'أعدّه الوكيل')}>
           <div className="flex items-center gap-s2 text-body-sm text-fg-secondary"><Avatar kind="agent" agentId={r.agentId} size="sm" name={name(r.agentId)} decorative />{t(`${name(r.agentId)} raised this after ${r.evidence.blocked} blocked runs`, `رفعه ${name(r.agentId)} بعد ${r.evidence.blocked} عمليات تشغيل محظورة`)}</div>
           <dl className="m-0 grid grid-cols-1 gap-x-s6 gap-y-s3 min-[720px]:grid-cols-[160px_minmax(0,1fr)]">
             <dt className="text-caption text-fg-tertiary">{t('Evidence', 'الأدلة')}</dt>
@@ -225,8 +222,8 @@ function RequestDetail({ r, max }: { r: ScopeRequest; max: number }) {
       )}
 
       {Object.keys(r.after).length > 0 && (
-        <Section id="gain" level={3} title={t('What the agent would gain', 'ما الذي سيكسبه الوكيل')}>
-          <DiffView before={r.before} after={r.after} layout="split" locale={lang} labels={{ before: t('Now', 'الآن'), after: t('If approved', 'عند الموافقة') }} />
+        <Section id="gain" level={3} tag={page ? 'h2' : undefined} title={t('What the agent would gain', 'ما الذي سيكسبه الوكيل')}>
+          <DiffView before={dw.values(r.before)} after={dw.values(r.after)} fields={dw.fields(r.before, r.after)} layout="split" locale={lang} labels={{ before: t('Now', 'الآن'), after: t('If approved', 'عند الموافقة') }} />
           <ImpactSummary density="inline" heading={false} locale={lang} status={isForced('partial') ? 'partial' : 'ready'} items={[
             { kind: 'people', direction: 'gain', count: r.impact.people, text: t('through this agent', 'عبر هذا الوكيل') },
             { kind: 'runs', direction: 'affected', count: r.impact.runs },
@@ -254,7 +251,7 @@ function RequestDetail({ r, max }: { r: ScopeRequest; max: number }) {
       )}
       {!open && r.decisionNote && <InlineAlert tone={r.state === 'declined' ? 'danger' : 'neutral'} message={bi(r.decisionNote)} />}
 
-      <Section id="hist" level={3} title={t('History', 'السجل')}>
+      <Section id="hist" level={3} tag={page ? 'h2' : undefined} title={t('History', 'السجل')}>
         <LedgerTimeline scope="assignment" heading={false} density="compact" entries={history} order="oldest" locale={lang} />
       </Section>
 

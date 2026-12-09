@@ -130,7 +130,7 @@ export function SsoSetupPage() {
 
           {step === 'details' && (
             <>
-              <FactsRow layout="stack" facts={[
+              <FactsRow emptyText={t('Not set', 'غير محدد')} layout="stack" facts={[
                 { label: protocol === 'oidc' ? t(`Redirect URI, add in ${pName}`, `رابط إعادة التوجيه، أضِفه في ${pName}`) : t(`Reply URL, add in ${pName}`, `رابط الرد، أضِفه في ${pName}`), value: <IdText value={protocol === 'oidc' ? `https://${host}/auth/callback` : `https://${host}/auth/saml/acs`} locale={lang} /> },
                 ...(protocol === 'saml' ? [{ label: t('Entity ID', 'معرّف الكيان'), value: <IdText value={`https://${host}`} locale={lang} /> }] : []),
               ]} />
@@ -174,7 +174,7 @@ export function SsoSetupPage() {
                 <div aria-live="polite" className="flex flex-col gap-s3">
                   <Stepper state="readonly" label={t('Test steps', 'خطوات الاختبار')} locale={lang} steps={test.steps.map((s) => ({ id: s.id, title: bi(s.title), state: s.state, detail: s.detail ? bi(s.detail) : undefined }))} />
                   {test.passed
-                    ? <FactsRow layout="stack" facts={[{ label: t('Your groups', 'مجموعاتك'), value: <bdi dir="ltr">{MY_GROUPS.join(', ')}</bdi> }]} />
+                    ? <FactsRow emptyText={t('Not set', 'غير محدد')} layout="stack" facts={[{ label: t('Your groups', 'مجموعاتك'), value: <bdi dir="ltr">{MY_GROUPS.join(', ')}</bdi> }]} />
                     : <StatusText tone="danger">{t('Fix the failing step, then test again.', 'عالِج الخطوة المتعثرة ثم أعد الاختبار.')}</StatusText>}
                 </div>
               )}
@@ -214,7 +214,7 @@ export function SsoSetupPage() {
 
           {step === 'review' && (
             <>
-              <FactsRow layout="stack" facts={[
+              <FactsRow emptyText={t('Not set', 'غير محدد')} layout="stack" facts={[
                 { label: t('Provider', 'المزوّد'), value: <bdi dir="ltr">{pName} · {protocol === 'oidc' ? 'OIDC' : 'SAML'}</bdi> },
                 { label: t('Domain', 'النطاق'), value: <bdi dir="ltr">{domain}</bdi> },
                 { label: t('Test', 'الاختبار'), value: <StatusText tone="success">{t('Passed', 'نجح')}</StatusText> },

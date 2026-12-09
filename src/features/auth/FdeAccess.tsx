@@ -110,7 +110,7 @@ function FdeView() {
 
   return (
     <Shell title={t('Customer access', 'الوصول إلى العملاء')} barEnd={<CustomerLine grant={current} orgLabel={bi(org.name)} />}>
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={t('Customer access', 'الوصول إلى العملاء')}
         facts={[
           { label: t('Working in', 'تعمل في'), value: current ? bi(org.name) : <span className="text-fg-tertiary">{t('No customer', 'لا يوجد عميل')}</span> },
@@ -150,7 +150,7 @@ function FdeView() {
             <SectionTitle id="hist-h">{t('Requests and history', 'الطلبات والسجل')}</SectionTitle>
             <div className="mt-s3">
               <DataTable label={t('Requests and history', 'الطلبات والسجل')} locale={lang} rows={others} columns={cols} getRowId={(g) => g.id} rowLabel={(g) => bi(orgName(g.orgId))} paging="none"
-                rowHref={(g) => (g.status === 'revoked' || g.status === 'expired' || g.status === 'ended' ? `/fde/access/ended?grant=${g.id}` : '')}
+                onNavigate={(h) => { if (h) nav(h); }} rowHref={(g) => (g.status === 'revoked' || g.status === 'expired' || g.status === 'ended' ? `/fde/access/ended?grant=${g.id}` : '')}
                 rowActions={(g) => g.status === 'pending'
                   ? [{ label: t('Withdraw request', 'سحب الطلب'), tone: 'danger', onSelect: async () => { await withdrawRequest(g.id); await q.refetch(); toast({ message: t('Request withdrawn.', 'سُحب الطلب.') }); } }]
                   : g.status === 'declined' || g.status === 'expired' || g.status === 'revoked' ? [{ label: t('Request again', 'طلب مجددًا'), onSelect: () => { setReq({ orgId: g.orgId }); setScope(bi(g.scope)); } }] : undefined}
@@ -237,7 +237,7 @@ export function AccessEndedPage() {
           const drafts = g.drafts ?? [];
           return (
             <>
-              <PageHeader
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
                 title={g.status === 'revoked' ? t(`${org} revoked your access`, `سحبت ${org} وصولك`) : t(`Your access to ${org} ended`, `انتهى وصولك إلى ${org}`)}
                 description={g.status === 'revoked' && g.adminReason ? `${bi(g.decidedBy!)}: ${bi(g.adminReason)}` : undefined}
                 facts={[
@@ -290,7 +290,7 @@ function AdminView() {
 
   return (
     <Shell title={t('FDE access', 'وصول مهندسي Auton')}>
-      <PageHeader title={t('FDE access', 'وصول مهندسي Auton')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('FDE access', 'وصول مهندسي Auton')}
         description={t(`Auton engineers work in ${bi(org.name)} only with a time-limited grant from an admin.`, `يعمل مهندسو Auton في ${bi(org.name)} فقط بوصول محدد المدة يمنحه مسؤول.`)}
         facts={[{ label: t('Waiting', 'بانتظارك'), value: pending.length + active.filter((g) => g.extension?.status === 'pending').length, numeric: true }, { label: t('Active', 'نشط'), value: active.length, numeric: true }]} />
       <Async q={q} what={{ en: 'FDE access', ar: 'وصول المهندسين' }} isEmpty={(d) => d.length === 0}

@@ -246,5 +246,5 @@ export function ContinuePage() {
   else if (check?.kind === 'deleted') body = <ErrorState kind="not-found" locale={lang} headingLevel={2} title={t('This item was deleted', 'حُذف هذا العنصر')} description={t('Nothing from it is shown.', 'لا يُعرض أي شيء منه.')} link={inbox} />;
   else if (check?.kind === 'hidden') body = <ErrorState kind="permission" locale={lang} headingLevel={2} title={t('You can no longer see this item', 'لم يعد بإمكانك رؤية هذا العنصر')} description={t('It may have moved to someone else.', 'ربما انتقل إلى شخص آخر.')} link={inbox} />;
 
-  return <Shell title={t('Opening link', 'فتح الرابط')} width="reading">{body}</Shell>;
+  return <Shell title={t('Opening link', 'فتح الرابط')} width="reading"><h1 className="sr-only">{t('Opening link', 'فتح الرابط')}</h1>{body}</Shell>;
 }

@@ -141,7 +141,7 @@ export function SettingsPage({ id, title, description, facts, actions, loading, 
       <div className="grid gap-s7 pb-s7 min-[1100px]:grid-cols-[216px_minmax(0,1fr)]" onClickCapture={useRouterLinks()}>
         <div className="max-[1099px]:hidden"><SettingsRail active={id} /></div>
         <div className="flex min-w-0 flex-col gap-s6">
-          {!bare && <PageHeader title={title} description={description} facts={facts} actions={actions} loading={loading} />}
+          {!bare && <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={title} description={description} facts={facts} actions={actions} loading={loading} />}
           {children}
         </div>
       </div>

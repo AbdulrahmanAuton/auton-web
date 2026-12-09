@@ -39,7 +39,7 @@ export function MePage() {
 
   return (
     <Shell title={t('Profile', 'الملف الشخصي')} width="reading">
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={bi(user.name)}
         description={bi(user.title)}
         facts={[
@@ -52,7 +52,7 @@ export function MePage() {
 
       <SectionTitle>{t('Display', 'العرض')}</SectionTitle>
       <div>
-        <Row label={t('Language', 'اللغة')} hint={t('The layout follows the language.', 'يتبع اتجاه الصفحة اللغة.')}>
+        <Row label={t('Language', 'اللغة')}>
           <SegmentedControl tone="neutral" label={t('Language', 'اللغة')} value={lang} onValueChange={(v) => setLang(v as 'en' | 'ar')}
             options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]} />
         </Row>
@@ -64,17 +64,17 @@ export function MePage() {
 
       <SectionTitle>{t('Account', 'الحساب')}</SectionTitle>
       <div>
-        <Row label={t('Name, email and team', 'الاسم والبريد والفريق')} hint={t(`Change them in ${provider}.`, `تُعدَّل في ${provider}.`)}>
-          <span className="text-fg-secondary"><bdi dir="ltr">{provider}</bdi></span>
+        <Row label={t('Name, email and team', 'الاسم والبريد والفريق')}>
+          <span className="text-fg-secondary">{t('Managed in ', 'تُدار في ')}<bdi dir="ltr">{provider}</bdi></span>
         </Row>
         <Row label={t('Sessions', 'الجلسات')}>
           {sessions.isLoading ? <span className="text-fg-tertiary">{t('Loading', 'جارٍ التحميل')}</span>
             : sessions.data ? <span className="tabular-nums">{t(`${sessions.data.length} signed in`, `${sessions.data.length} جلسات نشطة`)}</span> : null}
-          <Link href="/me/sessions" onClick={(e) => { e.preventDefault(); nav('/me/sessions'); }}>{t('Manage sessions', 'إدارة الجلسات')}</Link>
+          <Link standalone href="/me/sessions" onClick={(e) => { e.preventDefault(); nav('/me/sessions'); }}>{t('Manage sessions', 'إدارة الجلسات')}</Link>
         </Row>
         <Row label={t('Deputy', 'النائب')}>
           {user.deputyId ? <span className="text-fg-secondary">{t('Named', 'معيَّن')}</span> : <span className="text-fg-tertiary">{t('None', 'لا يوجد')}</span>}
-          <Link href="/me/deputy" onClick={(e) => { e.preventDefault(); nav('/me/deputy'); }}>{t('Set deputy', 'تعيين نائب')}</Link>
+          <Link standalone href="/me/deputy" onClick={(e) => { e.preventDefault(); nav('/me/deputy'); }}>{t('Set deputy', 'تعيين نائب')}</Link>
         </Row>
       </div>
     </Shell>
@@ -104,7 +104,7 @@ export function SessionsPage() {
 
   return (
     <Shell title={t('Sessions', 'الجلسات')} width="reading" breadcrumbs={[{ label: t('Profile', 'الملف الشخصي'), href: '/me' }, { label: t('Sessions', 'الجلسات') }]}>
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={t('Sessions', 'الجلسات')}
         facts={[
           { label: t('Idle sign-out', 'الخروج عند الخمول'), value: t('After 30 minutes', 'بعد 30 دقيقة') },
@@ -114,14 +114,14 @@ export function SessionsPage() {
         actions={others.length > 0 && <Button variant="primary" onClick={() => setConfirm(true)}>{t('Sign out other sessions', 'إنهاء الجلسات الأخرى')}</Button>}
       />
       {idpDown() && (
-        <div className="mb-s4">
+        <div className="mt-s6">
           <InlineAlert tone="warning" message={t(`${providerLabel(org.id)} is unreachable. Your session ends at its normal time and cannot be extended.`, `يتعذّر الوصول إلى ${providerLabel(org.id)}. تنتهي جلستك في موعدها ولا يمكن تمديدها.`)} />
         </div>
       )}
-      <Async q={q} what={{ en: 'sessions', ar: 'الجلسات' }} skeleton={<ul className="m-0 list-none p-0">{[0, 1, 2].map((i) => <ListRowSkeleton key={i} leading />)}</ul>}>
+      <Async q={q} what={{ en: 'sessions', ar: 'الجلسات' }} skeleton={<ul className="m-0 mt-s5 list-none p-0">{[0, 1, 2].map((i) => <ListRowSkeleton key={i} leading />)}</ul>}>
         {(rows) => (
           <>
-            <ul className="m-0 list-none p-0" aria-label={t('Signed-in devices', 'الأجهزة المسجّلة')}>
+            <ul className="m-0 mt-s5 list-none p-0" aria-label={t('Signed-in devices', 'الأجهزة المسجّلة')}>
               {rows.map((d) => {
                 const Icon = icon(d);
                 return (
@@ -130,8 +130,8 @@ export function SessionsPage() {
                     title={<><bdi dir="ltr">{d.browser}</bdi>{t(' on ', ' على ')}<bdi dir="ltr">{d.os}</bdi></>}
                     meta={[
                       bi(d.city),
-                      <>{t('Active', 'آخر نشاط')} <RelativeTime date={d.lastActiveAt} locale={lang} tone="inherit" /></>,
-                      <>{t('Ends', 'تنتهي')} <RelativeTime date={d.endsAt} locale={lang} tone="inherit" tense="future" /></>,
+                      <>{t('Active', 'آخر نشاط')} <span className="lowercase"><RelativeTime date={d.lastActiveAt} locale={lang} tone="inherit" /></span></>,
+                      <>{t('Ends', 'تنتهي')} <span className="lowercase"><RelativeTime date={d.endsAt} locale={lang} tone="inherit" tense="future" /></span></>,
                     ]}
                     trailing={d.current ? <StatusText tone="success">{t('This device', 'هذا الجهاز')}</StatusText> : undefined}
                     actions={!d.current ? <TextButton tone="muted" loading={ending === d.id} onClick={() => end(d)} aria-label={t(`Sign out ${d.browser} on ${d.os}`, `إنهاء جلسة ${d.browser} على ${d.os}`)}>{t('Sign out', 'إنهاء')}</TextButton> : undefined}

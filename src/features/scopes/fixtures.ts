@@ -178,14 +178,14 @@ export const TEMPLATE_ENTRIES: Record<ScopeTemplate['id'], string[]> = {
 };
 
 export const VERSIONS: ScopeVersion[] = [
-  { scopeId: 's_fin_ap', version: 6, at: ago(2 * D), byId: 'p_sara', reason: { en: 'Quarter close needs payments up to SAR 100,000.00 prepared', ar: 'يتطلب إقفال الربع تجهيز دفعات حتى 100,000.00 ر.س' }, summary: { en: 'Payment limit raised', ar: 'رُفع حد الدفعة' }, before: { pay: 'SAR 50,000.00' }, after: { pay: 'SAR 100,000.00' } },
-  { scopeId: 's_fin_ap', version: 5, at: ago(14 * D), byId: 'p_sara', reason: { en: 'Vendor onboarding moved into this team', ar: 'انتقل تسجيل الموردين إلى هذا الفريق' }, summary: { en: 'Added Create vendor record', ar: 'أُضيف إنشاء سجل مورد' }, before: { vendor: 'Not included' }, after: { vendor: 'Ask a person' } },
+  { scopeId: 's_fin_ap', version: 6, at: ago(2 * D), byId: 'p_sara', reason: { en: 'Quarter close needs payments up to SAR 100,000.00 prepared', ar: 'يتطلب إقفال الربع تجهيز دفعات حتى 100,000.00 ر.س' }, summary: { en: 'Payment limit raised', ar: 'رُفع حد الدفعة' }, before: { pay: { en: 'SAR 50,000.00', ar: '50,000.00 ر.س' } }, after: { pay: { en: 'SAR 100,000.00', ar: '100,000.00 ر.س' } } },
+  { scopeId: 's_fin_ap', version: 5, at: ago(14 * D), byId: 'p_sara', reason: { en: 'Vendor onboarding moved into this team', ar: 'انتقل تسجيل الموردين إلى هذا الفريق' }, summary: { en: 'Added Create vendor record', ar: 'أُضيف إنشاء سجل مورد' }, before: { vendor: { en: 'Not included', ar: 'غير مُضمَّن' } }, after: { vendor: { en: 'Ask a person', ar: 'يطلب موافقة شخص' } } },
   { scopeId: 's_fin_ap', version: 4, at: ago(33 * D), byId: 'p_noura', reason: { en: 'GPT-4.1 runs outside the Riyadh region', ar: 'يعمل GPT-4.1 خارج منطقة الرياض' }, summary: { en: 'Removed GPT-4.1', ar: 'أُزيل GPT-4.1' }, before: { models: 'Claude Sonnet, GPT-4.1' }, after: { models: 'Claude Sonnet' } },
-  { scopeId: 's_fin_ap', version: 3, at: ago(51 * D), byId: 'p_sara', reason: { en: 'E-invoices must pass the ZATCA check', ar: 'يجب أن تجتاز الفواتير الإلكترونية فحص الهيئة' }, summary: { en: 'Added ZATCA e-invoice check', ar: 'أُضيف فحص الفوترة الإلكترونية' }, before: { external: 'None' }, after: { external: 'ZATCA e-invoice check' } },
-  { scopeId: 's_fin_ap', version: 2, at: ago(58 * D), byId: 'p_sara', reason: { en: 'Pilot feedback', ar: 'ملاحظات التجربة' }, summary: { en: 'Post invoices set to Act and notify', ar: 'ضُبط ترحيل الفواتير على ينفّذ ثم يُبلغ' }, before: { post: 'Ask a person' }, after: { post: 'Act and notify' } },
-  { scopeId: 's_fin_ap', version: 1, at: ago(60 * D), byId: 'p_sara', reason: { en: 'New team scope', ar: 'نطاق فريق جديد' }, summary: { en: 'Created from Finance actions template', ar: 'أُنشئ من قالب الإجراءات المالية' }, before: {}, after: { template: 'Finance actions' } },
-  { scopeId: 's_org', version: 14, at: ago(6 * D), byId: 'p_noura', reason: { en: 'Restricted data needs a person on every action', ar: 'البيانات المقيدة تتطلب شخصًا في كل إجراء' }, summary: { en: 'Locked Restricted data for every scope', ar: 'قُفلت البيانات المقيدة لكل النطاقات' }, before: { restricted: 'Unlocked' }, after: { restricted: 'Locked' } },
-  { scopeId: 's_org', version: 13, at: ago(40 * D), byId: 'p_noura', reason: { en: 'ZATCA integration live', ar: 'تشغيل التكامل مع الهيئة' }, summary: { en: 'Added ZATCA e-invoice check', ar: 'أُضيف فحص الفوترة الإلكترونية' }, before: { external: 'None' }, after: { external: 'ZATCA e-invoice check' } },
+  { scopeId: 's_fin_ap', version: 3, at: ago(51 * D), byId: 'p_sara', reason: { en: 'E-invoices must pass the ZATCA check', ar: 'يجب أن تجتاز الفواتير الإلكترونية فحص الهيئة' }, summary: { en: 'Added ZATCA e-invoice check', ar: 'أُضيف فحص الفوترة الإلكترونية' }, before: { external: { en: 'None', ar: 'لا يوجد' } }, after: { external: { en: 'ZATCA e-invoice check', ar: 'فحص الفوترة الإلكترونية من الهيئة' } } },
+  { scopeId: 's_fin_ap', version: 2, at: ago(58 * D), byId: 'p_sara', reason: { en: 'Pilot feedback', ar: 'ملاحظات التجربة' }, summary: { en: 'Post invoices set to Act and notify', ar: 'ضُبط ترحيل الفواتير على ينفّذ ثم يُبلغ' }, before: { post: { en: 'Ask a person', ar: 'يطلب موافقة شخص' } }, after: { post: { en: 'Act and notify', ar: 'ينفّذ ثم يُبلغ' } } },
+  { scopeId: 's_fin_ap', version: 1, at: ago(60 * D), byId: 'p_sara', reason: { en: 'New team scope', ar: 'نطاق فريق جديد' }, summary: { en: 'Created from Finance actions template', ar: 'أُنشئ من قالب الإجراءات المالية' }, before: {}, after: { template: { en: 'Finance actions', ar: 'الإجراءات المالية' } } },
+  { scopeId: 's_org', version: 14, at: ago(6 * D), byId: 'p_noura', reason: { en: 'Restricted data needs a person on every action', ar: 'البيانات المقيدة تتطلب شخصًا في كل إجراء' }, summary: { en: 'Locked Restricted data for every scope', ar: 'قُفلت البيانات المقيدة لكل النطاقات' }, before: { restricted: { en: 'Unlocked', ar: 'غير مقفلة' } }, after: { restricted: { en: 'Locked', ar: 'مقفلة' } } },
+  { scopeId: 's_org', version: 13, at: ago(40 * D), byId: 'p_noura', reason: { en: 'ZATCA integration live', ar: 'تشغيل التكامل مع الهيئة' }, summary: { en: 'Added ZATCA e-invoice check', ar: 'أُضيف فحص الفوترة الإلكترونية' }, before: { external: { en: 'None', ar: 'لا يوجد' } }, after: { external: { en: 'ZATCA e-invoice check', ar: 'فحص الفوترة الإلكترونية من الهيئة' } } },
 ];
 
 export const EXCEPTIONS: ScopeException[] = [
@@ -202,7 +202,7 @@ export const REQUESTS: ScopeRequest[] = [
     id: 'rq_1', requester: { kind: 'person', id: 'p_lama' }, agentId: 'a_invoice', item: { en: 'SAP write: post supplier refunds', ar: 'الكتابة في SAP: ترحيل مبالغ مستردة للموردين' }, itemKind: 'action', itemOwnerId: 'p_omar',
     reason: { en: 'Refunds arrive with credit notes at year end and now wait for a person to key them.', ar: 'تصل المبالغ المستردة مع إشعارات الدائن نهاية العام وتنتظر الآن شخصًا لإدخالها.' },
     risk: 'high', days: 30, createdAt: ago(3), state: 'waiting', reviewerId: 'p_noura', reviewerRole: 'admin', mergedCount: 1,
-    before: { 'SAP S/4HANA': 'Read, post invoices', Refunds: 'Not included' }, after: { 'SAP S/4HANA': 'Read, post invoices, post refunds', Refunds: 'Act and notify' },
+    before: { 'SAP S/4HANA': { en: 'Read, post invoices', ar: 'القراءة وترحيل الفواتير' }, refunds: { en: 'Not included', ar: 'غير مُضمَّن' } }, after: { 'SAP S/4HANA': { en: 'Read, post invoices, post refunds', ar: 'القراءة وترحيل الفواتير والمبالغ المستردة' }, refunds: { en: 'Act and notify', ar: 'ينفّذ ثم يُبلغ' } },
     impact: { people: 2, runs: 3, decisions: 1 },
   },
   {
@@ -210,33 +210,33 @@ export const REQUESTS: ScopeRequest[] = [
     reason: { en: 'Four accrual runs stopped because the support schedules sit in this library.', ar: 'توقفت أربع عمليات استحقاق لأن جداول الإسناد محفوظة في هذه المكتبة.' },
     risk: 'medium', days: 7, createdAt: ago(5), state: 'waiting', reviewerId: 'p_noura', reviewerRole: 'admin',
     evidence: { runs: ['run_8812', 'run_8820', 'run_8833', 'run_8840'], blocked: 4, confidence: { en: 'Fairly sure. 3 of 4 stopped runs read the same 2 files.', ar: 'مرجّح. قرأت 3 من 4 عمليات متوقفة الملفين نفسيهما.' }, cost: 4.2 },
-    before: { Libraries: 'Finance policies' }, after: { Libraries: 'Finance policies, Audit working papers 2026 (read)' },
+    before: { libraries: { en: 'Finance policies', ar: 'السياسات المالية' } }, after: { libraries: { en: 'Finance policies, Audit working papers 2026 (read)', ar: 'السياسات المالية، وأوراق عمل التدقيق 2026 (قراءة)' } },
     impact: { people: 1, runs: 0, decisions: 0 },
   },
   {
     id: 'rq_3', requester: { kind: 'person', id: 'p_turki' }, agentId: 'a_fleet', item: { en: 'ServiceNow write: create work orders', ar: 'الكتابة في ServiceNow: إنشاء أوامر العمل' }, itemKind: 'action',
     reason: { en: 'Maintenance alerts should open a work order without a person retyping it.', ar: 'يجب أن تفتح تنبيهات الصيانة أمر عمل دون أن يعيد شخص كتابته.' },
     risk: 'medium', days: 90, createdAt: ago(55), state: 'escalated', reviewerId: 'p_noura', reviewerRole: 'admin', escalatedAt: ago(7),
-    before: { ServiceNow: 'Read' }, after: { ServiceNow: 'Read, create work orders' }, impact: { people: 4, runs: 0, decisions: 0 },
+    before: { ServiceNow: { en: 'Read', ar: 'قراءة' } }, after: { ServiceNow: { en: 'Read, create work orders', ar: 'القراءة وإنشاء أوامر العمل' } }, impact: { people: 4, runs: 0, decisions: 0 },
   },
   {
     id: 'rq_4', requester: { kind: 'person', id: 'p_nasser' }, agentId: 'a_payroll', item: { en: 'Restricted data: salary history', ar: 'بيانات مقيدة: سجل الرواتب' }, itemKind: 'data', itemOwnerId: 'p_reem',
     reason: { en: 'Variance needs the last 12 months of salary lines.', ar: 'يحتاج شرح الفروقات بنود الرواتب لآخر 12 شهرًا.' },
     risk: 'high', days: 90, createdAt: ago(20), state: 'waiting', reviewerId: 'p_reem', reviewerRole: 'item_owner',
-    before: { 'Data classes': 'Internal, Confidential' }, after: { 'Data classes': 'Internal, Confidential, Restricted (salary history)' }, impact: { people: 3, runs: 1, decisions: 2 },
+    before: { dataClasses: { en: 'Internal, Confidential', ar: 'داخلية، سرية' } }, after: { dataClasses: { en: 'Internal, Confidential, Restricted (salary history)', ar: 'داخلية، سرية، مقيدة (سجل الرواتب)' } }, impact: { people: 3, runs: 1, decisions: 2 },
   },
   {
     id: 'rq_5', requester: { kind: 'person', id: 'p_noura' }, agentId: 'a_access', item: { en: 'Workday read: worker records', ar: 'القراءة من Workday: سجلات الموظفين' }, itemKind: 'connector', itemOwnerId: 'p_reem',
     reason: { en: 'Reviews must check leavers against current access.', ar: 'يجب أن تطابق المراجعات المغادرين مع الوصول الحالي.' },
     risk: 'medium', days: 30, createdAt: ago(26), state: 'waiting', reviewerId: 'p_omar', reviewerRole: 'admin',
-    before: { Connectors: 'Salesforce, SAP S/4HANA' }, after: { Connectors: 'Salesforce, SAP S/4HANA, Workday (read)' }, impact: { people: 0, runs: 0, decisions: 0 },
+    before: { connectors: 'Salesforce, SAP S/4HANA' }, after: { connectors: { en: 'Salesforce, SAP S/4HANA, Workday (read)', ar: 'Salesforce، SAP S/4HANA، Workday (قراءة)' } }, impact: { people: 0, runs: 0, decisions: 0 },
   },
   {
     id: 'rq_6', requester: { kind: 'agent', id: 'a_vendor' }, agentId: 'a_vendor', item: { en: 'Salesforce read: supplier accounts', ar: 'القراءة من Salesforce: حسابات الموردين' }, itemKind: 'connector', itemOwnerId: 'p_omar',
     reason: { en: 'New suppliers already exist as Salesforce accounts; checking them avoids duplicates.', ar: 'الموردون الجدد موجودون كحسابات في Salesforce، والتحقق منها يمنع التكرار.' },
     risk: 'low', days: 30, createdAt: ago(1.5), state: 'waiting', reviewerId: 'p_omar', reviewerRole: 'item_owner',
     evidence: { runs: ['run_9021', 'run_9030'], blocked: 2, confidence: { en: 'Unsure. 2 runs found a likely duplicate by name only.', ar: 'غير مؤكد. وجدت عمليتان تكرارًا محتملًا بالاسم فقط.' }, cost: 1.1 },
-    before: { Connectors: 'SAP S/4HANA, SharePoint' }, after: { Connectors: 'SAP S/4HANA, SharePoint, Salesforce (read)' }, impact: { people: 0, runs: 0, decisions: 0 },
+    before: { connectors: 'SAP S/4HANA, SharePoint' }, after: { connectors: { en: 'SAP S/4HANA, SharePoint, Salesforce (read)', ar: 'SAP S/4HANA، SharePoint، Salesforce (قراءة)' } }, impact: { people: 0, runs: 0, decisions: 0 },
   },
   {
     id: 'rq_7', requester: { kind: 'person', id: 'p_mansour' }, agentId: 'a_contract', item: { en: 'Exchange email: send to suppliers', ar: 'بريد Exchange: الإرسال إلى الموردين' }, itemKind: 'channel',
@@ -249,7 +249,7 @@ export const REQUESTS: ScopeRequest[] = [
     reason: { en: 'Match card claims to statements.', ar: 'مطابقة مطالبات البطاقات بالكشوف.' },
     risk: 'medium', days: 90, createdAt: ago(4 * D), state: 'narrowed', decidedById: 'p_sara', decidedAt: ago(3 * D), grantedDays: 30,
     decisionNote: { en: 'Corporate card statements only, 30 days', ar: 'كشوف بطاقات الشركة فقط، 30 يومًا' },
-    before: { 'Bank API (SNB)': 'Not included' }, after: { 'Bank API (SNB)': 'Read corporate card statements' }, impact: { people: 1, runs: 0, decisions: 0 },
+    before: { bank: { en: 'Not included', ar: 'غير مُضمَّن' } }, after: { bank: { en: 'Read corporate card statements', ar: 'قراءة كشوف بطاقات الشركة' } }, impact: { people: 1, runs: 0, decisions: 0 },
   },
   {
     id: 'rq_9', requester: { kind: 'person', id: 'p_turki' }, agentId: 'a_tickets', item: { en: 'GPT-4.1 model', ar: 'نموذج GPT-4.1' }, itemKind: 'model',
@@ -355,13 +355,13 @@ export const PENDING_CHANGES: PendingChange[] = [
   {
     id: 'chg_1', scopeId: 's_fin_ap', title: { en: 'Remove Send payment from Accounts payable agents', ar: 'إزالة إرسال الدفعات من وكلاء الحسابات الدائنة' },
     authorId: 'p_omar', at: ago(1.2), reason: { en: 'Payments move to the Procure to pay agent only after the January release.', ar: 'تنتقل المدفوعات إلى وكيل الشراء إلى السداد وحده بعد إصدار يناير.' },
-    effect: 'keep', before: { pay: 'Ask a person, up to SAR 100,000.00', bank: 'Payments' }, after: { pay: 'Not included', bank: 'Read statements' },
+    effect: 'keep', before: { pay: { en: 'Ask a person, up to SAR 100,000.00', ar: 'يطلب موافقة شخص، حتى 100,000.00 ر.س' }, bank: { en: 'Payments', ar: 'المدفوعات' } }, after: { pay: { en: 'Not included', ar: 'غير مُضمَّن' }, bank: { en: 'Read statements', ar: 'قراءة الكشوف' } },
     impact: { agents: 2, people: 2, runs: 1, decisions: 2 }, state: 'pending',
   },
   {
     id: 'chg_2', scopeId: 's_fin', title: { en: 'Lower cost per run in Finance to SAR 100.00', ar: 'خفض تكلفة التشغيل في المالية إلى 100.00 ر.س' },
     authorId: 'p_noura', at: ago(5), reason: { en: 'Model prices fell; keep runs under the new budget.', ar: 'انخفضت أسعار النماذج، والإبقاء على التشغيلات ضمن الميزانية الجديدة.' },
-    effect: 'keep', before: { cost: 'SAR 150.00' }, after: { cost: 'SAR 100.00' }, impact: { agents: 6, people: 0, runs: 0, decisions: 0 }, state: 'pending',
+    effect: 'keep', before: { cost: { en: 'SAR 150.00', ar: '150.00 ر.س' } }, after: { cost: { en: 'SAR 100.00', ar: '100.00 ر.س' } }, impact: { agents: 6, people: 0, runs: 0, decisions: 0 }, state: 'pending',
   },
 ];
 

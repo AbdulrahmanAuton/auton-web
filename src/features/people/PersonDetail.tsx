@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ellipsis, Users } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import {
   Avatar, Button, Checkbox, Dialog, EmptyState, Field, IconButton, InlineAlert, Input, ListRow, Menu, PageHeader, RelativeTime, Sheet,
   StatusText, TextButton, useToast,
@@ -30,7 +30,7 @@ export function PersonDetail() {
   const name = q.data ? bi(q.data.person.name) : '';
   return (
     <Shell title={name || t('Person', 'شخص')} breadcrumbs={[{ label: t('People', 'الأشخاص'), href: '/admin/people' }, { label: name || undefined, loading: q.isLoading }]}>
-      <Async q={q} what={{ en: 'this person', ar: 'بيانات هذا الشخص' }} skeleton={<><PageHeader title="" loading facts={[{ label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }]} /><ListSkeleton /></>}>
+      <Async q={q} what={{ en: 'this person', ar: 'بيانات هذا الشخص' }} skeleton={<><PageHeader title="" loading facts={[{ label: '\u200b', value: '' }, { label: '\u200b\u200b', value: '' }, { label: '\u200b\u200b\u200b', value: '' }]} /><ListSkeleton /></>}>
         {(d) => <PersonBody d={d} />}
       </Async>
     </Shell>
@@ -64,7 +64,6 @@ function PersonBody({ d }: { d: Detail }) {
   return (
     <div className="flex flex-col gap-s6">
       <PageHeader
-        kind={{ label: t('People', 'الأشخاص'), icon: Users, href: '/admin/people' }}
         title={<span className="flex items-center gap-s3"><Avatar name={bi(p.name)} size="lg" decorative /><bdi>{bi(p.name)}</bdi></span>}
         description={<>{bi(p.title)}{p.title.en && ' · '}<bdi dir="ltr">{p.email}</bdi></>}
         actions={<>

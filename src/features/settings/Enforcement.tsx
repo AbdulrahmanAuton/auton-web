@@ -76,7 +76,7 @@ function Body({ d }: { d: Awaited<ReturnType<typeof api.getEnforcement>> }) {
         <DataTable label={t('Checks', 'الفحوص')} columns={ruleCols} rows={rules} getRowId={(x) => x.id} rowLabel={(x) => bi(x.rule)} locale={lang} />
       </Block>
       <Block title={t('Tenancy', 'عزل العملاء')}>
-        <FactsRow facts={[
+        <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
           { label: t('Reads and writes checked, 30 days', 'عمليات القراءة والكتابة المفحوصة، 30 يومًا'), value: tn.checks30d.toLocaleString('en-US'), numeric: true },
           { label: t('Mismatches blocked', 'حالات عدم تطابق مُنعت'), value: String(tn.mismatches30d), numeric: true },
         ]} />
@@ -85,7 +85,7 @@ function Body({ d }: { d: Awaited<ReturnType<typeof api.getEnforcement>> }) {
         )}
       </Block>
       <Block title={t('Recovery', 'التعافي')}>
-        <FactsRow facts={[
+        <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
           { label: t('Fails over between', 'التحويل الاحتياطي بين'), value: bi(tn.failoverPair) },
           { label: t('Data loss at most', 'أقصى فقد للبيانات'), value: t(`${tn.rpoMinutes} minutes`, `${tn.rpoMinutes} دقيقة`) },
           { label: t('Back within', 'العودة خلال'), value: t(`${tn.rtoHours} hours`, `${tn.rtoHours} ساعات`) },

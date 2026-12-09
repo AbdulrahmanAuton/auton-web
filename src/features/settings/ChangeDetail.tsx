@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, ChangeReview, Dialog, Field, Link, Textarea, TextButton, useToast, type Change } from '@auton/ui';
+import { ChangeReview, Link, useToast, type Change } from '@auton/ui';
 import { useSession } from '../../app/session';
 import { person } from '../../api/fixtures/people';
 import { Async, useApi } from '../../lib/query';
@@ -35,7 +35,7 @@ function Detail({ c }: { c: ChangeRecord }) {
   const status = useChangeStatus();
   const approvers = useApprovers();
   const { user, has } = useSession();
-  const [declining, setDeclining] = useState(false);
+  const [triedDecline, setTriedDecline] = useState(false);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const isAuthor = user?.id === c.authorId;
@@ -79,18 +79,22 @@ function Detail({ c }: { c: ChangeRecord }) {
         onEdit={c.state === 'scheduled-skipped' ? () => nav(areaPath(c.area)) : undefined}
         onCancelSchedule={isAdmin ? () => run(() => api.cancelSchedule(c.id), t('Schedule cancelled.', 'أُلغيت الجدولة.')) : undefined}
         onRollBack={isAdmin && c.version ? () => nav(`/settings/changes?tab=history&rollback=${c.version! - 1}`) : undefined}
+        reason={pending && !isAuthor && canDecide ? {
+          label: t('Reason to decline', 'سبب الرفض'), hint: t(`${bi(person(c.authorId)?.name ?? { en: '', ar: '' })} sees it.`, `يراه ${bi(person(c.authorId)?.name ?? { en: '', ar: '' })}.`),
+          value: reason, onChange: (v) => { setReason(v); setTriedDecline(false); },
+          error: triedDecline && !reason.trim() ? t('Give a reason to decline.', 'اكتب سبب الرفض.') : undefined,
+        } : undefined}
+        onDecline={busy ? undefined : (r) => {
+          if (!r) { setTriedDecline(true); return; }
+          void run(() => api.declineChange(c.id, user!.id, r), t('Change declined.', 'رُفض التغيير.'));
+        }}
+        onWithdraw={isAuthor && !busy ? () => run(() => api.withdrawChange(c.id), t('Change withdrawn.', 'سُحب التغيير.')) : undefined}
       />
 
-      {pending && (
-        <div className="flex flex-wrap items-center gap-s4">
-          {!isAuthor && canDecide && <Button variant="secondary" onClick={() => setDeclining(true)}>{t('Decline', 'رفض')}</Button>}
-          {isAuthor && <TextButton tone="muted" onClick={() => run(() => api.withdrawChange(c.id), t('Change withdrawn.', 'سُحب التغيير.'))}>{t('Withdraw change', 'سحب التغيير')}</TextButton>}
-          {c.approverId && (
-            <span className="text-body-sm text-fg-secondary">
-              {t(`Asked ${bi(person(c.approverId)?.name ?? { en: '', ar: '' })}`, `طُلب من ${bi(person(c.approverId)?.name ?? { en: '', ar: '' })}`)}
-            </span>
-          )}
-        </div>
+      {pending && c.approverId && (
+        <span className="text-body-sm text-fg-secondary">
+          {t(`Asked ${bi(person(c.approverId)?.name ?? { en: '', ar: '' })}`, `طُلب من ${bi(person(c.approverId)?.name ?? { en: '', ar: '' })}`)}
+        </span>
       )}
 
       {(c.reason || c.declineReason || c.evidence?.length) && (
@@ -101,14 +105,6 @@ function Detail({ c }: { c: ChangeRecord }) {
         </Block>
       )}
 
-      {declining && (
-        <Dialog open onOpenChange={(o) => { if (!o) setDeclining(false); }} locale={lang} title={t('Decline this change?', 'رفض هذا التغيير؟')}
-          description={t(`${bi(person(c.authorId)?.name ?? { en: '', ar: '' })} sees your reason.`, `يرى ${bi(person(c.authorId)?.name ?? { en: '', ar: '' })} سببك.`)}
-          confirmLabel={t('Decline', 'رفض')} confirmDisabled={!reason.trim()}
-          onConfirm={() => run(() => api.declineChange(c.id, user!.id, reason.trim()), t('Change declined.', 'رُفض التغيير.'))}>
-          <Field label={t('Reason', 'السبب')} locale={lang}><Textarea rows={3} value={reason} dir="auto" onChange={(e) => setReason(e.target.value)} /></Field>
-        </Dialog>
-      )}
     </div>
   );
 }

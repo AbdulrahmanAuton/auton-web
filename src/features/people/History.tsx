@@ -16,7 +16,7 @@ export function History() {
   const rows = q.data ?? [];
   return (
     <Shell title={t('Changes', 'التغييرات')}>
-      <PageHeader title={t('People', 'الأشخاص')} loading={q.isLoading}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('People', 'الأشخاص')} loading={q.isLoading}
         facts={[
           { label: t('Changes', 'التغييرات'), value: num(rows.length), numeric: true },
           { label: t('Last 7 days', 'آخر 7 أيام'), value: num(rows.filter((r) => Date.now() - Date.parse(r.at) < 7 * 864e5).length), numeric: true },

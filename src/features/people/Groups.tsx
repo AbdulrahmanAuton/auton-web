@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Ellipsis, Network } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import {
   Button, DataTable, Dialog, EmptyState, Field, IconButton, InlineAlert, Input, ListRow, Menu, PageHeader, PersonPicker, ProgressMeter,
-  Radio, RelativeTime, Resizable, Select, Sheet, StatusText, Tabs, TabsPanel, Textarea, TreeView, useToast, type DataTableColumn, type TreeNode,
+  Radio, RelativeTime, Resizable, Select, Sheet, StatusText, Tabs, TabsPanel, Textarea, TreeView, useMediaQuery, PHONE, useToast, type DataTableColumn, type TreeNode,
 } from '@auton/ui';
 import { ApiError, forcedState } from '../../api/mock';
 import { Shell } from '../../app/Shell';
@@ -15,7 +15,7 @@ import {
 } from './api';
 import { NESTING_LIMIT } from './logic';
 import type { BulkResult, GroupDetail, GroupRow } from './types';
-import { LIST, PersonName, Section, TEAM_NAMES, useDirectory, useIsPhone, useJoin, useNum, useViewer, useWords } from './ui';
+import { LIST, PersonName, Section, TEAM_NAMES, useDirectory, useJoin, useNum, useViewer, useWords } from './ui';
 
 /** P2: groups as a nested tree (D25 stand-in: depth 3), synced groups read-only, group detail with members (direct and
  *  nested), owners and everything assigned; create, rename, nest, add one by one or from a file, delete with references. */
@@ -25,7 +25,7 @@ export function Groups() {
   const bi = useBi();
   const lang = useLang();
   const nav = useNavigate();
-  const phone = useIsPhone();
+  const phone = useMediaQuery(PHONE);
   const v = useViewer();
   const num = useNum();
   const [params, setParams] = useSearchParams();
@@ -48,8 +48,8 @@ export function Groups() {
 
   const canCreate = v.isAdmin || v.isTeamAdmin;
   const header = (
-    <PageHeader title={t('Groups', 'المجموعات')} loading={q.isLoading}
-      actions={canCreate ? <Button variant="primary" onClick={() => setParams((s) => { s.set('new', '1'); return s; })}>{t('New group', 'مجموعة جديدة')}</Button> : undefined}
+    <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Groups', 'المجموعات')} loading={q.isLoading}
+      actions={canCreate ? <Button variant={id ? 'secondary' : 'primary'} onClick={() => setParams((s) => { s.set('new', '1'); return s; })}>{t('New group', 'مجموعة جديدة')}</Button> : undefined}
       facts={[
         { label: t('Groups', 'المجموعات'), value: num(rows.length), numeric: true },
         { label: t('Synced from Entra ID', 'متزامنة من Entra ID'), value: num(rows.filter((g) => g.source === 'idp').length), numeric: true },
@@ -82,13 +82,13 @@ export function Groups() {
 
   const detail = id
     ? <GroupPanel id={id} key={id} />
-    : <EmptyState kind="none-today" title={t('Choose a group to see its members and what it holds.', 'اختر مجموعة لعرض أعضائها وما يُعيَّن لها.')} locale={lang} />;
+    : <EmptyState kind="none-today" title={t('Choose a group.', 'اختر مجموعة.')} headingLevel={2} locale={lang} />;
 
   return (
     <Shell title={sel ? bi(sel.name) : t('Groups', 'المجموعات')} width="full"
       breadcrumbs={id ? [{ label: t('Groups', 'المجموعات'), href: '/admin/groups' }, { label: sel ? bi(sel.name) : undefined, loading: !sel }] : undefined}>
       {!id || !phone ? header : null}
-      <div className="flex flex-col gap-s3">{alerts}</div>
+      {(state === 'stale' || lost.length > 0) && <div className="mt-s5 flex flex-col gap-s3">{alerts}</div>}
       <Async q={q} what={{ en: 'groups', ar: 'المجموعات' }}
         empty={{ kind: 'first-use', title: t('No groups yet.', 'لا مجموعات بعد.'), description: t('Groups from Entra ID appear after the first sync.', 'تظهر مجموعات Entra ID بعد أول مزامنة.'), action: canCreate ? { label: t('New group', 'مجموعة جديدة'), onSelect: () => setParams((s) => { s.set('new', '1'); return s; }), variant: 'primary' } : undefined }}
         isEmpty={(d) => d.length === 0}>
@@ -142,7 +142,7 @@ function SyncSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
 function GroupPanel({ id }: { id: string }) {
   const q = useApi(['people', 'group', id], () => getGroup(id));
   return (
-    <Async q={q} what={{ en: 'this group', ar: 'هذه المجموعة' }} skeleton={<><PageHeader title="" loading facts={[{ label: '', value: '' }, { label: '', value: '' }]} /><ListSkeleton /></>}>
+    <Async q={q} what={{ en: 'this group', ar: 'هذه المجموعة' }} skeleton={<><PageHeader title="" loading facts={[{ label: '\u200b', value: '' }, { label: '\u200b\u200b', value: '' }]} /><ListSkeleton /></>}>
       {(d) => <GroupBody d={d} />}
     </Async>
   );
@@ -196,7 +196,6 @@ function GroupBody({ d }: { d: GroupDetail }) {
   return (
     <div className="flex flex-col gap-s5">
       <PageHeader
-        kind={{ label: t('Groups', 'المجموعات'), icon: Network, href: '/admin/groups' }}
         title={bi(g.name)} description={g.description ? bi(g.description) : undefined} animateKey={g.id}
         actions={<>
           {editable && <Button variant="primary" onClick={() => openDialog('add')}>{t('Add people', 'إضافة أشخاص')}</Button>}
@@ -222,7 +221,7 @@ function GroupBody({ d }: { d: GroupDetail }) {
         ]}>
         <TabsPanel value="members">
           <DataTable label={t('Members', 'الأعضاء')} columns={memberCols} rows={d.members} getRowId={(m) => m.person.id} rowLabel={(m) => bi(m.person.name)} locale={lang}
-            density="compact" pageSize={25} rowHref={(m) => `/admin/people/${m.person.id}`} defaultSort={{ id: 'how', direction: 'asc' }}
+            density="compact" pageSize={25} onNavigate={nav} rowHref={(m) => `/admin/people/${m.person.id}`} defaultSort={{ id: 'how', direction: 'asc' }}
             selectable={editable} isRowSelectable={(m) => m.direct} selected={memberSel} onSelectedChange={setMemberSel}
             bulkActions={editable ? [{ id: 'remove', label: t(`Remove ${memberSel.length} from group`, `إزالة ${memberSel.length} من المجموعة`), variant: 'danger', run: async () => {
               const ids = memberSel; await removeMembers(g.id, ids); setMemberSel([]); refresh();

@@ -17,7 +17,7 @@ export function Orphaned() {
   const rows = q.data ?? [];
   return (
     <Shell title={t('Owner needed', 'بحاجة إلى مالك')}>
-      <PageHeader title={t('People', 'الأشخاص')} loading={q.isLoading}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('People', 'الأشخاص')} loading={q.isLoading}
         facts={[
           { label: t('Agents without an owner', 'وكلاء دون مالك'), value: num(rows.filter((r) => r.kind === 'agent').length), numeric: true },
           { label: t('Other items', 'عناصر أخرى'), value: num(rows.filter((r) => r.kind !== 'agent').length), numeric: true },

@@ -55,28 +55,28 @@ export function RevokeStatus() {
                 <ProgressBar value={done} max={r.gateways.length} tone={failed ? 'danger' : done === r.gateways.length ? 'success' : 'neutral'} label={t('In force at gateways', 'سارٍ في البوابات')} showCount locale={lang} />
                 {(pending > 0 || failed > 0) && <span className="text-caption text-fg-secondary">{[pending ? t(`${pending} confirming`, `${pending} قيد التأكيد`) : '', failed ? t(`${failed} not confirmed`, `${failed} غير مؤكد`) : ''].filter(Boolean).join(t(', ', '، '))}</span>}
               </div>
-              <FactsRow facts={[
+              <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
                 { label: t('Kind', 'النوع'), value: w.kindOne[r.itemKind] },
                 { label: t('Scopes', 'النطاقات'), value: <span className="tabular-nums">{r.scopeIds.length}</span> },
                 { label: t('Tokens cut', 'رموز أُلغيت'), value: <span className="tabular-nums">{r.tokensCut}</span> },
                 { label: t('Agents', 'الوكلاء'), value: r.effect === 'pause' ? t('Paused', 'أُوقفت') : t('Running without it', 'تعمل دونه') },
               ]} />
-              <Section id="reason" level={3} title={t('Reason', 'السبب')}>
+              <Section id="reason" level={3} tag="h2" title={t('Reason', 'السبب')}>
                 <p className="m-0 max-w-[68ch] text-body text-fg-primary"><bdi dir="auto">{bi(r.reason)}</bdi></p>
               </Section>
-              <Section id="effect" level={3} title={t('Effect', 'الأثر')}>
+              <Section id="effect" level={3} tag="h2" title={t('Effect', 'الأثر')}>
                 <ImpactSummary density="inline" heading={false} locale={lang} items={[
                   { kind: 'agents', direction: r.effect === 'pause' ? 'pause' : 'lose', count: r.agents },
                   { kind: 'runs', direction: r.effect === 'pause' ? 'pause' : 'stop', count: r.runs, text: t('stopped at their next step', 'توقفت عند خطوتها التالية') },
                   { kind: 'decisions', direction: 'affected', count: r.decisionsReturned, text: t('returned to their requesters', 'عادت إلى مقدّميها') },
                 ]} />
               </Section>
-              <Section id="told" level={3} title={t('Told', 'أُبلغ')} count={r.notified.length}>
+              <Section id="told" level={3} tag="h2" title={t('Told', 'أُبلغ')} count={r.notified.length}>
                 {r.notified.length ? (
                   <ul className="m-0 flex list-none flex-wrap gap-x-s6 gap-y-s3 p-0">{r.notified.map((p) => <li key={p}><Who id={p} detail={t('Agent owner', 'مالك وكيل')} /></li>)}</ul>
                 ) : <p className="m-0 text-body-sm text-fg-secondary">{t('No agent owners affected.', 'لا مالكين متأثرين.')}</p>}
               </Section>
-              <Section id="gw" level={3} title={t('Gateways', 'البوابات')} count={r.gateways.length}>
+              <Section id="gw" level={3} tag="h2" title={t('Gateways', 'البوابات')} count={r.gateways.length}>
                 <ul className="m-0 grid list-none grid-cols-1 gap-x-s7 p-0 min-[720px]:grid-cols-2" aria-live="polite">
                   {r.gateways.map((g) => (
                     <li key={g.id} className="flex min-h-11 items-center justify-between gap-s3 border-b border-default py-s2">

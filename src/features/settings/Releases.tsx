@@ -42,7 +42,7 @@ export function ReleasesPage() {
   return (
     <Shell title={t('Releases', 'الإصدارات')} breadcrumbs={[{ label: t('Releases', 'الإصدارات') }]}>
       <div className="flex flex-col gap-s6 pb-s7" onClickCapture={useRouterLinks()}>
-        <PageHeader title={t('Releases', 'الإصدارات')} loading={q.isLoading}
+        <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Releases', 'الإصدارات')} loading={q.isLoading}
           facts={q.data ? [
             { label: t('Waiting for you', 'بانتظارك'), value: String(waiting), numeric: true },
             { label: t('Live for one group', 'تعمل لمجموعة واحدة'), value: String(q.data.filter((r) => r.state === 'staged').length), numeric: true },
@@ -58,6 +58,7 @@ export function ReleasesPage() {
 }
 
 function AgentTable({ rows }: { rows: AgentRelease[] }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -73,7 +74,7 @@ function AgentTable({ rows }: { rows: AgentRelease[] }) {
   ];
   return (
     <DataTable label={t('Agent releases', 'إصدارات الوكلاء')} columns={cols} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => bi(agent(r.agentId)?.name ?? { en: '', ar: '' })}
-      rowHref={(r) => `/admin/releases/${r.id}`} locale={lang} defaultSort={{ id: 'at', direction: 'desc' }}
+      onNavigate={nav} rowHref={(r) => `/admin/releases/${r.id}`} locale={lang} defaultSort={{ id: 'at', direction: 'desc' }}
       empty={<EmptyState kind="cleared" title={t('No releases waiting.', 'لا توجد إصدارات بانتظار الاعتماد.')} locale={lang} headingLevel={3} />} />
   );
 }
@@ -203,8 +204,8 @@ function Release({ r }: { r: AgentRelease }) {
         <DiffView before={L.values(r.changes.before)} after={L.values(r.changes.after)} fields={L.fields(r.changes.fields)} layout="split" locale={lang} />
       </Block>
 
-      <Block title={t('Tests', 'الاختبارات')} action={<Link href={`/build/agents/${r.agentId}`}>{t('Open eval run', 'فتح تشغيل التقييم')}</Link>}>
-        <FactsRow facts={[
+      <Block title={t('Tests', 'الاختبارات')} action={<Link standalone href={`/build/agents/${r.agentId}`}>{t('Open eval run', 'فتح تشغيل التقييم')}</Link>}>
+        <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
           { label: t('Passed', 'نجح'), value: String(r.tests.passed), numeric: true },
           { label: t('Failed', 'فشل'), value: String(r.tests.failed), numeric: true },
           { label: t('Pass rate', 'نسبة النجاح'), value: `${r.passRate}%`, numeric: true },

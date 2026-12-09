@@ -9,7 +9,7 @@ import { AGENTS } from '../../api/fixtures/agents';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { agentRights, checkAccess, getChain, KEY, listActions, listScopes, listVersions } from './api';
-import { AGENT, isForced, Section, useDirectory, useName, useWords, Who } from './parts';
+import { AGENT, isForced, Section, useDirectory, useName, useWords, Who, useDiffWords } from './parts';
 import type { AccessCheck, Chain, LayerKey, Scope, ScopeVersion } from './types';
 import { ITEM_KINDS } from './types';
 
@@ -184,6 +184,7 @@ function snapshot(s: Scope, words: ReturnType<typeof useWords>, bi: (v: { en: st
 }
 
 function Compare({ a, b, set }: { a: string; b: string; set: (p: Record<string, string | null>) => void }) {
+  const dw = useDiffWords();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -205,7 +206,7 @@ function Compare({ a, b, set }: { a: string; b: string; set: (p: Record<string, 
           // Roll the current scope back through the recorded versions after the chosen one.
           const later = vs.filter((v) => v.version > Number(aVer)).sort((x, y) => x.version - y.version);
           before = { ...before };
-          for (const v of [...later].reverse()) Object.assign(before, v.before);
+          for (const v of [...later].reverse()) Object.assign(before, dw.values(v.before));
           beforeLabel = t(`${bi(A.name)}, version ${aVer}`, `${bi(A.name)}، الإصدار ${aVer}`);
         }
         const after = snapshot(B, w, bi, t(', ', '، '));

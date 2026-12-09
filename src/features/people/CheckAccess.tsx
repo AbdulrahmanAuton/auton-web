@@ -108,7 +108,7 @@ function Result({ c }: { c: AccessCheck }) {
       )}
 
       <Section title={t('Limits that apply', 'الحدود السارية')}>
-        <FactsRow facts={[
+        <FactsRow emptyText={t('Not set', 'غير محدد')} facts={[
           { label: t('Autonomy, strictest layer', 'الاستقلالية، أشد طبقة'), value: <span>{bi(c.autonomy.value)} <span className="text-fg-tertiary">· {bi(c.autonomy.from)}</span></span> },
           { label: t('Charged to', 'يُحتسب على'), value: <span>{bi(c.budget.pool)} · <Money amount={c.budget.poolLeft} locale={lang} /> {t('left', 'متبقٍ')}</span> },
           { label: t('Personal cap', 'الحد الشخصي'), value: c.budget.personalCap ? <span><Money amount={c.budget.personalLeft} locale={lang} /> {t('of', 'من')} <Money amount={c.budget.personalCap} locale={lang} /></span> : t('No cap set', 'لا حد') },
@@ -121,7 +121,7 @@ function Result({ c }: { c: AccessCheck }) {
       </Section>
 
       <Section title={t('Recorded with each run', 'يُسجَّل مع كل تشغيل')}>
-        <FactsRow facts={c.scopeVersions.map((s) => ({ label: bi(s.name), value: <IdText value={s.version} copyable={false} locale={lang} /> }))} />
+        <FactsRow emptyText={t('Not set', 'غير محدد')} facts={c.scopeVersions.map((s) => ({ label: bi(s.name), value: <IdText value={s.version} copyable={false} locale={lang} /> }))} />
         <p className="m-0 text-caption text-fg-tertiary">{t(`Runs use ${c.names.person.en}'s access and record these versions. A change applies at the next check.`, `تعمل التشغيلات بصلاحية ${c.names.person.ar} وتسجّل هذه الإصدارات، ويسري أي تغيير عند التحقق التالي.`)}</p>
       </Section>
     </div>

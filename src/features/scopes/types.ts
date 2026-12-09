@@ -67,7 +67,7 @@ export type Assignment = { kind: 'person' | 'group' | 'builder'; id: Id; addedAt
 
 export type ScopeVersion = {
   scopeId: Id; version: number; at: ISODate; byId: Id; reason: Bi; summary: Bi;
-  before: Record<string, string>; after: Record<string, string>;
+  before: DiffRec; after: DiffRec;
 };
 
 export type ScopeTemplate = { id: 'research' | 'drafting' | 'finance' | 'blank'; name: Bi; detail: Bi };
@@ -116,8 +116,8 @@ export type ScopeRequest = {
   /** Agent-raised requests: evidence and uncertainty (people decide). */
   evidence?: { runs: Id[]; blocked: number; confidence: Bi; cost: number };
   /** Agent scope before and after the grant, for the diff. */
-  before: Record<string, string>;
-  after: Record<string, string>;
+  before: DiffRec;
+  after: DiffRec;
   impact: { people: number; runs: number; decisions: number };
 };
 
@@ -204,8 +204,8 @@ export type PendingChange = {
   at: ISODate;
   reason: Bi;
   effect: 'keep' | 'pause';
-  before: Record<string, string>;
-  after: Record<string, string>;
+  before: DiffRec;
+  after: DiffRec;
   impact: { agents: number; people: number; runs: number; decisions: number };
   state: 'pending' | 'applied' | 'declined';
 };
@@ -249,3 +249,6 @@ export type ChainHop = {
 };
 export type ChainItem = { id: Id; name: Bi; levels: Record<Id, { own: Bi; effective: Bi; narrowedBy?: 'caller' | 'own' | 'invoker' | 'write' }> };
 export type Chain = { id: Id; rootAgentId: Id; invokerId: Id; runId: Id; at: ISODate; hops: ChainHop[]; items: ChainItem[] };
+
+/** Diff values: plain text for names and IDs, { en, ar } for words. Keys are labelled by useDiffWords in parts.tsx. */
+export type DiffRec = Record<string, string | Bi>;

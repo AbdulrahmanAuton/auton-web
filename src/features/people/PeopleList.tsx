@@ -30,7 +30,7 @@ export function PeopleList() {
 
   return (
     <Shell title={t('People', 'الأشخاص')}>
-      <PageHeader
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={t('People', 'الأشخاص')}
         actions={v.isAdmin ? <Button variant="primary" onClick={() => setInvite(true)}>{t('Invite people', 'دعوة أشخاص')}</Button> : undefined}
         loading={q.isLoading}
@@ -147,7 +147,7 @@ function PeopleTable({ rows, alert, partial }: { rows: PersonRow[]; alert?: Reac
       <DataTable
         label={t('People', 'الأشخاص')} columns={columns} rows={filtered} getRowId={(r) => r.id} rowLabel={(r) => bi(r.name)} locale={lang}
         selectable={!v.readOnly} isRowSelectable={editable} selected={sel} onSelectedChange={setSel} bulkActions={bulk}
-        toolbar={toolbar} alert={alert} rowHref={(r) => `/admin/people/${r.id}`} rowActions={rowActions} pageSize={25}
+        toolbar={toolbar} alert={alert} onNavigate={nav} rowHref={(r) => `/admin/people/${r.id}`} rowActions={rowActions} pageSize={25}
         defaultSort={{ id: 'name', direction: 'asc' }} stickyColumn
         empty={<EmptyState kind="no-results" title={t('No one matches these filters.', 'لا أحد يطابق عوامل التصفية.')} action={{ label: t('Clear filters', 'مسح عوامل التصفية'), onSelect: () => { setQuery(''); setFilters({}); }, variant: 'text' }} locale={lang} />}
       />

@@ -8,7 +8,7 @@ import { PEOPLE } from '../../api/fixtures/people';
 import { forcedState } from '../../api/mock';
 import { useBi, useT, type Bi } from '../../lib/i18n';
 import { KEY } from './api';
-import type { Audience, Autonomy, ItemKind, Layer } from './types';
+import type { Audience, Autonomy, DiffRec, ItemKind, Layer } from './types';
 import { AUTONOMY_ORDER } from './types';
 
 /** Small compositions shared by the scopes screens. Built only from @auton/ui atoms and tokens. */
@@ -81,8 +81,9 @@ export function useRefresh() {
 export const isForced = (s: string) => forcedState() === s;
 
 /** A titled region: heading, optional count and end slot, content. Spacing and type only, no box. */
-export function Section({ title, count, end, children, id, level = 2 }: { title: string; count?: number; end?: ReactNode; children: ReactNode; id?: string; level?: 2 | 3 }) {
-  const H = level === 2 ? 'h2' : 'h3';
+/** level sets the look; tag overrides the heading element when the outline needs it (a label-sized h2 under the page h1). */
+export function Section({ title, count, end, children, id, level = 2, tag }: { title: string; count?: number; end?: ReactNode; children: ReactNode; id?: string; level?: 2 | 3; tag?: 'h2' | 'h3' }) {
+  const H = tag ?? (level === 2 ? 'h2' : 'h3');
   return (
     <section aria-labelledby={id} className="flex min-w-0 flex-col gap-s3">
       <div className="flex flex-wrap items-baseline justify-between gap-s3">
@@ -116,4 +117,20 @@ export function useDirectory(): import('@auton/ui').DirectoryEntry[] {
     ...PEOPLE.map((p) => ({ id: p.id, type: 'person' as const, name: bi(p.name), email: p.email, team: TEAM(p.teamId) ? bi(TEAM(p.teamId)!.name) : undefined, left: p.status === 'deprovisioned' })),
     ...GROUPS.map((g) => ({ id: g.id, type: 'group' as const, name: bi(g.name), members: g.memberIds.length })),
   ];
+}
+
+const DIFF_KEYS: Record<string, Bi> = {
+  pay: { en: 'Send payment', ar: 'إرسال دفعة' }, bank: { en: 'Bank API (SNB)', ar: 'واجهة البنك (SNB)' }, cost: { en: 'Cost per run', ar: 'التكلفة لكل تشغيل' },
+  refunds: { en: 'Refunds', ar: 'المبالغ المستردة' }, libraries: { en: 'Libraries', ar: 'المكتبات' }, dataClasses: { en: 'Data classes', ar: 'فئات البيانات' },
+  connectors: { en: 'Connectors', ar: 'الموصّلات' }, post: { en: 'Post invoices', ar: 'ترحيل الفواتير' }, vendor: { en: 'Create vendor record', ar: 'إنشاء سجل مورد' },
+  models: { en: 'Models', ar: 'النماذج' }, external: { en: 'External agents', ar: 'الوكلاء الخارجيون' }, template: { en: 'Template', ar: 'القالب' },
+  restricted: { en: 'Restricted data', ar: 'البيانات المقيدة' }, items: { en: 'Items', ar: 'العناصر' }, audience: { en: 'Widest audience', ar: 'أوسع جمهور' },
+};
+
+/** Diff records in the reader's language: values from { en, ar }, keys labelled (brand names stay as written). */
+export function useDiffWords() {
+  const bi = useBi();
+  const values = (r: DiffRec): Record<string, string> => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === 'string' ? v : bi(v)]));
+  const fields = (...rs: DiffRec[]) => [...new Set(rs.flatMap((r) => Object.keys(r)))].map((key) => ({ key, label: DIFF_KEYS[key] ? bi(DIFF_KEYS[key]) : key }));
+  return { values, fields };
 }

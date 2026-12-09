@@ -26,7 +26,7 @@ export function Roles() {
   const setView = (x: string) => setParams((s) => { s.set('view', x); return s; }, { replace: true });
   return (
     <Shell title={t('Roles', 'الأدوار')}>
-      <PageHeader title={t('Roles', 'الأدوار')} description={t('Four roles. Everyone signed in is a business user. Approver, owner, reviewer and deputy are links to an item, not roles.', 'أربعة أدوار، وكل من يسجّل الدخول مستخدم أعمال. المعتمِد والمالك والمراجِع والنائب روابط بعنصر وليست أدوارًا.')} />
+      <PageHeader title={t('Roles', 'الأدوار')} description={t('Everyone signed in is a business user.', 'كل من يسجّل الدخول مستخدم أعمال.')} />
       <div className="mt-s5 flex flex-col gap-s5">
         <SegmentedControl label={t('View', 'العرض')} value={view} onValueChange={setView} options={[
           { value: 'capabilities', label: t('What each role can do', 'ما يتيحه كل دور') },
@@ -72,7 +72,7 @@ function Capabilities() {
     user: { ask: c(true), build: no, publish: no, release: no, people: no, builderRole: no, assign: no, own: sod, decide: no, settings: no, ledger: c(scope[0], t('Their own history only', 'سجله فقط')) },
     builder: { ask: c(true), build: c(t('In scope', 'ضمن النطاق')), publish: c(t('Approval', 'باعتماد'), t('Publishing needs approval when the rules say so', 'يحتاج النشر اعتمادًا حين تقتضي القواعد')), release: no, people: no, builderRole: no, assign: no, own: sod, decide: no, settings: no, ledger: c(scope[0]) },
     team_admin: { ask: c(true), build: no, publish: no, release: c(scope[0]), people: c(scope[0]), builderRole: c(scope[0]), assign: c(scope[0], t('Within their teams\' scopes', 'ضمن نطاقات فرقه')), own: sod, decide: no, settings: no, ledger: c(scope[0]) },
-    admin: { ask: c(true), build: no, publish: no, release: c(scope[1]), people: c(scope[1]), builderRole: c(scope[1]), assign: c(scope[1]), own: sod, decide: c(null, t('D28 stand-in: admins decide only within their own access', 'بديل D28: يقرر المسؤول ضمن صلاحياته فقط')), settings: c(true), ledger: c(scope[1]) },
+    admin: { ask: c(true), build: no, publish: no, release: c(scope[1]), people: c(scope[1]), builderRole: c(scope[1]), assign: c(scope[1]), own: sod, decide: c(null, t('Admins decide only within their own access', 'يقرر المسؤول ضمن صلاحياته فقط')), settings: c(true), ledger: c(scope[1]) },
     auditor: { ask: c(true), build: no, publish: no, release: no, people: no, builderRole: no, assign: no, own: sod, decide: no, settings: no, ledger: c(scope[1], t('Read only', 'للقراءة فقط')) },
     fde: { ask: no, build: c(t('In scope', 'ضمن النطاق'), t('One engagement scope, until its end date', 'نطاق مهمة واحدة حتى تاريخ انتهائها'), 'temporary'), publish: c(t('Approval', 'باعتماد')), release: c(null, t('Never approves releases, decisions or scope requests', 'لا يعتمد الإصدارات أو القرارات أو طلبات النطاق'), 'block'), people: no, builderRole: no, assign: no, own: sod, decide: no, settings: no, ledger: no },
   };

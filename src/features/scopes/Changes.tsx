@@ -12,7 +12,7 @@ import { useBi, useLang, useT } from '../../lib/i18n';
 import {
   decideChange, endGrant, entryPool, extendGrant, getDirectory, KEY, listChanges, listExceptions, listExpiry, listRevokes, ownedBy, revokeImpact, revokeItem, suspendRights,
 } from './api';
-import { isForced, Section, useDirectory, useName, useRefresh, useWords, Who } from './parts';
+import { isForced, Section, useDirectory, useName, useRefresh, useWords, Who, useDiffWords } from './parts';
 import type { ExpiryItem, PendingChange, Revoke } from './types';
 
 type Tab = 'changes' | 'revokes' | 'expiry' | 'ledger';
@@ -35,7 +35,7 @@ export function Changes() {
             <Button variant="danger" iconStart={ShieldOff} data-open="revoke" onClick={() => setDialog('revoke')}>{t('Revoke everywhere', 'إلغاء في كل مكان')}</Button>
           </div>
         ) : undefined} />
-      <div className="flex flex-col gap-s5">
+      <div className="mt-s5 flex flex-col gap-s5">
         <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} label={t('Change views', 'عروض التغييرات')} items={[
           { value: 'changes', label: t('Waiting for approval', 'بانتظار الاعتماد'), count: pending },
           { value: 'revokes', label: t('Revokes', 'الإلغاءات') },
@@ -56,20 +56,43 @@ export function Changes() {
 /* ---------- Second-admin approval (P9.1, P9.2) ---------- */
 function Pending() {
   const t = useT();
+  const bi = useBi();
+  const lang = useLang();
+  const name = useName();
+  const [params, setParams] = useSearchParams();
   const q = useApi([KEY, 'changes'], listChanges);
   return (
     <Async q={q} what={{ en: 'changes', ar: 'التغييرات' }} isEmpty={(d) => !d.some((c) => c.state === 'pending')} empty={{ kind: 'cleared', title: t('No changes waiting.', 'لا توجد تغييرات بانتظار الاعتماد.') }}>
-      {(all) => (
+      {(all) => {
+        // One change open at a time, so the view has one primary action; the others wait as rows.
+        const pending = all.filter((c) => c.state === 'pending');
+        const open = pending.find((c) => c.id === params.get('change')) ?? pending[0];
+        const rest = pending.filter((c) => c !== open);
+        return (
         <div className="flex flex-col gap-s8">
-          {all.filter((c) => c.state === 'pending').map((c) => <PendingOne key={c.id} c={c} />)}
+          {open && <PendingOne key={open.id} c={open} />}
+          {rest.length > 0 && (
+            <section aria-labelledby="also-waiting" className="flex flex-col gap-s3">
+              <h2 id="also-waiting" className="m-0 font-display text-heading text-fg-primary">{t('Also waiting', 'بانتظار الاعتماد أيضًا')}</h2>
+              <ul className="m-0 list-none p-0">
+                {rest.map((c) => (
+                  <ListRow key={c.id} locale={lang} title={bi(c.title)} href={`/access/changes?tab=changes&change=${c.id}`}
+                    meta={[name(c.authorId), <RelativeTime key="at" date={c.at} locale={lang} tone="inherit" />]}
+                    onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); setParams((x) => { x.set('change', c.id); return x; }); window.scrollTo({ top: 0 }); }} />
+                ))}
+              </ul>
+            </section>
+          )}
           {all.some((c) => c.state !== 'pending') && <p className="m-0 text-caption text-fg-tertiary">{t('Decided changes are in the ledger.', 'التغييرات المحسومة في السجل.')}<span className="ms-s2" /><Link href="/access/changes?tab=ledger">{t('Open ledger', 'فتح السجل')}</Link></p>}
         </div>
-      )}
+        );
+      }}
     </Async>
   );
 }
 
 function PendingOne({ c }: { c: PendingChange }) {
+  const dw = useDiffWords();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -77,7 +100,6 @@ function PendingOne({ c }: { c: PendingChange }) {
   const refresh = useRefresh();
   const { user } = useSession();
   const { show: toast } = useToast();
-  const [declining, setDeclining] = useState(false);
   const [note, setNote] = useState('');
   const [tried, setTried] = useState(false);
   const own = c.authorId === user?.id;
@@ -87,8 +109,8 @@ function PendingOne({ c }: { c: PendingChange }) {
       <ChangeReview kind="scope" state="pending-approval" requiresSecondApproval viewerIsAuthor={own} highImpact locale={lang}
         stateText={own ? t('Waiting for another admin', 'بانتظار مسؤول آخر') : t(`Waiting for you. ${name(c.authorId)} wrote it.`, `بانتظارك، وكتبه ${name(c.authorId)}.`)}
         change={{
-          id: c.id, title: bi(c.title), author: { name: name(c.authorId) }, at: c.at, before: c.before, after: c.after,
-          fields: Object.keys({ ...c.before, ...c.after }).map((k) => ({ key: k, label: ({ pay: t('Send payment', 'إرسال دفعة'), bank: t('Bank API (SNB)', 'واجهة البنك (SNB)'), cost: t('Cost per run', 'التكلفة لكل تشغيل') } as Record<string, string>)[k] ?? k })),
+          id: c.id, title: bi(c.title), author: { name: name(c.authorId) }, at: c.at, before: dw.values(c.before), after: dw.values(c.after),
+          fields: dw.fields(c.before, c.after),
           impact: [
             { kind: 'agents', direction: 'lose', count: c.impact.agents },
             { kind: 'people', direction: 'lose', count: c.impact.people },
@@ -97,21 +119,19 @@ function PendingOne({ c }: { c: PendingChange }) {
           ],
           simulation: t(`Reason: ${bi(c.reason)} Agents: ${effect}.`, `السبب: ${bi(c.reason)} الوكلاء: ${effect}.`),
         }}
-        onPrimary={async () => { await decideChange(c.id, true); refresh(); toast({ message: t('Approved and applied. Owners are told.', 'اعتُمد وطُبق، وأُبلغ المالكون.'), tone: 'success' }); }} />
-      {!own && <div><TextButton tone="muted" onClick={() => { setTried(false); setNote(''); setDeclining(true); }}>{t('Decline', 'رفض')}</TextButton></div>}
-      <Dialog open={declining} onOpenChange={setDeclining} locale={lang} title={t('Decline this change?', 'رفض هذا التغيير؟')} description={t(`${name(c.authorId)} sees your reason.`, `يرى ${name(c.authorId)} السبب.`)}
-        confirmLabel={t('Decline change', 'رفض التغيير')}
-        onConfirm={async () => { setTried(true); if (!note.trim()) throw new Error('reason'); await decideChange(c.id, false, { en: note, ar: note }); refresh(); toast({ message: t('Declined', 'رُفض') }); }}>
-        <Field label={t('Reason', 'السبب')} error={tried && !note.trim() ? t('Give a reason.', 'اكتب السبب.') : undefined} locale={lang}>
-          <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
-        </Field>
-      </Dialog>
+        onPrimary={async () => { await decideChange(c.id, true); refresh(); toast({ message: t('Approved and applied. Owners are told.', 'اعتُمد وطُبق، وأُبلغ المالكون.'), tone: 'success' }); }}
+        reason={own ? undefined : {
+          label: t('Reason to decline', 'سبب الرفض'), hint: t(`${name(c.authorId)} sees it.`, `يراه ${name(c.authorId)}.`),
+          value: note, onChange: (v) => { setNote(v); setTried(false); }, error: tried && !note.trim() ? t('Give a reason to decline.', 'اكتب سبب الرفض.') : undefined,
+        }}
+        onDecline={async (r) => { if (!r) { setTried(true); return; } await decideChange(c.id, false, { en: r, ar: r }); refresh(); toast({ message: t('Declined', 'رُفض') }); }} />
     </section>
   );
 }
 
 /* ---------- Revokes (P9.4, P9.5) ---------- */
 function Revokes() {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -126,7 +146,7 @@ function Revokes() {
   ];
   return (
     <Async q={q} what={{ en: 'revokes', ar: 'الإلغاءات' }} isEmpty={(d) => d.length === 0} empty={{ kind: 'cleared', title: t('Nothing revoked.', 'لم يُلغَ شيء.') }}>
-      {(rows) => <DataTable<Revoke> label={t('Revokes', 'الإلغاءات')} columns={columns} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => bi(r.item)} rowHref={(r) => `/access/changes/revokes/${r.id}`} paging="none" locale={lang} defaultSort={{ id: 'at', direction: 'desc' }} />}
+      {(rows) => <DataTable<Revoke> label={t('Revokes', 'الإلغاءات')} columns={columns} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => bi(r.item)} onNavigate={nav} rowHref={(r) => `/access/changes/revokes/${r.id}`} paging="none" locale={lang} defaultSort={{ id: 'at', direction: 'desc' }} />}
     </Async>
   );
 }

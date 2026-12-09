@@ -10,6 +10,9 @@ import type { AgentEval, BuilderDefaults, MemoryRule, Values } from './types';
 import { Block, ReadOnlyNote, SaveFlow, SettingsPage, useAccess, useDraft } from './ui';
 import { LIST, ROWS } from './shared';
 
+/** Amounts inside diff values (plain text): the same form Money shows, SAR 1,250.00 and 1,250.00 ر.س. */
+const sarBi = (n: number) => { const v = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); return { en: `SAR ${v}`, ar: `${v} ر.س` }; };
+
 const CHECKS: { id: string; label: Bi }[] = [
   { id: 'evals', label: { en: 'Eval suite passes', ar: 'اجتياز مجموعة التقييم' } },
   { id: 'redteam', label: { en: 'Red team prompts pass', ar: 'اجتياز اختبارات الاختراق' } },
@@ -66,7 +69,7 @@ function Body({ saved, evals, blueprints, version }: { saved: BuilderDefaults; e
     ...Object.fromEntries(STEPS.map((s) => [`m_${s.id}`, b.models[s.id]])),
     guardrails: { en: b.guardrails.map((g) => GUARDRAILS.find((x) => x.id === g)?.name.en).join(', '), ar: b.guardrails.map((g) => GUARDRAILS.find((x) => x.id === g)?.name.ar).join('، ') },
     ...Object.fromEntries(b.memory.map((m) => [`mem_${m.risk}`, m.mode === 'off' ? MODE.off : { en: `${MODE[m.mode].en}, ${m.scopes.join(', ')}, ${m.retentionDays} days`, ar: `${MODE[m.mode].ar}، ${m.scopes.map((s) => SCOPE[s].ar).join('، ')}، ${m.retentionDays} يومًا` }])),
-    budgetPerRun: `SAR ${b.budgetPerRun.toFixed(2)}`, budgetMonthly: `SAR ${b.budgetMonthly.toLocaleString('en-US')}.00`,
+    budgetPerRun: sarBi(b.budgetPerRun), budgetMonthly: sarBi(b.budgetMonthly),
     ...Object.fromEntries(Object.entries(b.blueprints).map(([k, v]) => [`bp_${k}`, audience(v)])),
   });
 

@@ -60,6 +60,7 @@ function ScopeTable({ scopes, query, setQuery, filters, setFilters, bi, w }: {
   scopes: Scope[]; query: string; setQuery: (s: string) => void; filters: FilterValue; setFilters: (f: FilterValue) => void;
   bi: ReturnType<typeof useBi>; w: ReturnType<typeof useWords>;
 }) {
+  const nav = useNavigate();
   const t = useT();
   const lang = useLang();
   // Tree order: baseline, then each department followed by its teams.
@@ -102,7 +103,7 @@ function ScopeTable({ scopes, query, setQuery, filters, setFilters, bi, w }: {
   return (
     <DataTable<R>
       label={t('Scopes', 'النطاقات')} columns={columns} rows={rows} getRowId={(r) => r.s.id} rowLabel={(r) => bi(r.s.name)} locale={lang}
-      rowHref={(r) => `/access/scopes/${r.s.id}`} paging="none"
+      onNavigate={nav} rowHref={(r) => `/access/scopes/${r.s.id}`} paging="none"
       toolbar={
         <FilterBar
           label={t('Filter scopes', 'تصفية النطاقات')} locale={lang}

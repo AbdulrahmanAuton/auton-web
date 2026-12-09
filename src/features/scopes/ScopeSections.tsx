@@ -6,7 +6,7 @@ import {
 } from '@auton/ui';
 import { useBi, useLang, useT, type Bi } from '../../lib/i18n';
 import type { ScopeDraft } from './api';
-import { AGENT, autonomyOptions, PERSON, Section, useDirectory, useName, useWords, Who } from './parts';
+import { AGENT, autonomyOptions, PERSON, Section, useDirectory, useName, useWords, Who, useDiffWords } from './parts';
 import type { Audience, Autonomy, ItemKind, RunLimits, Scope, ScopeEntry, ScopeVersion } from './types';
 import { ITEM_KINDS } from './types';
 
@@ -267,6 +267,7 @@ export function toAgentRow(id: string, bi: (v: Bi) => string): AgentRowAgent {
 
 /** Versions: who changed what, when and why (P4.8). */
 export function VersionsTab({ versions }: { versions: ScopeVersion[] }) {
+  const dw = useDiffWords();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -274,7 +275,7 @@ export function VersionsTab({ versions }: { versions: ScopeVersion[] }) {
   const entries: LedgerEntry[] = versions.map((v) => ({
     id: `${v.scopeId}-${v.version}`, at: v.at, actor: { name: name(v.byId), kind: 'person' },
     sentence: t(`Version ${v.version}: ${bi(v.summary)}`, `الإصدار ${v.version}: ${bi(v.summary)}`), reason: bi(v.reason),
-    diff: Object.keys(v.after).length ? { before: v.before, after: v.after } : undefined,
+    diff: Object.keys(v.after).length ? { before: dw.values(v.before), after: dw.values(v.after), fields: dw.fields(v.before, v.after) } : undefined,
     links: v.version > 1 ? [{ label: t('Compare with current', 'مقارنة بالحالي'), href: `/access/check?mode=compare&a=${v.scopeId}@${v.version}&b=${v.scopeId}` }] : undefined,
   }));
   return <LedgerTimeline scope="setting" heading={false} entries={entries} locale={lang} emptyKind="new" />;

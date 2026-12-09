@@ -34,7 +34,7 @@ export function ReviewDetail() {
       <Async q={q} what={{ en: 'the access review', ar: 'مراجعة الوصول' }}>
         {(r) => (
           <div className="flex flex-col gap-s6">
-            <PageHeader title={bi(r.name)}
+            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(r.name)}
               facts={[
                 { label: r.state === 'completed' ? t('Completed', 'اكتملت') : t('Due', 'تستحق'), value: <RelativeTime date={r.state === 'completed' ? r.completedAt! : r.dueAt} locale={lang} tense={r.state === 'completed' ? undefined : 'future'} /> },
                 { label: t('Reviewers', 'المراجعون'), value: rw.reviewers[r.reviewers] },
@@ -50,7 +50,7 @@ export function ReviewDetail() {
               <ProgressMeter label={t('Decided', 'حُسم')} total={r.total} parts={reviewParts(r, t)} locale={lang}
                 meta={r.state === 'active' ? t(`Unanswered items: ${rw.noResponse[r.noResponse]} on the due date`, `العناصر دون رد: ${rw.noResponse[r.noResponse]} عند الموعد`) : undefined} />
             )}
-            {r.state === 'scheduled' ? <EmptyState kind="none-today" locale={lang} title={t('This review has not started.', 'لم تبدأ هذه المراجعة بعد.')} /> : (
+            {r.state === 'scheduled' ? <EmptyState kind="none-today" locale={lang} headingLevel={2} title={t('This review has not started.', 'لم تبدأ هذه المراجعة بعد.')} /> : (
               <>
                 <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} label={t('Review views', 'عروض المراجعة')} items={[
                   { value: 'mine', label: t('My items', 'عناصري') },
@@ -110,7 +110,7 @@ function Items({ review, mine }: { review: AccessReview; mine: boolean }) {
         const rows = (mine ? items.filter((i) => i.reviewerId === user?.id) : items)
           .slice().sort((a, b) => Number(!!a.decision) - Number(!!b.decision) || Number(!!a.lastUsed) - Number(!!b.lastUsed));
         const open = rows.filter((r) => !r.decision).length;
-        if (!rows.length) return <EmptyState kind="cleared" locale={lang} title={mine ? t('Nothing for you to review.', 'لا شيء لتراجعه.') : t('No items.', 'لا توجد عناصر.')} />;
+        if (!rows.length) return <EmptyState kind="cleared" locale={lang} headingLevel={2} title={mine ? t('Nothing for you to review.', 'لا شيء لتراجعه.') : t('No items.', 'لا توجد عناصر.')} />;
         return (
           <div className="flex flex-col gap-s3">
             {mine && !done && <p className="m-0 text-body-sm text-fg-secondary">{open ? t(`${open} left. Never used comes first.`, `بقي ${open}، ويظهر غير المستخدم أولًا.`) : t('All decided. Thank you.', 'حُسمت كلها، شكرًا لك.')}</p>}

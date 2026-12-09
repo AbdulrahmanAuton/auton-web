@@ -13,6 +13,9 @@ import type { Channel, FailedDelivery } from './types';
 import { Block, ReadOnlyNote, SettingsPage, useAccess, useInvalidate } from './ui';
 import { LIST } from './shared';
 
+/** Channel names stay as the product calls them; Email is a word, so it is translated. */
+const cn = (c: { id: string; name: string }, t: (en: string, ar: string) => string) => (c.id === 'email' ? t('Email', 'البريد الإلكتروني') : c.name);
+
 const ICON = { teams: MessagesSquare, slack: MessageSquare, email: Mail };
 
 /** A11.2, A11.3 (D6 stand-in: Teams, Slack and email at launch). */
@@ -60,7 +63,7 @@ function Body({ channels, failed }: { channels: Channel[]; failed: FailedDeliver
             <ListRow
               key={c.id} locale={lang}
               leading={<Icon icon={ICON[c.id]} size="md" className="text-fg-secondary" />}
-              title={c.name}
+              title={cn(c, t)}
               meta={[
                 c.detail ? bi(c.detail) : t('Not connected', 'غير متصلة'),
                 c.status === 'connected' ? t(`${c.deliveries7d.toLocaleString('en-US')} sent this week`, `أُرسل ${c.deliveries7d.toLocaleString('en-US')} هذا الأسبوع`) : undefined,
@@ -70,7 +73,7 @@ function Body({ channels, failed }: { channels: Channel[]; failed: FailedDeliver
                   {c.status === 'connected'
                     ? <StatusText tone="success">{t('Connected', 'متصلة')}</StatusText>
                     : <StatusText tone="muted">{t('Not connected', 'غير متصلة')}</StatusText>}
-                  {canEdit && c.status !== 'connected' && <Button size="sm" variant="secondary" onClick={() => setConnecting(c)}>{t(`Connect ${c.name}`, `ربط ${c.name}`)}</Button>}
+                  {canEdit && c.status !== 'connected' && <Button size="sm" variant="secondary" onClick={() => setConnecting(c)}>{t(`Connect ${cn(c, t)}`, `ربط ${cn(c, t)}`)}</Button>}
                   {canEdit && c.status === 'connected' && c.id !== 'email' && <DisconnectButton channel={c} />}
                 </span>
               )}
@@ -101,10 +104,10 @@ function DisconnectButton({ channel }: { channel: Channel }) {
     <Dialog
       tone="danger" locale={lang}
       trigger={<TextButton tone="muted">{t('Disconnect', 'فصل')}</TextButton>}
-      title={t(`Disconnect ${channel.name}?`, `فصل ${channel.name}؟`)}
+      title={t(`Disconnect ${cn(channel, t)}?`, `فصل ${cn(channel, t)}؟`)}
       description={t('Items go to Auton and email instead. Reconnect at any time.', 'تذهب العناصر إلى أوتون والبريد بدلًا منها، ويمكن إعادة الربط في أي وقت.')}
-      confirmLabel={t(`Disconnect ${channel.name}`, `فصل ${channel.name}`)}
-      onConfirm={async () => { await api.disconnectChannel(channel.id); invalidate(); toast.show({ message: t(`${channel.name} disconnected.`, `فُصلت ${channel.name}.`) }); }}
+      confirmLabel={t(`Disconnect ${cn(channel, t)}`, `فصل ${cn(channel, t)}`)}
+      onConfirm={async () => { await api.disconnectChannel(channel.id); invalidate(); toast.show({ message: t(`${cn(channel, t)} disconnected.`, `فُصلت ${cn(channel, t)}.`) }); }}
     />
   );
 }
@@ -124,7 +127,7 @@ function ConnectDialog({ channel, onClose }: { channel: Channel; onClose: () => 
     try {
       await api.testChannel(channel.id, workspace);
       invalidate();
-      toast.show({ tone: 'success', message: t(`${channel.name} connected. Test message delivered.`, `رُبطت ${channel.name} ووصلت رسالة الاختبار.`) });
+      toast.show({ tone: 'success', message: t(`${cn(channel, t)} connected. Test message delivered.`, `رُبطت ${cn(channel, t)} ووصلت رسالة الاختبار.`) });
       onClose();
     } catch (e) {
       setError(e instanceof ApiError && !/\.slack\.com$/.test(workspace.trim())
@@ -135,7 +138,7 @@ function ConnectDialog({ channel, onClose }: { channel: Channel; onClose: () => 
   return (
     <Dialog
       open onOpenChange={(o) => { if (!o) onClose(); }} locale={lang}
-      title={t(`Connect ${channel.name}`, `ربط ${channel.name}`)}
+      title={t(`Connect ${cn(channel, t)}`, `ربط ${cn(channel, t)}`)}
       description={t('Auton sends a test message before saving.', 'يرسل أوتون رسالة اختبار قبل الحفظ.')}
       footer={(
         <div className="flex flex-wrap justify-end gap-s3">
