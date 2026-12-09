@@ -371,8 +371,8 @@ export const RUNS: MultiRun[] = [
     ],
     partial: b('14 of 14 invoices matched. 11 e-invoice files validated before the failure.', 'طوبقت 14 من 14 فاتورة، وصحّ 11 ملفًا إلكترونيًا قبل التعثر.'),
     kept: [
-      { id: 'k1', name: b('Validate INV-4399', 'التحقق من INV-4399'), input: '{\n  "invoice": "INV-4399",\n  "supplier": "Gulf Steel Co.",\n  "file": "inv-4399.xml"\n}', error: 'Contract check failed: field "invoice_status" missing in output', at: ago(4.9) },
-      { id: 'k2', name: b('Validate INV-4401', 'التحقق من INV-4401'), input: '{\n  "invoice": "INV-4401",\n  "supplier": "Najd Paper",\n  "file": "inv-4401.xml"\n}', error: 'Contract check failed: field "invoice_status" missing in output', at: ago(4.9) },
+      { id: 'k1', name: b('Validate INV-4399', 'التحقق من INV-4399'), input: '{\n  "invoice": "INV-4399",\n  "supplier": "Gulf Steel Co.",\n  "file": "inv-4399.xml"\n}', error: b('Contract check failed: invoice_status is missing from the output', 'فشل فحص العقد: الحقل invoice_status غير موجود في المخرجات'), at: ago(4.9) },
+      { id: 'k2', name: b('Validate INV-4401', 'التحقق من INV-4401'), input: '{\n  "invoice": "INV-4401",\n  "supplier": "Najd Paper",\n  "file": "inv-4401.xml"\n}', error: b('Contract check failed: invoice_status is missing from the output', 'فشل فحص العقد: الحقل invoice_status غير موجود في المخرجات'), at: ago(4.9) },
     ],
     contributors: [
       { agentId: 'a_invoice', role: b('Prepared matches', 'أعدّ المطابقات'), findings: b('14 of 14 matched to purchase orders', 'طوبقت 14 من 14 مع أوامر الشراء') },

@@ -127,6 +127,7 @@ export function WorkflowsPage() {
   const bq = useApi(['compose', 'blueprints'], listBlueprints);
   const [create, setCreate] = useState(false);
   const canBuild = has('builder', 'admin', 'fde');
+  const nav = useNavigate();
   const cols: DataTableColumn<Workflow>[] = [
     { id: 'name', header: t('Workflow', 'سير العمل'), cell: (w) => <AgentName id={w.agentId ?? w.id} name={bi(w.name)} />, sortValue: (w) => bi(w.name), list: 'title', width: 260 },
     { id: 'owner', header: t('Owner', 'المالك'), cell: (w) => <PersonName id={w.ownerId} />, sortValue: (w) => n.person(w.ownerId), list: 'meta' },
@@ -147,7 +148,7 @@ export function WorkflowsPage() {
             action: canBuild ? { label: t('Start from a blueprint', 'البدء من نموذج'), href: '/build/workflows/blueprints' } : undefined }}>
           {(rows) => (
             <DataTable label={t('Workflows', 'سير العمل')} locale={lang} columns={cols} rows={rows} getRowId={(w) => w.id} rowLabel={(w) => bi(w.name)}
-              rowHref={(w) => `/build/workflows/${w.id}`} paging="none" defaultSort={{ id: 'updated', direction: 'desc' }} />
+              rowHref={(w) => `/build/workflows/${w.id}`} onNavigate={nav} paging="none" defaultSort={{ id: 'updated', direction: 'desc' }} />
           )}
         </Async>
         {bq.data && <NewWorkflowDialog open={create} onOpenChange={setCreate} blueprints={bq.data} />}

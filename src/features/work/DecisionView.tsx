@@ -1,8 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { ArrowLeft, Ellipsis, Maximize2 } from 'lucide-react';
 import {
-  Button, DecisionPacket, DiffView, Dialog, Field, IconButton, ImpactSummary, InlineAlert, Input, Link, ListRow, Menu, NumberInput,
+  Button, DecisionPacket, DiffView, Dialog, Field, IconButton, InlineAlert, Input, Link, ListRow, Menu, NumberInput,
   PersonPicker, RelativeTime, Sheet, StatusText, Textarea, useToast, type DecisionAction, type PacketState,
 } from '@auton/ui';
 import { ApiError } from '../../api/mock';
@@ -74,29 +74,24 @@ function Loaded({ d, layout, onClose, backHref }: { d: Decision; layout: 'sheet'
     else toast.show({ tone: 'success', message: t('Taken over.', 'توليت المهمة.') });
   };
 
-  // Lines composed into What changes: approval level and second approver, then impact.
-  const extra: ReactNode[] = [
-    <span key="policy">{bi(d.policy.rule)}: {bi(d.policy.level)}</span>,
-  ];
-  if (d.policy.steps) {
-    const approved = d.policy.steps.filter((s) => s.state === 'approved');
-    const waiting = d.policy.steps.find((s) => s.state === 'waiting' || s.state === 'you');
-    extra.push(
-      <span key="steps" className="inline-flex flex-wrap items-center gap-x-s3 gap-y-s1">
-        {approved.map((s) => <StatusText key={s.personId} tone="success">{t(`Approved by ${names.person(s.personId)}`, `اعتمده ${names.person(s.personId)}`)}</StatusText>)}
-        {waiting && <StatusText tone="neutral">{waiting.state === 'you' ? t('Your approval completes it', 'اعتمادك يكمله') : t(`Waiting for ${names.person(waiting.personId)}`, `بانتظار ${names.person(waiting.personId)}`)}</StatusText>}
-      </span>,
-    );
-  }
-  const impact = d.impactLines.filter((l) => l.kind !== 'money');
-  if (impact.length) {
-    extra.push(
-      <ImpactSummary
-        key="impact" density="inline" heading={false} locale={lang}
-        items={impact.map((l) => ({ kind: l.kind, direction: l.direction ?? 'affected', count: l.count, amount: l.amount, text: l.text ? bi(l.text) : undefined }))}
-      />,
-    );
-  }
+  // Approval chain: who already approved and who completes it, under the approval level.
+  const approved = d.policy.steps?.filter((s) => s.state === 'approved') ?? [];
+  const waiting = d.policy.steps?.find((s) => s.state === 'waiting' || s.state === 'you');
+  const policy = {
+    rule: bi(d.policy.rule),
+    level: d.policy.steps ? (
+      <span className="flex flex-col gap-s1">
+        <span>{bi(d.policy.level)}</span>
+        <span className="inline-flex flex-wrap items-center gap-x-s3 gap-y-s1">
+          {approved.map((s) => <StatusText key={s.personId} tone="success">{t(`Approved by ${names.person(s.personId)}`, `اعتمده ${names.person(s.personId)}`)}</StatusText>)}
+          {waiting && <StatusText tone="neutral">{waiting.state === 'you' ? t('Your approval completes it', 'اعتمادك يكمله') : t(`Waiting for ${names.person(waiting.personId)}`, `بانتظار ${names.person(waiting.personId)}`)}</StatusText>}
+        </span>
+      </span>
+    ) : bi(d.policy.level),
+  };
+  const impact = d.impactLines.length
+    ? { items: d.impactLines.map((l) => ({ kind: l.kind, direction: l.direction ?? 'affected', count: l.count, amount: l.amount, text: l.text ? bi(l.text) : undefined })) }
+    : undefined;
 
   const failedCh = d.delivery.filter((x) => x.state === 'failed');
   const okCh = d.delivery.filter((x) => x.state !== 'failed' && x.channel !== 'auton');
@@ -127,19 +122,21 @@ function Loaded({ d, layout, onClose, backHref }: { d: Decision; layout: 'sheet'
         <Menu align="end" items={moreItems} trigger={<IconButton icon={Ellipsis} label={t('More actions for this decision', 'إجراءات أخرى لهذا القرار')} />} />
       </div>
 
-      {d.outcome && (
-        <div className="flex flex-col gap-s3">
-          <InlineAlert tone="danger" live="assertive" message={t('The approved action was only partly done. 2 payments failed and were not retried.', 'نُفذ الإجراء المعتمد جزئيًا. فشلت دفعتان ولم تُعد محاولتهما.')} locale={lang} />
-          <ul className="m-0 flex list-none flex-col p-0">
-            {d.outcome.done.map((x, i) => <ListRow key={`d${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="success">{t('Done', 'تم')}</StatusText>} locale={lang} />)}
-            {d.outcome.undone.map((x, i) => <ListRow key={`u${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="neutral">{t('Undone', 'تم التراجع')}</StatusText>} locale={lang} />)}
-            {d.outcome.notUndone.map((x, i) => <ListRow key={`n${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="danger">{t('Not paid', 'لم يُدفع')}</StatusText>} locale={lang} />)}
-          </ul>
-        </div>
-      )}
+      {d.outcome && <InlineAlert tone="danger" live="assertive" message={t('The approved action was only partly done. 2 payments failed and were not retried.', 'نُفذ الإجراء المعتمد جزئيًا. فشلت دفعتان ولم تُعد محاولتهما.')} locale={lang} />}
 
       <DecisionPacket
-        packet={toPacket(d, extra)}
+        packet={toPacket(d)}
+        policy={policy}
+        impact={impact}
+        extra={d.outcome ? [{
+          id: 'outcome', title: t('Result', 'النتيجة'), content: (
+            <ul className="m-0 flex list-none flex-col p-0">
+              {d.outcome.done.map((x, i) => <ListRow key={`d${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="success">{t('Done', 'تم')}</StatusText>} locale={lang} />)}
+              {d.outcome.undone.map((x, i) => <ListRow key={`u${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="neutral">{t('Undone', 'تم التراجع')}</StatusText>} locale={lang} />)}
+              {d.outcome.notUndone.map((x, i) => <ListRow key={`n${i}`} density="compact" title={bi(x)} trailing={<StatusText tone="danger">{t('Not paid', 'لم يُدفع')}</StatusText>} locale={lang} />)}
+            </ul>
+          ),
+        }] : undefined}
         state={state}
         stateText={stateText}
         layout={layout}

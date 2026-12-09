@@ -1,7 +1,7 @@
-import { useCallback, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import type { BreadcrumbItem, DirectoryEntry, InboxItem, Packet, StatusTone } from '@auton/ui';
+import { useMediaQuery, WIDE, type BreadcrumbItem, type DirectoryEntry, type InboxItem, type Packet, type StatusTone } from '@auton/ui';
 import { Shell } from '../../app/Shell';
 import { useSession } from '../../app/session';
 import { agent } from '../../api/fixtures/agents';
@@ -28,11 +28,8 @@ export function Page({ title, breadcrumbs, children, width, barEnd }: { title: s
   );
 }
 
-const mq = (q: string) => (cb: () => void) => { const m = window.matchMedia(q); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); };
 /** Wide screens (1100px and up) show list and detail side by side. */
-export function useWide() {
-  return useSyncExternalStore(mq('(min-width: 1100px)'), () => window.matchMedia('(min-width: 1100px)').matches, () => true);
-}
+export const useWide = () => useMediaQuery(WIDE);
 
 export function useRefresh() {
   const qc = useQueryClient();
@@ -96,14 +93,14 @@ export function useToInbox() {
 export function useToPacket() {
   const bi = useBi();
   const n = useNames();
-  return (d: Decision, extraChanges: ReactNode[] = []): Packet => ({
+  return (d: Decision): Packet => ({
     id: d.id,
     title: bi(d.title),
     agent: { name: n.agent(d.agentId), owner: n.person(agent(d.agentId)?.ownerId) },
     risk: d.risk,
     dueAt: d.dueAt,
-    changes: [...d.changes.map(bi), ...extraChanges],
-    diff: d.diff ? { title: bi(d.diff.title), before: d.diff.before, after: d.diff.after, fields: d.diff.fields.map((f) => ({ key: f.key, label: bi(f.label) })) } : undefined,
+    changes: d.changes.map(bi),
+    diff: d.diff ? { title: bi(d.diff.title), before: Object.fromEntries(Object.entries(d.diff.before).map(([k, v]) => [k, bi(v)])), after: Object.fromEntries(Object.entries(d.diff.after).map(([k, v]) => [k, bi(v)])), fields: d.diff.fields.map((f) => ({ key: f.key, label: bi(f.label) })) } : undefined,
     why: bi(d.why),
     evidence: d.evidence.map((e) => ({
       id: e.id, source: bi(e.source), passage: e.passage ? bi(e.passage) : undefined, syncedAt: e.syncedAt, stale: e.stale, status: e.status ?? 'ok',

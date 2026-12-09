@@ -54,12 +54,11 @@ export function MemoryPart() {
             <ul className="m-0 flex list-none flex-col p-0">
               {a.memoryEntries.map((m) => (
                 <ListRow key={m.id} locale={lang} title={<bdi dir="auto">{bi(m.text)}</bdi>}
-                  meta={[m.about, <IdText key="r" value={m.runId} locale={lang} />, <RelativeTime key="t" date={m.at} locale={lang} tone="inherit" />]}
+                  meta={[bi(m.about), <IdText key="r" value={m.runId} locale={lang} />, <RelativeTime key="t" date={m.at} locale={lang} tone="inherit" />]}
                   actions={mayReview && <span className="flex gap-s3"><TextButton onClick={() => { setText(bi(m.text)); setEdit(m); }}>{t('Edit', 'تعديل')}</TextButton><TextButton onClick={() => setDel(m)}>{t('Delete', 'حذف')}</TextButton></span>} />
               ))}
             </ul>
           )}
-        <p className="m-0 text-caption text-fg-tertiary">{t('Edits and deletions are recorded without the deleted text. People see and delete what it remembers about them.', 'تُسجَّل التعديلات والحذف دون النص المحذوف، ويرى كل شخص ما يتذكره الوكيل عنه ويمكنه حذفه.')}</p>
       </Section>
 
       <Dialog open={off} onOpenChange={setOff} locale={lang} title={t('Turn memory off?', 'إيقاف الذاكرة؟')}
@@ -161,7 +160,6 @@ export function TriggersPart() {
                     onValueChange={(v) => upd(tr.id, { schedule: { ...tr.schedule!, days: v } })} options={DAYS.map((d) => ({ value: d, label: dayName(d) }))} />
                 </Field>
               )}
-              <p className="m-0 text-caption text-fg-tertiary">{t('After an outage a missed run starts once. A run never starts while the last one is still running.', 'بعد أي انقطاع يبدأ التشغيل الفائت مرة واحدة، ولا يبدأ تشغيل قبل انتهاء السابق.')}</p>
             </div>
           )}
           {tr.event && <EventEditor tr={tr} upd={(p) => upd(tr.id, p)} />}
@@ -221,7 +219,6 @@ function EventEditor({ tr, upd }: { tr: Trigger; upd: (p: Partial<Trigger>) => v
         </Field>
       </div>
       {ev.tested && <CodeBlock code={SAMPLE} language="json" title={t('Sample event', 'حدث نموذجي')} locale={lang} />}
-      <p className="m-0 text-caption text-fg-tertiary">{t('One run per event, even when the source sends it twice.', 'تشغيل واحد لكل حدث، حتى لو أرسله المصدر مرتين.')}</p>
     </div>
   );
 }
@@ -262,7 +259,7 @@ export function GuardrailsPart() {
           onValueChange={(v) => set({ grounding: v[0] })} format={(v) => `${v}%`} locale={lang} />
         <Slider label={t('Relevance floor', 'حد الصلة بالسؤال')} hint={t('Minimum set by admin: 50%', 'الحد الأدنى من المسؤول: 50%')} min={50} max={100} step={5} value={[a.relevance]} disabled={!canEdit}
           onValueChange={(v) => set({ relevance: v[0] })} format={(v) => `${v}%`} locale={lang} />
-        <p className="m-0 text-caption text-fg-tertiary">{t('Below these it says it cannot answer. Preview and test runs show which guardrail acted.', 'دون هذين الحدين يعتذر عن الإجابة، وتُظهر المعاينة والاختبارات أي ضابط تدخّل.')}</p>
+        <p className="m-0 text-caption text-fg-tertiary">{t('Below these it says it cannot answer.', 'دون هذين الحدين يعتذر عن الإجابة.')}</p>
       </Section>
     </>
   );

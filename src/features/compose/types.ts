@@ -269,7 +269,7 @@ export type MultiRun = {
   done: DoneAction[];
   partial?: Bi;
   /** S18.9: kept after retries, with inputs and last error. */
-  kept: { id: Id; name: Bi; input: string; error: string; at: ISODate }[];
+  kept: { id: Id; name: Bi; input: string; error: Bi; at: ISODate }[];
   /** B21.3, B21.6: agents that contributed to the decision packet. */
   contributors: { agentId: Id; role: Bi; findings: Bi; withheld?: Bi }[];
   decisionId?: Id;

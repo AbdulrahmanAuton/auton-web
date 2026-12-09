@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Ellipsis } from 'lucide-react';
 import {
+  PHONE, SegmentedControl, useMediaQuery,
   Button, Dialog, DiffView, IconButton, InlineAlert, Menu, SectionRail, Skeleton, StatusText, StickyBar, type StickyBarStatus,
 } from '@auton/ui';
 import { Shell } from '../../app/Shell';
@@ -158,24 +159,27 @@ function EditorBody({ data, section }: { data: Awaited<ReturnType<typeof getAgen
       : <StatusText tone={w.status[a.status][1]}>{a.liveVersion && !a.unpublished ? t(`Live ${a.liveVersion}`, `منشور ${a.liveVersion}`) : t(`Draft ${a.draftVersion}`, `مسودة ${a.draftVersion}`)}</StatusText>;
 
   const blockers = issues.filter((i) => i.blocker).length;
+  const phone = useMediaQuery(PHONE);
+  const modeCtl = { value: view, label: t('Edit by', 'التحرير عبر'), onValueChange: (v: string) => setParams((p) => { if (v === 'chat') p.set('view', 'chat'); else p.delete('view'); return p; }, { replace: true }),
+    options: [{ value: 'fields', label: t('Fields', 'الحقول') }, { value: 'chat', label: t('Conversation', 'المحادثة') }] };
   const ctx: Draft = { a, cat, issues, status, set, canEdit, isOwner, me, setWorkflowIssues: setWfIssues, openPreview: () => setPreview(true) };
 
   return (
     <Ctx.Provider value={ctx}>
       <div className="flex flex-col gap-s5">
         <StickyBar position="section" locale={lang} status={status} onRetry={() => void flush()}
-          start={<span className="flex min-w-0 flex-wrap items-center gap-s3"><span className="text-label text-fg-primary"><AgentName a={a} /></span>{draftState}</span>}
-          mode={{ value: view, label: t('Edit by', 'التحرير عبر'), onValueChange: (v) => setParams((p) => { if (v === 'chat') p.set('view', 'chat'); else p.delete('view'); return p; }, { replace: true }),
-            options: [{ value: 'fields', label: t('Fields', 'الحقول') }, { value: 'chat', label: t('Conversation', 'المحادثة') }] }}
+          start={<span className="flex min-w-0 items-center gap-s3"><span className="min-w-0 truncate text-label text-fg-primary"><AgentName a={a} /></span>{!phone && draftState}</span>}
+          mode={phone ? undefined : modeCtl}
           end={(
             <span className="flex items-center gap-s2">
-              <Button variant="secondary" size="sm" onClick={() => setPreview(true)} data-open="preview">{t('Preview', 'معاينة')}</Button>
+              {!phone && <Button variant="secondary" size="sm" onClick={() => setPreview(true)} data-open="preview">{t('Preview', 'معاينة')}</Button>}
               {section !== 'publish' && a.status !== 'archived' && (
                 <Button variant={isPart ? 'primary' : 'secondary'} size="sm" onClick={() => go('publish')}>
                   {blockers ? t(`Publish · ${blockers} to fix`, `نشر · ${issuesAr(blockers)}`) : t('Publish', 'نشر')}
                 </Button>
               )}
               <Menu align="end" trigger={<IconButton icon={Ellipsis} size="sm" label={t(`More actions for ${bi(a.name)}`, `إجراءات أخرى لـ ${bi(a.name)}`)} />} items={[
+                ...(phone ? [{ label: t('Preview', 'معاينة'), onSelect: () => setPreview(true) }] : []),
                 { label: t('Discard changes', 'تجاهل التغييرات'), onSelect: () => setDiscard(true), disabled: !a.unpublished || !a.liveVersion, reason: t('No unpublished changes.', 'لا توجد تغييرات غير منشورة.') },
                 { label: t('Duplicate', 'إنشاء نسخة'), href: `/build/agents/new?way=duplicate&from=${a.id}` },
                 { label: t('Open owner view', 'فتح عرض المالك'), href: `/agents/${a.id}` },
@@ -184,11 +188,17 @@ function EditorBody({ data, section }: { data: Awaited<ReturnType<typeof getAgen
               ]} />
             </span>
           )} />
+        {phone && (
+          <div className="flex flex-col gap-s3">
+            {draftState}
+            <SegmentedControl {...modeCtl} />
+          </div>
+        )}
 
         {!canEdit && a.status !== 'archived' && <InlineAlert tone="neutral" locale={lang} message={t(`You can view this agent. Ask ${n.person(a.builderId)} to add you as an editor.`, `يمكنك عرض هذا الوكيل. اطلب من ${n.person(a.builderId)} إضافتك محررًا.`)} />}
         {lost && <InlineAlert tone="danger" locale={lang} live="assertive" focusOnMount message={t('You can no longer edit this agent. Your last change was not saved.', 'لم يعد بإمكانك تحرير هذا الوكيل، ولم يُحفظ آخر تغيير.')} action={{ label: t('Copy my change', 'نسخ تغييري'), onSelect: () => void navigator.clipboard?.writeText(JSON.stringify(pending.current)) }} />}
 
-        <div className="flex items-start gap-s6">
+        <div className="flex items-start gap-s6 max-[719px]:flex-col max-[719px]:items-stretch max-[719px]:gap-s4">
           <SectionRail mode="route" activeId={section} onNavigate={go} label={t('Agent parts', 'أجزاء الوكيل')} locale={lang}
             groups={[
               { label: t('Build', 'البناء'), items: visibleParts.map(item) },

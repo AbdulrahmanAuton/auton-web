@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Button, DataTable, Dialog, FilterBar, InlineAlert, LedgerTimeline, ListRow, Money, PageHeader, RelativeTime, SearchField, StatusText, useToast,
   type FilterValue, type StatusTone,
@@ -38,6 +38,7 @@ export function HistoryScreen() {
   const names = useNames();
   const outcome = useOutcome();
   const decider = useDecider();
+  const nav = useNavigate();
   const [params, setParams] = useSearchParams();
   const [filters, setFilters] = useState<FilterValue>({});
   const query = params.get('q') ?? '';
@@ -69,7 +70,7 @@ export function HistoryScreen() {
           empty={{ kind: 'first-use', title: t('No decisions yet', 'لا قرارات بعد'), description: t('Decisions you make appear here.', 'تظهر هنا القرارات التي تتخذها.') }}>
           {() => (
             <DataTable<HistoryRec>
-              label={t('Decisions', 'القرارات')} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => bi(r.decisionTitle)} rowHref={(r) => `/history/${r.id}`}
+              label={t('Decisions', 'القرارات')} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => bi(r.decisionTitle)} rowHref={(r) => `/history/${r.id}`} onNavigate={nav}
               defaultSort={{ id: 'at', direction: 'desc' }} density="compact"
               columns={[
                 { id: 'item', header: t('Item', 'الطلب'), cell: (r) => bi(r.decisionTitle), sortValue: (r) => bi(r.decisionTitle), list: 'title', width: 340 },

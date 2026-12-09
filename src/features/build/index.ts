@@ -31,7 +31,7 @@ export const feature: Feature = {
     s('B1', 7, 'Review suggestions', 'مراجعة الاقتراحات', `${A}/new?way=describe&step=review`),
     s('B1', 8, 'Blueprints', 'المخططات الجاهزة', `${A}/new?way=blueprint`),
     s('B1', 9, 'Blueprint partly available', 'مخطط متاح جزئيًا', `${A}/new?way=blueprint&bp=bp_access`),
-    s('B1', 10, 'Duplicate', 'تكرار', `${A}/new?way=duplicate&from=a_invoice`),
+    s('B1', 10, 'Duplicate', 'إنشاء نسخة', `${A}/new?way=duplicate&from=a_invoice`),
     s('B1', 11, 'Builder assistant beside the fields', 'مساعد البناء بجانب الحقول', `${A}/a_invoice/behaviour?view=chat`),
     // B2 type
     s('B2', 1, 'Blank agent, type and name', 'وكيل فارغ، النوع والاسم', `${A}/new?way=blank`),

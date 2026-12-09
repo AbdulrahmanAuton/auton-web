@@ -48,7 +48,7 @@ export type Decision = {
   stateText?: Bi;
   otherApproverId?: Id;
   changes: Bi[];
-  diff?: { title: Bi; fields: { key: string; label: Bi }[]; before: Record<string, string>; after: Record<string, string> };
+  diff?: { title: Bi; fields: { key: string; label: Bi }[]; before: Record<string, Bi>; after: Record<string, Bi> };
   why: Bi;
   evidence: EvidenceItem[];
   uncertainty: Bi[];

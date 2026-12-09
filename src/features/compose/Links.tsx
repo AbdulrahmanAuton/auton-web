@@ -155,7 +155,7 @@ function AddLinkSheet({ wf, all, onClose }: { wf: Workflow; all: Workflow[]; onC
         {step === 1 && (
           <div className="flex flex-col gap-s5">
             <Field label={t('Agent', 'الوكيل')} hint={t('Only agents you may use and that accept calls.', 'الوكلاء المتاحون لك والذين يقبلون الطلبات فقط.')}>
-              <Combobox options={options} value={to} onValueChange={setTo} optionLayout="two-line" emptyText={t('No agent matches', 'لا وكيل مطابق')} />
+              <Combobox locale={lang} options={options} value={to} onValueChange={setTo} optionLayout="two-line" emptyText={t('No agent matches', 'لا وكيل مطابق')} />
             </Field>
             {chosen && (
               <Facts rows={[

@@ -79,7 +79,7 @@ export type Guardrail = {
   raisedAt?: ISODate;
 };
 
-export type MemoryEntry = { id: string; text: Bi; about: string; runId: string; at: ISODate; scope: 'person' | 'team' | 'agent' };
+export type MemoryEntry = { id: string; text: Bi; about: Bi; runId: string; at: ISODate; scope: 'person' | 'team' | 'agent' };
 
 export type Owner = {
   ownerId: string;
@@ -125,7 +125,7 @@ export type Version = {
 export type ReviewDraft = {
   id: string; title: Bi; by: string; at: ISODate; comments: { by: string; at: ISODate; text: Bi }[];
   changes: Record<string, string>;
-  conflicts: { key: string; label: Bi; main: string; review: string }[];
+  conflicts: { key: string; label: Bi; main: Bi; review: Bi }[];
 };
 
 export type Share = { id: string; kind: 'person' | 'group' | 'org'; role: 'user' | 'editor'; at: ISODate; runsInProgress: number };

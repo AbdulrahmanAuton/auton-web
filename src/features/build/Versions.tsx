@@ -98,7 +98,7 @@ export function VersionsPage() {
             {canEdit && <Button variant="primary" onClick={() => act(() => mergeReview(a.id, review.id), t('Merged into the draft. Evals are out of date.', 'دُمجت في المسودة، وأصبحت الاختبارات قديمة.')).then(() => setReview(null))}>{review.conflicts.length ? t('Merge, keep review side', 'دمج مع إبقاء نسخة المراجعة') : t('Merge into draft', 'دمج في المسودة')}</Button>}</>}>
           <div className="flex flex-col gap-s5">
             {review.conflicts.map((c) => (
-              <DiffView key={c.key} locale={lang} mode="conflict" before={{ [c.key]: c.main }} after={{ [c.key]: c.review }} fields={[{ key: c.key, label: bi(c.label) }]} labels={{ before: t('Main draft', 'المسودة الرئيسية'), after: t('Review draft', 'مسودة المراجعة') }} />
+              <DiffView key={c.key} locale={lang} mode="conflict" before={{ [c.key]: bi(c.main) }} after={{ [c.key]: bi(c.review) }} fields={[{ key: c.key, label: bi(c.label) }]} labels={{ before: t('Main draft', 'المسودة الرئيسية'), after: t('Review draft', 'مسودة المراجعة') }} />
             ))}
             <ul className="m-0 flex list-none flex-col gap-s4 p-0">
               {review.comments.map((c, i) => (

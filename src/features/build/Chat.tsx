@@ -21,7 +21,7 @@ function seed(a: BuildAgent): Turn[] {
       { id: 's1', state: 'open', label: { en: 'Never: pay a supplier on the sanctions watch list', ar: 'لا يفعل أبدًا: الدفع لمورد على قائمة مراقبة العقوبات' },
         patch: (x: BuildAgent) => ({ never: { en: `${x.never.en}\nPay a supplier on the sanctions watch list`.trim(), ar: `${x.never.ar}\nالدفع لمورد على قائمة مراقبة العقوبات`.trim() } }) },
       { id: 's2', state: 'open', label: { en: 'Ask when unsure instead of guessing', ar: 'السؤال عند عدم التأكد بدل التخمين' }, patch: () => ({ clarify: 'unsure' }) },
-      { id: 's3', state: 'open', unavailable: true, label: { en: 'Add tool: Release payment (Bank API). Not available to you', ar: 'إضافة أداة: إطلاق الدفعة (Bank API). غير متاحة لك' }, patch: () => ({}) },
+      { id: 's3', state: 'open', unavailable: true, label: { en: 'Add tool: Release payment (SNB API). Not available to you', ar: 'إضافة أداة: إطلاق الدفعة (SNB API). غير متاحة لك' }, patch: () => ({}) },
     ],
   }].map((x) => ({ ...x, suggestions: a.status === 'archived' ? [] : x.suggestions })) as Turn[];
 }

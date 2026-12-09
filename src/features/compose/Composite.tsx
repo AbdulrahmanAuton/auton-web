@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router';
 import { MoreHorizontal } from 'lucide-react';
 import {
   Button, Checkbox, DataTable, Dialog, Field, IconButton, IdText, InlineAlert, Input, Link, ListRow, Menu, Money, NumberInput, PageHeader,
-  Radio, RelativeTime, Select, Sheet, StatusText, Textarea, WorkflowCanvas,
+  PHONE, Radio, RelativeTime, Select, useMediaQuery, Sheet, StatusText, Textarea, WorkflowCanvas,
   type DataTableColumn, type WorkflowGraph, type WorkflowNodeKind,
 } from '@auton/ui';
 import { Shell } from '../../app/Shell';
@@ -24,12 +24,7 @@ import { ReachTab, RunsTab, ScopeTab } from './ScopeReach';
 export type Tab = '' | 'links' | 'versions' | 'scope' | 'reach' | 'runs';
 export type TabProps = { wf: Workflow; all: Workflow[]; canEdit: boolean; asks: ScopeAsk[]; requests: AccessRequest[] };
 
-export function usePhone() {
-  const q = '(max-width: 719px)';
-  const [m, setM] = useState(() => typeof window !== 'undefined' && window.matchMedia(q).matches);
-  useEffect(() => { const mq = window.matchMedia(q); const f = () => setM(mq.matches); mq.addEventListener('change', f); return () => mq.removeEventListener('change', f); }, []);
-  return m;
-}
+export const usePhone = () => useMediaQuery(PHONE);
 
 /** Who may change the composite: its builder and editors while they hold the builder role, admins and FDEs (B25.4, B25.7). */
 export function useCanEdit(wf?: Workflow) {
@@ -102,7 +97,7 @@ export function CompositePage({ tab }: { tab: Tab }) {
           const blocking = publishChecks(wf).filter((c) => c.tone === 'danger').length;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Workflows', 'سير العمل'), href: '/build/workflows' }} title={bi(wf.name)} description={bi(wf.purpose)}
+              <PageHeader title={bi(wf.name)} description={bi(wf.purpose)}
                 facts={[
                   { label: t('Owner', 'المالك'), value: <span className="inline-flex flex-wrap items-center gap-s2"><PersonName id={wf.ownerId} />{wf.ownerId && !wf.ownerAccepted && <StatusText tone="warning">{t('Not accepted', 'لم يقبل')}</StatusText>}</span> },
                   { label: t('Status', 'الحالة'), value: <WfStatus wf={wf} /> },
@@ -153,7 +148,7 @@ function FlowTab({ wf, canEdit }: TabProps) {
   const onCanvasChange = (g: WorkflowGraph) => {
     const known = new Map(wf.steps.map((s) => [s.id, s]));
     const added = g.steps.filter((c) => !known.has(c.id)).map((c): Step => ({ id: c.id, kind: FROM_CANVAS[c.kind], label: { en: c.label, ar: c.label },
-      ...(c.kind !== 'trigger' && c.kind !== 'end' ? { errorPath: { retries: c.kind === 'tool' ? 0 : 1, safeToRepeat: c.kind !== 'tool', escalate: true } } : {}) }));
+      ...(c.kind !== 'trigger' && c.kind !== 'end' && c.kind !== 'respond' ? { errorPath: { retries: c.kind === 'tool' || c.kind === 'action' ? 0 : 1, safeToRepeat: c.kind !== 'tool' && c.kind !== 'action', escalate: true } } : {}) }));
     const steps: Step[] = g.steps.map((c) => known.get(c.id) ?? added.find((x) => x.id === c.id)!);
     void saveGraph(wf.id, steps, g.links.map((l) => ({ id: l.id, source: l.source, target: l.target, handle: l.sourceHandle ?? undefined })));
   };

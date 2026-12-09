@@ -68,7 +68,7 @@ export function ScopeTab({ wf, canEdit, asks }: TabProps) {
     ...tools.map((tool) => ({ id: tool, type: (tool.includes('.') ? 'tool' : 'library') as ScopeItem['type'], name: tool, inScope: true })),
     { id: 'm_fast', type: 'model', name: 'Auton Fast', inScope: true, meta: [t('Default', 'الافتراضي')] },
     ...wf.outside.map((o) => { const a = openAsk(o.item.en); return { id: o.id, type: o.itemType as ScopeItem['type'], name: bi(o.item), inScope: false, meta: [bi(o.why)], requested: a ? t(`Requested ${new Date(a.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`, `طُلب ${new Date(a.at).toLocaleDateString('ar-SA-u-nu-latn', { day: 'numeric', month: 'short' })}`) : undefined }; }),
-    { id: 'x_payroll_db', type: 'library', name: t('Payroll records', 'سجلات الرواتب'), inScope: false, blocked: true },
+    { id: 'x_payroll_db', type: 'data', name: t('Payroll records', 'سجلات الرواتب'), inScope: false, blocked: true },
   ];
   const [picked, setPicked] = useState<string[]>(items.filter((i) => i.inScope).map((i) => i.id));
   return (
@@ -92,7 +92,7 @@ export function ScopeTab({ wf, canEdit, asks }: TabProps) {
       )}
 
       <Section first={!wf.outside.length} title={t('What it uses', 'ما يستخدمه')} id="uses">
-        <ScopePicker label={t('Tools, knowledge and models', 'الأدوات والمعرفة والنماذج')} locale={lang} items={items} value={picked} onValueChange={canEdit ? setPicked : () => undefined}
+        <ScopePicker label={t('Tools, knowledge and models', 'الأدوات والمعرفة والنماذج')} locale={lang} items={items} types={['tool', 'library', 'model', 'data']} value={picked} onValueChange={canEdit ? setPicked : () => undefined}
           onRequestAccess={canEdit ? (i) => setAsk({ item: { en: i.name, ar: i.name }, itemType: i.type as Ask['itemType'] }) : undefined} />
       </Section>
 

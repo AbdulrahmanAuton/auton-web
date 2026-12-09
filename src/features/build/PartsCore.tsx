@@ -341,7 +341,13 @@ export function BehaviourPart() {
 
       <Section title={t('Inputs', 'المدخلات')} id="inputs" count={a.inputs.length}
         actions={canEdit && <TextButton onClick={() => set({ inputs: [...a.inputs, { name: '', type: 'text', required: false }] })}>{t('Add input', 'إضافة مدخل')}</TextButton>}>
-        {renamed.length > 0 && <InlineAlert tone="warning" locale={lang} message={t(`Renaming ${renamed[0].liveName} to ${renamed[0].name} breaks the SAP invoice event trigger and Procure to pay. Update them before publishing.`, `تغيير اسم ${renamed[0].liveName} إلى ${renamed[0].name} يعطّل مشغّل حدث فواتير SAP ووكيل من الشراء إلى السداد. حدّثهما قبل النشر.`)} />}
+        {renamed.length > 0 && <InlineAlert tone="warning" locale={lang} message={(() => {
+          const from = <bdi dir="ltr" className="font-mono">{renamed[0].liveName}</bdi>;
+          const to = <bdi dir="ltr" className="font-mono">{renamed[0].name}</bdi>;
+          return lang === 'ar'
+            ? <>تغيير اسم {from} إلى {to} يعطّل مشغّل حدث فواتير SAP ووكيل الشراء إلى السداد. حدّثهما قبل النشر.</>
+            : <>Renaming {from} to {to} breaks the SAP invoice event trigger and Procure to pay. Update them before publishing.</>;
+        })()} />}
         <ul className="m-0 flex list-none flex-col gap-s3 p-0" aria-label={t('Inputs', 'المدخلات')}>
           {a.inputs.map((x, i) => (
             <li key={i} className="flex flex-wrap items-center gap-s3">

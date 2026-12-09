@@ -116,7 +116,9 @@ export function RunPage() {
   const q = useApi(['compose', 'run', id], () => getRun(id));
   const title = q.data ? bi(q.data.run.title) : t('Run', 'التشغيل');
   return (
-    <Shell title={title} breadcrumbs={[{ label: t('Runs', 'التشغيلات'), href: '/work' }, { label: title }]}>
+    <Shell title={title} breadcrumbs={q.data?.workflow
+      ? [{ label: t('Workflows', 'سير العمل'), href: '/build/workflows' }, { label: bi(q.data.workflow.name), href: `/build/workflows/${q.data.workflow.id}/runs` }, { label: title }]
+      : [{ label: t('Work in progress', 'الأعمال الجارية'), href: '/work' }, { label: title }]}>
       <Async q={q} what={{ en: 'this run', ar: 'هذا التشغيل' }}>
         {({ run, workflow }) => <RunView run={run} wf={workflow} />}
       </Async>
@@ -186,7 +188,7 @@ function RunView({ run, wf }: { run: MultiRun; wf: Workflow | null }) {
 
   return (
     <div className="flex flex-col gap-s6">
-      <PageHeader kind={wf ? { label: bi(wf.name), href: `/build/workflows/${wf.id}/runs` } : undefined} title={bi(run.title)}
+      <PageHeader title={bi(run.title)}
         facts={[
           { label: t('Started by', 'بدأه'), value: n.person(run.startedBy) },
           { label: t('Acting for', 'نيابة عن'), value: n.person(run.actingFor) },
@@ -305,7 +307,7 @@ function RunView({ run, wf }: { run: MultiRun; wf: Workflow | null }) {
                   <span className="text-label text-fg-primary">{bi(k.name)}</span>
                   {canAct && <span className="inline-flex gap-s4"><TextButton onClick={() => go({ kind: 'retry_kept', keptId: k.id }, t('Retrying.', 'تُعاد المحاولة.'))}>{t('Retry', 'إعادة المحاولة')}</TextButton><TextButton tone="muted" onClick={() => go({ kind: 'discard_kept', keptId: k.id }, t('Discarded.', 'أُهمل.'))}>{t('Discard', 'إهمال')}</TextButton></span>}
                 </div>
-                <StatusText tone="danger">{k.error}</StatusText>
+                <StatusText tone="danger">{bi(k.error)}</StatusText>
                 <CodeBlock code={k.input} language="json" title={t('Input', 'المدخل')} />
               </li>
             ))}

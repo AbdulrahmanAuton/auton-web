@@ -20,6 +20,9 @@ export function useInboxCount() {
   return q.data != null ? { count: q.data, label: { en: `${q.data} decisions waiting`, ar: `${q.data} قرارات بانتظارك` } } : undefined;
 }
 
+/** List width that keeps rows on one line (the inbox goes one-line from 720px) while leaving the packet about 440px. */
+const listSize = () => Math.min(820, Math.max(520, window.innerWidth - 676));
+
 /** M2 inbox beside the open M3 packet. Wide screens: Resizable list and packet. Phones: list, then the packet as a page. */
 export function InboxScreen() {
   const { id } = useParams();
@@ -42,8 +45,8 @@ export function InboxScreen() {
       {wide ? (
         <div className="-mx-s5 -mb-s8 -mt-s7 h-[calc(100dvh-3.25rem)] min-h-0">
           <Resizable
-            defaultSize={600} min={480} max={820} storageKey={`auton-inbox-split-${me}`} handleLabel={t('Resize decision list', 'تغيير عرض قائمة القرارات')}
-            panel={<div className="h-full overflow-y-auto px-s5 pb-s7 pt-s6"><InboxList split activeId={id} onOpen={(x) => nav(`/inbox/${x}`)} /></div>}
+            defaultSize={listSize()} min={480} max={900} storageKey={`auton-inbox-split2-${me}`} handleLabel={t('Resize decision list', 'تغيير عرض قائمة القرارات')}
+            panel={<div className="h-full overflow-y-auto px-s4 pb-s7 pt-s6"><InboxList split activeId={id} onOpen={(x) => nav(`/inbox/${x}`)} /></div>}
             contentClassName="overflow-y-auto"
           >
             <div className="mx-auto max-w-[760px] px-s5 pb-s7 pt-s6">

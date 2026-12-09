@@ -44,7 +44,7 @@ export const DECISIONS: Decision[] = [
       { en: 'Sends SAR 48,250.00 to Gulf Steel from the operating account at SNB.', ar: 'يحوّل 48,250.00 ر.س إلى شركة الخليج للحديد من الحساب التشغيلي لدى البنك الأهلي.' },
       { en: 'Marks INV-4471 as paid in SAP.', ar: 'يُعلِّم الفاتورة INV-4471 مسددة في SAP.' },
     ],
-    diff: { title: { en: 'Invoice INV-4471 in SAP', ar: 'الفاتورة INV-4471 في SAP' }, fields: [{ key: 'status', label: { en: 'Status', ar: 'الحالة' } }, { key: 'paid', label: { en: 'Paid on', ar: 'تاريخ السداد' } }], before: { status: 'Open', paid: '-' }, after: { status: 'Paid', paid: '9 Dec 2026' } },
+    diff: { title: { en: 'Invoice INV-4471 in SAP', ar: 'الفاتورة INV-4471 في SAP' }, fields: [{ key: 'status', label: { en: 'Status', ar: 'الحالة' } }, { key: 'paid', label: { en: 'Paid on', ar: 'تاريخ السداد' } }], before: { status: { en: 'Open', ar: 'مفتوحة' }, paid: { en: 'Not paid', ar: 'لم تُسدَّد' } }, after: { status: { en: 'Paid', ar: 'مسددة' }, paid: { en: '9 Dec 2026', ar: '9 ديسمبر 2026' } } },
     why: EVENT_INV,
     evidence: [
       { id: 'e1', source: { en: 'SAP, invoice INV-4471, line 1 to 3', ar: 'SAP، الفاتورة INV-4471، البنود 1 إلى 3' }, passage: { en: 'Steel rebar 16 mm, 25 t at SAR 1,930.00 per t. Total SAR 48,250.00 with VAT.', ar: 'حديد تسليح 16 مم، 25 طنًا بسعر 1,930.00 ر.س للطن. الإجمالي 48,250.00 ر.س شامل الضريبة.' }, syncedAt: ago(0.25) },

@@ -48,12 +48,12 @@ export function BuildHomePage() {
             return out;
           }) : [];
           return (
-            <div className="flex flex-col gap-s7">
+            <div className="flex flex-col gap-s6">
               {attention.length > 0 && (
                 <Section title={t('Needs attention', 'يحتاج انتباهك')} id="attention" count={attention.length} first>
                   <ul className="m-0 flex list-none flex-col p-0">
                     {attention.map((x, i) => (
-                      <ListRow key={i} locale={lang} href={x.href} title={x.text} leading={<AgentName a={x.a} />} meta={[]}
+                      <ListRow key={i} locale={lang} href={x.href} title={x.text} leading={<AgentName a={x.a} />}
                         trailing={<StatusText tone={x.tone}>{x.tone === 'danger' ? t('Blocked', 'متوقف') : t('To check', 'للمراجعة')}</StatusText>} />
                     ))}
                   </ul>
@@ -61,11 +61,11 @@ export function BuildHomePage() {
               )}
               <Section title={t('My agents', 'وكلائي')} id="mine" count={agents.length} first={!attention.length}>
                 <DataTable label={t('My agents', 'وكلائي')} locale={lang} columns={cols} rows={agents} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)}
-                  rowHref={(a) => `/build/agents/${a.id}`} paging="none" defaultSort={{ id: 'saved', direction: 'desc' }}
+                  rowHref={(a) => `/build/agents/${a.id}`} onNavigate={nav} paging="none" defaultSort={{ id: 'saved', direction: 'desc' }}
                   rowActions={(a) => [
                     { label: t('Open', 'فتح'), href: `/build/agents/${a.id}` },
                     { label: t('Test', 'اختبار'), href: `/build/agents/${a.id}/test` },
-                    { label: t('Duplicate', 'تكرار'), href: `/build/agents/new?way=duplicate&from=${a.id}` },
+                    { label: t('Duplicate', 'إنشاء نسخة'), href: `/build/agents/new?way=duplicate&from=${a.id}` },
                   ]} />
               </Section>
               <Section title={t('Blueprints', 'المخططات الجاهزة')} id="blueprints">

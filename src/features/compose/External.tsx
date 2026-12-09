@@ -58,7 +58,7 @@ export function ExternalPage() {
           const days = Math.round((new Date(x.expiresAt).getTime() - Date.now()) / 864e5);
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('External agents', 'الوكلاء الخارجيون'), href: '/build/linked/external' }} title={title}
+              <PageHeader title={title}
                 description={t(`Built by ${x.vendor}. Its behaviour is set there and can't be edited in Auton.`, `بناه ${x.vendor}، ويُحدَّد سلوكه هناك ولا يُعدّل في أوتون.`)}
                 facts={[
                   { label: t('Owner', 'المالك'), value: n.person(x.ownerId) },
