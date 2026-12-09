@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { Library as LibraryIcon, MoreHorizontal } from 'lucide-react';
 import {
   Button, DataTable, Dialog, EmptyState, Field, FilterBar, IconButton, IdText, ImpactSummary, InlineAlert, Menu, PageHeader, PersonPicker,
@@ -13,7 +13,7 @@ import { TEAMS } from '../../api/fixtures/org';
 import { getLibrary, listLibraries, quarantineDoc, quarantineLibrary, releaseDoc, setLibraryOwner, syncNow } from './api';
 import { CONNECTIONS } from './fixtures';
 import type { LibDoc, Library } from './types';
-import { AgentName, PersonName, Section, Tone, forced, minutesSince, useAct, useDuration, useNames, useWords } from './ui';
+import { AgentName, PersonName, Section, Tone, forced, minutesSince, useAct, useDuration, useNames, useWords, useText } from './ui';
 
 const FRESH_OPTIONS = [1, 4, 12, 24, 72, 168];
 
@@ -59,6 +59,7 @@ function OwnerDialog({ l, open, onOpenChange }: { l: Library; open: boolean; onO
 }
 
 export function KnowledgePage() {
+  const nav = useNavigate();
   const t = useT();
   const lang = useLang();
   const bi = useBi();
@@ -71,17 +72,17 @@ export function KnowledgePage() {
   const conn = (id: string) => CONNECTIONS.find((c) => c.id === id)?.name ?? id;
 
   const columns: DataTableColumn<Library>[] = [
-    { id: 'name', header: t('Library', 'المكتبة'), width: 230, sortValue: (l) => bi(l.name), list: 'title',
+    { id: 'name', header: t('Library', 'المكتبة'), width: 200, sortValue: (l) => bi(l.name), list: 'title',
       cell: (l) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="truncate">{bi(l.name)}</bdi><bdi dir="ltr" className="text-caption text-fg-tertiary">{conn(l.connectionId)}</bdi></span> },
-    { id: 'state', header: t('Sync', 'المزامنة'), width: 210, sortValue: (l) => l.state, list: 'trailing', cell: (l) => <Tone v={w.lib[l.state]} /> },
-    { id: 'fresh', header: t('Last sync', 'آخر مزامنة'), width: 190, sortValue: (l) => l.lastSync, list: 'meta', cell: (l) => <Freshness l={l} /> },
-    { id: 'owner', header: t('Owner', 'المالك'), width: 180, sortValue: (l) => n.person(l.ownerId), list: 'meta',
+    { id: 'state', header: t('Sync', 'المزامنة'), width: 190, sortValue: (l) => l.state, list: 'trailing', cell: (l) => <Tone v={w.lib[l.state]} /> },
+    { id: 'fresh', header: t('Last sync', 'آخر مزامنة'), width: 170, sortValue: (l) => l.lastSync, list: 'meta', cell: (l) => <Freshness l={l} /> },
+    { id: 'owner', header: t('Owner', 'المالك'), width: 160, sortValue: (l) => n.person(l.ownerId), list: 'meta',
       cell: (l) => (l.ownerId ? <PersonName id={l.ownerId} /> : <StatusText tone="warning">{t('No owner', 'بلا مالك')}</StatusText>) },
-    { id: 'docs', header: t('Documents', 'المستندات'), width: 140, align: 'end', sortValue: (l) => l.docs, list: 'none',
+    { id: 'docs', header: t('Documents', 'المستندات'), width: 120, align: 'end', sortValue: (l) => l.docs, list: 'none',
       cell: (l) => <span className="flex flex-col items-end tabular-nums">{l.docs.toLocaleString('en')}{l.failedDocs > 0 && <span className="text-caption text-status-warning-text">{t(`${l.failedDocs} failed`, `${l.failedDocs} فشلت`)}</span>}</span> },
-    { id: 'perm', header: t('Permissions', 'الصلاحيات'), width: 150, priority: 'low', sortValue: (l) => Number(l.permMirrored), list: 'none',
+    { id: 'perm', header: t('Permissions', 'الصلاحيات'), width: 130, priority: 'low', sortValue: (l) => Number(l.permMirrored), list: 'none',
       cell: (l) => (l.permMirrored ? <StatusText tone="success">{t('Mirrored', 'مطابقة للمصدر')}</StatusText> : <StatusText tone="danger">{t('Not in sync', 'غير متزامنة')}</StatusText>) },
-    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 90, align: 'end', priority: 'low', sortValue: (l) => l.agentIds.length, list: 'none', cell: (l) => <span className="tabular-nums">{l.agentIds.length}</span> },
+    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 80, align: 'end', priority: 'low', sortValue: (l) => l.agentIds.length, list: 'none', cell: (l) => <span className="tabular-nums">{l.agentIds.length}</span> },
   ];
 
   return (
@@ -93,7 +94,7 @@ export function KnowledgePage() {
           const noOwner = list.filter((l) => !l.ownerId || l.freshnessH == null);
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Knowledge', 'المعرفة')} facts={[
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Knowledge', 'المعرفة')} facts={[
                 { label: t('Libraries', 'المكتبات'), value: list.length, numeric: true },
                 { label: t('Documents', 'المستندات'), value: list.reduce((s, l) => s + l.docs, 0).toLocaleString('en'), numeric: true },
                 { label: t('Not owned or tracked', 'بلا مالك أو هدف'), value: noOwner.length, numeric: true },
@@ -102,7 +103,7 @@ export function KnowledgePage() {
               {noOwner.length > 0 && <InlineAlert tone="warning" locale={lang} action={{ label: t('Set owner', 'تعيين مالك'), onSelect: () => setEdit(noOwner[0]) }}
                 message={t(`${bi(noOwner[0].name)} has no owner or freshness target.`, `مكتبة ${bi(noOwner[0].name)} بلا مالك أو هدف حداثة.`)} />}
               <DataTable label={t('Knowledge libraries', 'مكتبات المعرفة')} locale={lang} columns={columns} rows={rows} getRowId={(l) => l.id} rowLabel={(l) => bi(l.name)}
-                rowHref={(l) => `/admin/knowledge/${l.id}`} paging="none"
+                onNavigate={nav} rowHref={(l) => `/admin/knowledge/${l.id}`} paging="none"
                 rowActions={(l) => [
                   { label: t('Open', 'فتح'), href: `/admin/knowledge/${l.id}` },
                   { label: t('Set owner and target', 'تعيين المالك والهدف'), onSelect: () => setEdit(l) },
@@ -157,6 +158,7 @@ function QuarantineDialog({ doc, lib, open, onOpenChange }: { doc?: LibDoc; lib?
 }
 
 export function LibraryPage() {
+  const tx = useText();
   const { id = '' } = useParams();
   const t = useT();
   const lang = useLang();
@@ -186,7 +188,7 @@ export function LibraryPage() {
       <Async q={q} what={{ en: 'this library', ar: 'هذه المكتبة' }}>
         {({ library: l, docs, connection }) => (
           <div className="flex flex-col gap-s7">
-            <PageHeader kind={{ label: t('Knowledge', 'المعرفة'), href: '/admin/knowledge' }} title={bi(l.name)}
+            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(l.name)}
               facts={[
                 { label: t('Sync', 'المزامنة'), value: <Tone v={w.lib[l.state]} /> },
                 { label: t('Source', 'المصدر'), value: <a className="text-fg-primary" href={`/admin/connections/${connection.id}`}><bdi dir="ltr">{connection.name}</bdi></a> },
@@ -228,7 +230,7 @@ export function LibraryPage() {
                   {docs.filter((d) => d.state === 'quarantined').map((d) => (
                     <li key={d.id} className="flex flex-col gap-s2">
                       <span className="text-body text-fg-primary">{bi(d.title)}</span>
-                      <span className="text-body-sm text-fg-secondary">{t(`By ${n.person(d.quarantinedBy)}: "${d.reason}". Used in ${d.runs} runs and ${d.decisions} decisions before.`, `عزله ${n.person(d.quarantinedBy)}: «${d.reason}». استُخدم قبل ذلك في ${d.runs} عمليات تشغيل و${d.decisions} قرارات.`)}</span>
+                      <span className="text-body-sm text-fg-secondary">{t(`By ${n.person(d.quarantinedBy)}: "${tx(d.reason)}". Used in ${d.runs} runs and ${d.decisions} decisions before.`, `عزله ${n.person(d.quarantinedBy)}: «${tx(d.reason)}». استُخدم قبل ذلك في ${d.runs} عمليات تشغيل و${d.decisions} قرارات.`)}</span>
                       <span className="flex flex-wrap gap-s3">{Array.from({ length: Math.min(d.decisions, 3) }, (_, i) => <a key={i} href={`/decisions/dc_${40210 - i * 7}`} className="text-body-sm text-fg-primary"><IdText value={`dc_${40210 - i * 7}`} copyable={false} locale={lang} /></a>)}</span>
                     </li>
                   ))}

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useParams, useSearchParams } from 'react-router';
-import { Bot, Ellipsis } from 'lucide-react';
+import { useParams, useSearchParams, useNavigate } from 'react-router';
+import { Ellipsis } from 'lucide-react';
 import {
   Avatar, Button, DataTable, EmptyState, FactsRow, IconButton, IdText, InlineAlert, LedgerTimeline, Link, ListRow, Menu, Money, PageHeader, ProgressMeter,
   RelativeTime, Stat, StatusText, Tabs, TabsPanel, TextButton, type DataTableColumn, type LedgerEntry,
@@ -109,8 +109,7 @@ function DetailBody({ d }: { d: Detail }) {
 
   return (
     <>
-      <PageHeader kind={{ label: t('Agents', 'الوكلاء'), icon: Bot, href: '/admin/agents' }}
-        title={<span className="inline-flex items-center gap-s3"><Avatar kind="agent" size="lg" name={bi(a.name)} agentId={a.id} decorative /><bdi dir="auto">{bi(a.name)}</bdi></span>}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<span className="inline-flex items-center gap-s3"><Avatar kind="agent" size="lg" name={bi(a.name)} agentId={a.id} decorative /><bdi dir="auto">{bi(a.name)}</bdi></span>}
         description={<bdi dir="auto">{bi(a.purpose)}</bdi>}
         facts={[
           { label: t('Owner', 'المالك'), value: ownerGone ? <StatusText tone="danger">{t('No owner', 'بلا مالك')}</StatusText> : <Link href={`/admin/people/${a.ownerId}`}>{name(a.ownerId)}</Link> },
@@ -129,7 +128,7 @@ function DetailBody({ d }: { d: Detail }) {
             <ProgressMeter label={gwDone === gwTotal ? t('Stopped at every gateway', 'توقف في كل البوابات') : t('Stop confirmed at gateways', 'تأكيد الإيقاف في البوابات')}
               total={gwTotal} live locale={lang} size="md"
               parts={[{ key: 'ok', label: t('Confirmed', 'مؤكد'), count: gwDone, tone: 'success' }]}
-              meta={gwMissing.length ? t(`Not confirmed: ${gwMissing.map((g) => g.name).join(', ')}`, `غير مؤكد: ${gwMissing.map((g) => g.name).join('، ')}`) : undefined}
+              meta={gwMissing.length ? t(`Not confirmed: ${gwMissing.map((g) => g.name.en).join(', ')}`, `غير مؤكد: ${gwMissing.map((g) => g.name.ar).join('، ')}`) : undefined}
               action={gwMissing.length && canAct ? (
                 <TextButton loading={retrying} onClick={() => { setRetrying(true); void retryGateways(a.id).then(() => refresh('registry-agent')).finally(() => setRetrying(false)); }}>
                   {retrying ? t('Retrying', 'جارٍ إعادة المحاولة') : t('Retry', 'إعادة المحاولة')}
@@ -234,6 +233,7 @@ function VersionsTab({ a, versions }: { a: RegAgent; versions: AgentVersion[] })
 }
 
 function RunsTab({ runs, halted }: { runs: AgentRun[]; halted: boolean }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -251,7 +251,7 @@ function RunsTab({ runs, halted }: { runs: AgentRun[]; halted: boolean }) {
     { id: 'cost', header: t('Cost', 'التكلفة'), width: 110, align: 'end', list: 'none', sortValue: (r) => r.cost, cell: (r) => <Money amount={r.cost} locale={lang} /> },
   ];
   return (
-    <DataTable label={t('Runs', 'التشغيلات')} columns={cols} rows={runs} getRowId={(r) => r.id} rowLabel={(r) => bi(r.title)} rowHref={(r) => `/runs/${r.id}`} paging="none" locale={lang}
+    <DataTable label={t('Runs', 'التشغيلات')} columns={cols} rows={runs} getRowId={(r) => r.id} rowLabel={(r) => bi(r.title)} onNavigate={nav} rowHref={(r) => `/runs/${r.id}`} paging="none" locale={lang}
       alert={halted ? <InlineAlert tone="neutral" locale={lang} message={t('Held runs keep their state and continue only after a resume.', 'تحتفظ التشغيلات المعلّقة بحالتها ولا تكمل إلا بعد الاستئناف.')} /> : undefined}
       empty={<EmptyState kind="first-use" title={t('No runs yet', 'لا تشغيلات بعد')} locale={lang} />} />
   );

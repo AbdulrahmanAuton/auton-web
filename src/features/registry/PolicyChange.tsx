@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Button, ChangeReview, Dialog, Field, Textarea, TextButton, useToast, type ChangeState } from '@auton/ui';
+import { ChangeReview, useToast, type ChangeState } from '@auton/ui';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { decideChange, getChange } from './api';
@@ -19,8 +19,8 @@ export function PolicyChangeScreen() {
   const w = useWords();
   const { canAct, me } = useCanAct();
   const q = useApi(['registry-change', id], () => getChange(id));
-  const [decline, setDecline] = useState(false);
   const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState<string | undefined>();
   const title = q.data ? bi(q.data.change.title) : t('Policy change', 'تغيير سياسة');
   return (
     <Page title={title} width="reading" breadcrumbs={[{ label: t('Policies', 'السياسات'), href: '/admin/policies' }, { label: title, loading: q.isLoading }]}>
@@ -47,20 +47,17 @@ export function PolicyChangeScreen() {
                   simulation: bi(c.simulation),
                 }}
                 onEdit={() => nav(`/admin/policies/rules/${c.ruleId}`)}
+                reason={canAct && !author && c.state === 'pending' ? {
+                  label: t('Reason', 'السبب'), value: reason, error: reasonError,
+                  hint: t('Needed to decline. It goes back to the author.', 'مطلوب عند الرفض، ويُعاد مع التغيير إلى كاتبه.'),
+                  onChange: (v) => { setReason(v); setReasonError(undefined); },
+                } : undefined}
+                onDecline={canAct && !author ? (r) => {
+                  if (!r) { setReasonError(t('Add a reason to decline.', 'أضف سببًا للرفض.')); return; }
+                  void decideChange(c.id, 'decline', me).then(() => done(t(`Change declined. ${name(c.authorId)} was told.`, `رُفض التغيير وأُبلغ ${name(c.authorId)}.`)));
+                } : undefined}
+                onWithdraw={canAct && author ? () => { void decideChange(c.id, 'withdraw', me).then(() => done(t('Change withdrawn.', 'سُحب التغيير.'))); } : undefined}
                 onPrimary={() => { if (!canAct || author) return; void decideChange(c.id, 'approve', me).then(() => done(t(`Approved. ${c.moves} waiting items moved; their first approvers were told.`, `تمت الموافقة، ونُقل ${c.moves} عناصر منتظرة وأُبلغ معتمدوها الأوائل.`))); }} />
-              {c.state === 'pending' && canAct && (
-                <div className="flex flex-wrap items-center gap-s3">
-                  {author
-                    ? <TextButton tone="muted" onClick={() => { void decideChange(c.id, 'withdraw', me).then(() => done(t('Change withdrawn.', 'سُحب التغيير.'))); }}>{t('Withdraw change', 'سحب التغيير')}</TextButton>
-                    : <Button variant="secondary" onClick={() => setDecline(true)} data-open="decline">{t('Decline', 'رفض')}</Button>}
-                </div>
-              )}
-              <Dialog open={decline} onOpenChange={setDecline} locale={lang} title={t('Decline this change?', 'رفض هذا التغيير؟')}
-                description={t(`It returns to ${name(c.authorId)} with your reason.`, `يعود إلى ${name(c.authorId)} مع السبب.`)}
-                confirmLabel={t('Decline change', 'رفض التغيير')} confirmDisabled={!reason.trim()}
-                onConfirm={() => decideChange(c.id, 'decline', me).then(() => done(t('Change declined.', 'رُفض التغيير.')))}>
-                <Field label={t('Reason', 'السبب')} locale={lang}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} dir="auto" autoGrow /></Field>
-              </Dialog>
             </div>
           );
         }}

@@ -11,7 +11,7 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { addCase, agreeCase, getEvalSet, listEvalSets, runEval } from './api';
 import type { EvalCase, EvalSet, Metric } from './types';
-import { AgentName, FdeShell, GrantNote, Section, pct, useAct } from './ui';
+import { AgentName, FdeShell, GrantNote, Section, pct, useAct, useFixed } from './ui';
 
 function useResult() {
   const t = useT();
@@ -45,7 +45,7 @@ export function EvalsPage() {
       <div className="mt-s5">
         <Async q={q} what={{ en: 'eval sets', ar: 'مجموعات التقييم' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: ListChecks, title: t('No eval sets yet', 'لا مجموعات تقييم بعد'), description: t('Write cases with the customer experts, including Arabic ones.', 'اكتب الحالات مع خبراء العميل، ومنها حالات بالعربية.') }}>
-          {(sets) => <DataTable label={t('Eval sets', 'مجموعات التقييم')} locale={lang} columns={cols} rows={sets} getRowId={(s) => s.id} rowLabel={(s) => bi(s.name)} rowHref={(s) => `/fde/evals/${s.id}`} paging="none" />}
+          {(sets) => <DataTable label={t('Eval sets', 'مجموعات التقييم')} locale={lang} columns={cols} rows={sets} getRowId={(s) => s.id} rowLabel={(s) => bi(s.name)} onNavigate={nav} rowHref={(s) => `/fde/evals/${s.id}`} paging="none" />}
         </Async>
       </div>
     </FdeShell>
@@ -54,6 +54,7 @@ export function EvalsPage() {
 
 /** /fde/evals/:id: cases, expert agreement, scores against thresholds, failure review, stale and unfinished runs, cost before running (F5.1 to F5.5). */
 export function EvalSetPage() {
+  const fx = useFixed();
   const { id = '' } = useParams();
   const t = useT();
   const bi = useBi();
@@ -92,7 +93,7 @@ export function EvalSetPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Eval sets', 'مجموعات التقييم'), href: '/fde/evals' }} title={bi(s.name)}
+              <PageHeader title={bi(s.name)}
                 facts={[
                   { label: t('Agent', 'الوكيل'), value: <AgentName id={s.agentId} /> },
                   { label: t('Set version', 'إصدار المجموعة'), value: s.version, numeric: true },
@@ -112,7 +113,7 @@ export function EvalSetPage() {
                 <Section first id="results" title={t('Results against thresholds', 'النتائج مقابل الحدود')} actions={below.length ? <StatusText tone="danger">{t(`${below.length} below. Not ready for release.`, `${below.length} دون المطلوب. غير جاهز للإصدار.`)}</StatusText> : <StatusText tone="success" emphasis>{t('All meet. Ready for release.', 'كلها تحقق المطلوب. جاهز للإصدار.')}</StatusText>}>
                   <ProgressMeter className="max-w-[40rem]" label={t(`Run of ${r.agentVersion}`, `تشغيل الإصدار ${r.agentVersion}`)} total={r.total} locale={lang} showZero
                     parts={[{ key: 'p', label: t('Passed', 'نجح'), count: r.passed, tone: 'success' }, { key: 'f', label: t('Failed', 'فشل'), count: r.failed, tone: 'danger' }, { key: 'n', label: t('Not run', 'لم يكتمل'), count: r.notRun, tone: 'neutral' }]}
-                    meta={<span>{t('Cost', 'التكلفة')} <Money amount={r.cost} locale={lang} /> {t('of', 'من')} <Money amount={r.budget} locale={lang} /> · <bdi dir="auto">{r.model}</bdi></span>} />
+                    meta={<span>{t('Cost', 'التكلفة')} <Money amount={r.cost} locale={lang} /> {t('of', 'من')} <Money amount={r.budget} locale={lang} /> · <bdi dir="auto">{fx(r.model)}</bdi></span>} />
                   <DataTable label={t('Measures', 'المقاييس')} locale={lang} columns={mcols} rows={r.metrics} getRowId={(m) => m.key} rowLabel={(m) => bi(m.label)} paging="none" />
                   {s.runs.length > 1 && (
                     <ul className="m-0 flex list-none flex-col p-0" aria-label={t('Earlier runs', 'تشغيلات سابقة')}>

@@ -9,7 +9,10 @@ const ago = (h: number) => new Date(Date.now() - h * 3600e3).toISOString();
 const ahead = (h: number) => new Date(Date.now() + h * 3600e3).toISOString();
 const D = 24;
 
-const GATEWAYS = ['Riyadh 1', 'Riyadh 2', 'Jeddah', 'Dammam', 'Teams relay', 'Email relay'];
+const GATEWAYS = [
+  { en: 'Riyadh 1', ar: 'الرياض 1' }, { en: 'Riyadh 2', ar: 'الرياض 2' }, { en: 'Jeddah', ar: 'جدة' }, { en: 'Dammam', ar: 'الدمام' },
+  { en: 'Teams relay', ar: 'مرحّل Teams' }, { en: 'Email relay', ar: 'مرحّل البريد' },
+];
 const gw = (confirmed: number) => GATEWAYS.map((name, i) => ({ id: `gw_${i}`, name, confirmed: i < confirmed }));
 
 /** A wave of daily spend, oldest first, that sums close to the 30 day figure / 2. */

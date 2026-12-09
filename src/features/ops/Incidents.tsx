@@ -18,7 +18,7 @@ import {
 } from './api';
 import { useDirectory } from './Knowledge';
 import type { Incident, OrgStop, Severity, Signal, StopMode, StoppedAgent } from './types';
-import { AgentName, PersonName, Section, Tone, forced, useAct, useNames, useWords, agentsAr, agentsEn } from './ui';
+import { AgentName, PersonName, Section, Tone, forced, useAct, useNames, useWords, agentsAr, agentsEn, useText } from './ui';
 
 type Tab = 'signals' | 'incidents' | 'stopped';
 const incId = (id: string) => id.replace('inc_', 'INC-');
@@ -129,6 +129,7 @@ export function StopDialog({ open, onOpenChange, preset }: { open: boolean; onOp
 }
 
 function ResumeDialog({ s, open, onOpenChange }: { s?: StoppedAgent; open: boolean; onOpenChange: (o: boolean) => void }) {
+  const tx = useText();
   const t = useT();
   const lang = useLang();
   const n = useNames();
@@ -142,7 +143,7 @@ function ResumeDialog({ s, open, onOpenChange }: { s?: StoppedAgent; open: boole
   return (
     <Dialog open={open} onOpenChange={onOpenChange} locale={lang}
       title={all ? t('Resume all agents?', 'استئناف كل الوكلاء؟') : t(`Resume ${n.agent(s!.agentId)}?`, `استئناف ${n.agent(s!.agentId)}؟`)}
-      description={all ? undefined : t(`Stopped by ${n.person(s!.by)}: "${s!.reason}"`, `أوقفه ${n.person(s!.by)}: «${s!.reason}»`)}
+      description={all ? undefined : t(`Stopped by ${n.person(s!.by)}: "${tx(s!.reason)}"`, `أوقفه ${n.person(s!.by)}: «${tx(s!.reason)}»`)}
       confirmLabel={t('Resume', 'استئناف')} pendingLabel={t('Resuming', 'جارٍ الاستئناف')} confirmDisabled={!approver || !reason.trim()}
       onConfirm={() => all ? act(() => resumeAll(reason, approver!), t('Agents resumed at all gateways.', 'استُؤنف عمل الوكلاء في كل البوابات.'))
         : act(() => resumeAgent(s!.agentId, approver!, reason, held), t(`${n.agent(s!.agentId)} resumed.`, `استُؤنف ${n.agent(s!.agentId)}.`))}>
@@ -166,6 +167,7 @@ function ResumeDialog({ s, open, onOpenChange }: { s?: StoppedAgent; open: boole
 
 /** Per-gateway confirmation after an organisation stop (S2.4, P9.4). */
 function KillSwitchStatus({ stop, canAct }: { stop: OrgStop; canAct: boolean }) {
+  const tx = useText();
   const t = useT();
   const lang = useLang();
   const bi = useBi();
@@ -188,7 +190,7 @@ function KillSwitchStatus({ stop, canAct }: { stop: OrgStop; canAct: boolean }) 
   return (
     <section aria-labelledby="ks" className="flex flex-col gap-s4">
       <InlineAlert tone="danger" locale={lang} live="assertive"
-        message={t(`All agents stopped by ${n.person(stop.by)}: "${stop.reason}". Everyone sees "Agents are paused by your admins".`, `أوقف ${n.person(stop.by)} كل الوكلاء: «${stop.reason}». يرى الجميع «أوقف المسؤولون الوكلاء مؤقتًا».`)}
+        message={t(`All agents stopped by ${n.person(stop.by)}: "${tx(stop.reason)}". Everyone sees "Agents are paused by your admins".`, `أوقف ${n.person(stop.by)} كل الوكلاء: «${tx(stop.reason)}». يرى الجميع «أوقف المسؤولون الوكلاء مؤقتًا».`)}
         action={canAct ? { label: t('Resume all', 'استئناف الكل'), onSelect: () => setResume(true) } : undefined} />
       <h2 id="ks" className="sr-only">{t('Kill switch status', 'حالة مفتاح الإيقاف')}</h2>
       <ProgressMeter live locale={lang} label={t('Stop in force at gateways', 'سريان الإيقاف في البوابات')} total={12}
@@ -207,6 +209,8 @@ function KillSwitchStatus({ stop, canAct }: { stop: OrgStop; canAct: boolean }) 
 
 // ---------- list page ----------
 export function IncidentsPage({ tab = 'signals' }: { tab?: Tab }) {
+  const tx = useText();
+  const nav = useNavigate();
   const t = useT();
   const lang = useLang();
   const bi = useBi();
@@ -231,18 +235,18 @@ export function IncidentsPage({ tab = 'signals' }: { tab?: Tab }) {
           const signals = forced('empty') ? [] : d.signals.filter((s) => (!filters.type?.length || filters.type.includes(s.type)) && (!filters.severity?.length || filters.severity.includes(s.severity)));
           const heat = heatOf(d.signals);
           const sigCols: DataTableColumn<Signal>[] = [
-            { id: 'at', header: t('Time', 'الوقت'), width: 120, sortValue: (s) => s.at, list: 'meta', cell: (s) => <RelativeTime date={s.at} locale={lang} tone="inherit" /> },
-            { id: 'type', header: t('Type', 'النوع'), width: 140, sortValue: (s) => s.type, list: 'none', cell: (s) => w.signal[s.type] },
-            { id: 'agent', header: t('Agent', 'الوكيل'), width: 190, sortValue: (s) => n.agent(s.agentId), list: 'meta',
+            { id: 'at', header: t('Time', 'الوقت'), width: 110, sortValue: (s) => s.at, list: 'meta', cell: (s) => <RelativeTime date={s.at} locale={lang} tone="inherit" /> },
+            { id: 'type', header: t('Type', 'النوع'), width: 110, sortValue: (s) => s.type, list: 'none', cell: (s) => w.signal[s.type] },
+            { id: 'agent', header: t('Agent', 'الوكيل'), width: 170, sortValue: (s) => n.agent(s.agentId), list: 'meta',
               cell: (s) => <span className="flex min-w-0 flex-col"><AgentName id={s.agentId} /><span className="truncate text-caption text-fg-tertiary">{t(`Owner ${n.person(agent(s.agentId)?.ownerId)}`, `المالك ${n.person(agent(s.agentId)?.ownerId)}`)}</span></span> },
-            { id: 'reason', header: t('What happened', 'ما حدث'), width: 300, list: 'title', cell: (s) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="truncate">{bi(s.reason)}</bdi><span className="truncate text-caption text-fg-tertiary">{bi(s.step)}</span></span> },
-            { id: 'sev', header: t('Severity', 'الخطورة'), width: 110, sortValue: (s) => ['high', 'medium', 'low'].indexOf(s.severity), list: 'none', cell: (s) => <Tone v={w.severity[s.severity]} /> },
-            { id: 'status', header: t('Status', 'الحالة'), width: 280, list: 'trailing',
+            { id: 'reason', header: t('What happened', 'ما حدث'), width: 220, list: 'title', cell: (s) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="truncate">{bi(s.reason)}</bdi><span className="truncate text-caption text-fg-tertiary">{bi(s.step)}</span></span> },
+            { id: 'sev', header: t('Severity', 'الخطورة'), width: 100, sortValue: (s) => ['high', 'medium', 'low'].indexOf(s.severity), list: 'none', cell: (s) => <Tone v={w.severity[s.severity]} /> },
+            { id: 'status', header: t('Status', 'الحالة'), width: 200, list: 'trailing',
               cell: (s) => s.incidentId ? <Link href={`/admin/incidents/${s.incidentId}`}>{incId(s.incidentId)}</Link>
                 : s.reviewed ? <StatusText tone="muted">{t('Reviewed', 'رُوجع')}</StatusText>
                 : s.escalateAt ? <StatusText tone="warning" detail={<>{t(`alerting ${n.person(s.escalateTo)}`, `يُنبَّه ${n.person(s.escalateTo)}`)} <RelativeTime date={s.escalateAt} locale={lang} tone="inherit" tense="future" /></>}>{t('Not opened', 'لم يُفتح')}</StatusText>
                 : <StatusText tone="neutral">{t('New', 'جديد')}</StatusText> },
-            { id: 'run', header: t('Run', 'التشغيل'), width: 110, priority: 'low', list: 'none', cell: (s) => <IdText value={s.runId} copyable={false} locale={lang} /> },
+            { id: 'run', header: t('Run', 'التشغيل'), width: 100, priority: 'low', list: 'none', cell: (s) => <IdText value={s.runId} copyable={false} locale={lang} /> },
           ];
           const incCols: DataTableColumn<Incident>[] = [
             { id: 'title', header: t('Incident', 'الحادثة'), width: 300, sortValue: (i) => bi(i.title), list: 'title', cell: (i) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="truncate">{bi(i.title)}</bdi><span className="font-mono text-caption text-fg-tertiary">{incId(i.id)}</span></span> },
@@ -253,17 +257,17 @@ export function IncidentsPage({ tab = 'signals' }: { tab?: Tab }) {
             { id: 'held', header: t('Runs held', 'تشغيل معلّق'), width: 110, align: 'end', priority: 'low', sortValue: (i) => i.runsHeld, list: 'none', cell: (i) => <span className="tabular-nums">{i.state === 'closed' ? 0 : i.runsHeld}</span> },
           ];
           const stopCols: DataTableColumn<StoppedAgent>[] = [
-            { id: 'agent', header: t('Agent', 'الوكيل'), width: 220, sortValue: (s) => n.agent(s.agentId), list: 'title', cell: (s) => <AgentName id={s.agentId} /> },
-            { id: 'mode', header: t('State', 'الحالة'), width: 220, list: 'trailing', cell: (s) => <span className="flex flex-col">{s.mode === 'quarantine' ? <StatusText tone="danger">{t('Quarantined', 'معزول')}</StatusText> : <StatusText tone="danger">{t('Stopped by admin', 'أوقفه مسؤول')}</StatusText>}
-              {s.resume?.state === 'declined' && <span className="text-caption text-status-danger-text">{t(`Resume declined: ${s.resume.reason}`, `رُفض الاستئناف: ${s.resume.reason}`)}</span>}</span> },
-            { id: 'by', header: t('Stopped by', 'أوقفه'), width: 200, sortValue: (s) => n.person(s.by), list: 'meta', cell: (s) => <span className="flex flex-col"><PersonName id={s.by} /><RelativeTime date={s.at} locale={lang} /></span> },
-            { id: 'reason', header: t('Reason', 'السبب'), width: 280, list: 'none', cell: (s) => <span className="line-clamp-2">{s.reason}</span> },
-            { id: 'runs', header: t('Runs held', 'تشغيل معلّق'), width: 110, align: 'end', sortValue: (s) => s.runsHeld, list: 'meta', cell: (s) => <span className="tabular-nums">{s.runsHeld}</span> },
-            { id: 'dec', header: t('Decisions held', 'قرارات معلّقة'), width: 130, align: 'end', priority: 'low', sortValue: (s) => s.decisionsHeld, list: 'none', cell: (s) => <span className="tabular-nums">{s.decisionsHeld}</span> },
+            { id: 'agent', header: t('Agent', 'الوكيل'), width: 200, sortValue: (s) => n.agent(s.agentId), list: 'title', cell: (s) => <AgentName id={s.agentId} /> },
+            { id: 'mode', header: t('State', 'الحالة'), width: 200, list: 'trailing', cell: (s) => <span className="flex flex-col">{s.mode === 'quarantine' ? <StatusText tone="danger">{t('Quarantined', 'معزول')}</StatusText> : <StatusText tone="danger">{t('Stopped by admin', 'أوقفه مسؤول')}</StatusText>}
+              {s.resume?.state === 'declined' && <span className="text-caption text-status-danger-text">{t(`Resume declined: ${tx(s.resume.reason)}`, `رُفض الاستئناف: ${tx(s.resume.reason)}`)}</span>}</span> },
+            { id: 'by', header: t('Stopped by', 'أوقفه'), width: 180, sortValue: (s) => n.person(s.by), list: 'meta', cell: (s) => <span className="flex flex-col"><PersonName id={s.by} /><RelativeTime date={s.at} locale={lang} /></span> },
+            { id: 'reason', header: t('Reason', 'السبب'), width: 260, list: 'none', cell: (s) => <bdi dir="auto" className="line-clamp-2">{tx(s.reason)}</bdi> },
+            { id: 'runs', header: t('Runs held', 'تشغيل معلّق'), width: 100, align: 'end', sortValue: (s) => s.runsHeld, list: 'meta', cell: (s) => <span className="tabular-nums">{s.runsHeld}</span> },
+            { id: 'dec', header: t('Decisions held', 'قرارات معلّقة'), width: 120, align: 'end', priority: 'low', sortValue: (s) => s.decisionsHeld, list: 'none', cell: (s) => <span className="tabular-nums">{s.decisionsHeld}</span> },
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Incidents', 'الحوادث')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Incidents', 'الحوادث')}
                 facts={[
                   { label: t('Open incidents', 'حوادث مفتوحة'), value: openIncs.length, numeric: true },
                   { label: t('High severity not opened', 'عالية الخطورة لم تُفتح'), value: unopened.length ? <StatusText tone="danger">{unopened.length}</StatusText> : 0, numeric: true },
@@ -304,7 +308,7 @@ export function IncidentsPage({ tab = 'signals' }: { tab?: Tab }) {
               )}
               {tab === 'incidents' && (
                 <DataTable label={t('Incidents', 'الحوادث')} locale={lang} columns={incCols} rows={d.incidents} getRowId={(i) => i.id} rowLabel={(i) => bi(i.title)} paging="none"
-                  rowHref={(i) => `/admin/incidents/${i.id}`} defaultSort={{ id: 'state', direction: 'asc' }}
+                  onNavigate={nav} rowHref={(i) => `/admin/incidents/${i.id}`} defaultSort={{ id: 'state', direction: 'asc' }}
                   empty={<EmptyState kind="none-today" locale={lang} title={t('No incidents', 'لا حوادث')} description={t('Open one from a signal when something needs a response.', 'افتح حادثة من مؤشر حين يستدعي أمر استجابة.')} />} />
               )}
               {tab === 'stopped' && (
@@ -395,6 +399,7 @@ function ReviewForm({ i }: { i: Incident }) {
 }
 
 export function IncidentPage() {
+  const tx = useText();
   const { id = '' } = useParams();
   const t = useT();
   const lang = useLang();
@@ -413,7 +418,7 @@ export function IncidentPage() {
       <Async q={q} what={{ en: 'this incident', ar: 'هذه الحادثة' }}>
         {({ incident: i, signals, stopped }) => (
           <div className="flex flex-col gap-s7">
-            <PageHeader kind={{ label: t('Incidents', 'الحوادث'), href: '/admin/incidents/list' }} title={bi(i.title)}
+            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(i.title)}
               facts={[
                 { label: t('State', 'الحالة'), value: <IncState i={i} /> },
                 { label: t('Severity', 'الخطورة'), value: <Tone v={w.severity[i.severity]} /> },
@@ -470,9 +475,9 @@ export function IncidentPage() {
               <Section title={t('Post-incident review', 'مراجعة ما بعد الحادثة')} id="review">
                 {i.review ? (
                   <dl className="m-0 grid max-w-[60rem] gap-x-s6 gap-y-s4 min-[720px]:grid-cols-[12rem_minmax(0,1fr)]">
-                    <dt className="text-label text-fg-secondary">{t('Cause', 'السبب الجذري')}</dt><dd className="m-0 text-body text-fg-primary">{i.review.cause}</dd>
-                    <dt className="text-label text-fg-secondary">{t('What changed', 'ما تغيّر')}</dt><dd className="m-0 text-body text-fg-primary">{i.review.change}</dd>
-                    <dt className="text-label text-fg-secondary">{t('Follow up', 'المتابعة')}</dt><dd className="m-0 text-body text-fg-primary">{i.review.followUp || '·'}</dd>
+                    <dt className="text-label text-fg-secondary">{t('Cause', 'السبب الجذري')}</dt><dd className="m-0 text-body text-fg-primary">{tx(i.review.cause)}</dd>
+                    <dt className="text-label text-fg-secondary">{t('What changed', 'ما تغيّر')}</dt><dd className="m-0 text-body text-fg-primary">{tx(i.review.change)}</dd>
+                    <dt className="text-label text-fg-secondary">{t('Follow up', 'المتابعة')}</dt><dd className="m-0 text-body text-fg-primary">{tx(i.review.followUp) || '·'}</dd>
                     <dt className="text-label text-fg-secondary">{t('Written by', 'كتبها')}</dt><dd className="m-0 text-body text-fg-secondary">{n.person(i.review.by)} · <RelativeTime date={i.review.at} locale={lang} tone="inherit" /></dd>
                   </dl>
                 ) : admin ? <ReviewForm i={i} /> : <p className="m-0 text-body-sm text-fg-tertiary">{t('No review written yet.', 'لم تُكتب مراجعة بعد.')}</p>}

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Download } from 'lucide-react';
 import {
-  Button, ChangeReview, CodeBlock, DataTable, Dialog, DiffView, Field, IdText, InlineAlert, ListRow, PageHeader, RelativeTime, Select, Sheet,
+  Button, ChangeReview, CodeBlock, DataTable, Dialog, DiffView, EmptyState, Field, IdText, InlineAlert, ListRow, PageHeader, RelativeTime, Select, Sheet,
   StatusText, Tabs, TextButton, Textarea, useToast, type DataTableColumn, type StatusTone,
 } from '@auton/ui';
 import { useSession } from '../../app/session';
@@ -13,7 +13,7 @@ import {
   EXPORT_YAML, applyPlan, changeSetting, classify, getSettings, rollBackOwn, setUpEnvironment, submitRequest, withdrawRequest,
 } from './api';
 import type { ChangeRequest, Env, PlanLine, RequestState, Setting } from './types';
-import { FdeShell, GrantNote, Section, useAct, useWords } from './ui';
+import { FdeShell, GrantNote, Section, useAct, useWords, useFixed } from './ui';
 
 type Tab = 'settings' | 'requests' | 'code' | 'environments';
 const PATH: Record<Tab, string> = { settings: '/fde/settings', requests: '/fde/settings/requests', code: '/fde/settings/code', environments: '/fde/settings/environments' };
@@ -59,6 +59,7 @@ function useOutcome() {
 
 /** Change or propose dialog. Production and loosening become a request with diff, reason and test evidence (F10.2, F10.11). */
 function ChangeDialog({ setting, env: env0, revise, next, onClose }: { setting: Setting; env: Env; revise?: ChangeRequest; next?: boolean; onClose: () => void }) {
+  const fx = useFixed();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -100,13 +101,13 @@ function ChangeDialog({ setting, env: env0, revise, next, onClose }: { setting: 
             </Select>
           </Field>
           <Field label={t('Value', 'القيمة')}>
-            <Select value={value} onChange={(e) => setValue(e.target.value)}>{opts.map((o) => <option key={o} value={o}>{o}</option>)}</Select>
+            <Select value={value} onChange={(e) => setValue(e.target.value)}>{opts.map((o) => <option key={o} value={o}>{fx(o)}</option>)}</Select>
           </Field>
         </div>
         <StatusText tone={tone} live>{msg}</StatusText>
         {isReq && (
           <>
-            <DiffView before={{ value: setting.values[env] }} after={{ value }} fields={[{ key: 'value', label: `${bi(setting.name)}, ${w.env[env]}` }]} layout="stacked" locale={lang} />
+            <DiffView before={{ value: fx(setting.values[env]) }} after={{ value: fx(value) }} fields={[{ key: 'value', label: `${bi(setting.name)}, ${w.env[env]}` }]} layout="stacked" locale={lang} />
             <Field label={t('Reason', 'السبب')} error={errors.reason}><Textarea value={reason} onChange={(e) => setReason(e.target.value)} autoGrow /></Field>
             <Field label={t('Test evidence', 'دليل الاختبار')} error={errors.evidence}><Textarea value={evidence} onChange={(e) => setEvidence(e.target.value)} autoGrow /></Field>
           </>
@@ -118,6 +119,7 @@ function ChangeDialog({ setting, env: env0, revise, next, onClose }: { setting: 
 
 /** /fde/settings: every setting by environment with what the FDE may do (F10.1, F10.3 to F10.5, F10.8). */
 export function FdeSettingsPage() {
+  const fx = useFixed();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -133,14 +135,14 @@ export function FdeSettingsPage() {
         {(d) => {
           const cols: DataTableColumn<Setting>[] = [
             { id: 'name', header: t('Setting', 'الإعداد'), width: 260, list: 'title', cell: (s) => <span className="flex min-w-0 flex-col"><span className="truncate">{bi(s.name)}</span><span className="text-caption text-fg-tertiary">{bi(s.group)}{s.security ? t(' · security', ' · أمني') : ''}</span></span> },
-            ...(['draft', 'test', 'production'] as Env[]).map((e): DataTableColumn<Setting> => ({ id: e, header: w.env[e], width: 150, list: e === 'production' ? 'trailing' : 'none', cell: (s) => <bdi dir="auto">{s.values[e]}</bdi> })),
+            ...(['draft', 'test', 'production'] as Env[]).map((e): DataTableColumn<Setting> => ({ id: e, header: w.env[e], width: 150, list: e === 'production' ? 'trailing' : 'none', cell: (s) => <bdi dir="auto">{fx(s.values[e])}</bdi> })),
             { id: 'rule', header: t('You may', 'يمكنك'), width: 260, list: 'meta',
               cell: (s) => (s.right === 'never' ? <StatusText tone="muted">{t(`Only ${n.org} admins`, `لمسؤولي ${n.org} فقط`)}</StatusText> : s.security ? <span>{t('Tighten directly, loosen by request', 'التشديد مباشرة، والتخفيف بطلب')}</span> : <span>{t('Direct except production', 'مباشرة عدا الإنتاج')}</span>) },
           ];
           const pending = d.requests.filter((r) => r.state === 'pending').length;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Settings', 'الإعدادات')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Settings', 'الإعدادات')}
                 facts={[
                   { label: t('You change directly', 'تغيّره مباشرة'), value: t('Draft and test', 'المسودة والاختبار') },
                   { label: t('Production', 'الإنتاج'), value: t(`By request to ${n.admin}`, 'بطلب إلى نورة') },
@@ -159,11 +161,11 @@ export function FdeSettingsPage() {
                   {d.own.map((c) => {
                     const s = d.settings.find((x) => x.id === c.settingId)!;
                     return (
-                      <ListRow key={c.id} locale={lang} title={t(`${bi(s.name)}: ${c.before} to ${c.after}`, `${bi(s.name)}: من ${c.before} إلى ${c.after}`)}
+                      <ListRow key={c.id} locale={lang} title={t(`${bi(s.name)}: ${fx(c.before)} to ${fx(c.after)}`, `${bi(s.name)}: من ${fx(c.before)} إلى ${fx(c.after)}`)}
                         meta={[w.env[c.env], c.kind === 'tightened' ? t('Tightened, Noura told', 'شُدّد وأُبلغت نورة') : t('Direct', 'مباشر'), <RelativeTime key="a" date={c.at} locale={lang} tone="inherit" />]}
                         trailing={c.rolledBack ? <StatusText tone="muted">{t('Rolled back', 'تُراجع عنه')}</StatusText>
                           : c.env === 'production' ? <StatusText tone="muted">{t('Only Noura can undo', 'نورة وحدها تتراجع عنه')}</StatusText>
-                          : <TextButton tone="muted" onClick={() => act(() => rollBackOwn(c.id), t(`Rolled back to ${c.before}.`, `أُعيد إلى ${c.before}.`))}>{t('Roll back', 'تراجع')}</TextButton>} />
+                          : <TextButton tone="muted" onClick={() => act(() => rollBackOwn(c.id), t(`Rolled back to ${fx(c.before)}.`, `أُعيد إلى ${fx(c.before)}.`))}>{t('Roll back', 'تراجع')}</TextButton>} />
                     );
                   })}
                 </ul>
@@ -183,6 +185,7 @@ const STATE: Record<RequestState, Parameters<typeof ChangeReview>[0]['state']> =
 
 /** /fde/settings/requests: production change requests, declined with reason and revised, out of date after approval, withdrawn when access ended (F10.2, F10.10, F10.11, F10.13). */
 export function FdeRequestsPage() {
+  const fx = useFixed();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -204,14 +207,14 @@ export function FdeRequestsPage() {
           const cur = d.requests.find((r) => r.id === open);
           const cols: DataTableColumn<ChangeRequest>[] = [
             { id: 'id', header: t('Request', 'الطلب'), width: 100, list: 'none', cell: (r) => <IdText value={r.id} copyable={false} locale={lang} /> },
-            { id: 'what', header: t('Change', 'التغيير'), width: 320, list: 'title', cell: (r) => t(`${name(r.settingId)}: ${r.before} to ${r.after}`, `${name(r.settingId)}: من ${r.before} إلى ${r.after}`) },
+            { id: 'what', header: t('Change', 'التغيير'), width: 320, list: 'title', cell: (r) => t(`${name(r.settingId)}: ${fx(r.before)} to ${fx(r.after)}`, `${name(r.settingId)}: من ${fx(r.before)} إلى ${fx(r.after)}`) },
             { id: 'env', header: t('Environment', 'البيئة'), width: 120, list: 'meta', cell: (r) => w.env[r.env] },
             { id: 'state', header: t('Status', 'الحالة'), width: 260, list: 'trailing', sortValue: (r) => r.state, cell: (r) => { const [l, tone] = word(r.state); return <StatusText tone={tone} detail={r.declinedBecause && r.state === 'declined' ? bi(r.declinedBecause) : undefined}>{l}</StatusText>; } },
             { id: 'at', header: t('Sent', 'أُرسل'), width: 120, list: 'meta', sortValue: (r) => r.at, cell: (r) => <RelativeTime date={r.at} locale={lang} tone="inherit" /> },
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Change requests', 'طلبات التغيير')} facts={[
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Change requests', 'طلبات التغيير')} facts={[
                 { label: t('Waiting', 'بالانتظار'), value: d.requests.filter((r) => r.state === 'pending').length, numeric: true },
                 { label: t('Need your action', 'تحتاج إجراءك'), value: d.requests.filter((r) => r.state === 'declined' || r.state === 'out_of_date').length, numeric: true },
               ]} />
@@ -222,22 +225,23 @@ export function FdeRequestsPage() {
                   ...(r.state === 'declined' || r.state === 'out_of_date' ? [{ label: r.state === 'declined' ? t('Revise and send again', 'التعديل والإرسال مجددًا') : t('Make a new diff', 'إنشاء مقارنة جديدة'), onSelect: () => setRevise(r) }] : []),
                   ...(r.state === 'pending' ? [{ label: t('Withdraw', 'سحب'), onSelect: () => act(() => withdrawRequest(r.id), t(`${r.id} withdrawn. Noura was told.`, `سُحب ${r.id} وأُبلغت نورة.`)) }] : []),
                 ]}
-                empty={<p className="m-0 py-s4 text-body-sm text-fg-tertiary">{t('No change requests yet.', 'لا طلبات تغيير بعد.')}</p>} />
+                empty={<EmptyState kind="none-today" size="sm" locale={lang} title={t('No change requests yet', 'لا طلبات تغيير بعد')} />} />
               <Sheet open={!!cur} onOpenChange={(o) => !o && setOpen(null)} locale={lang} size="lg" title={cur ? `${cur.id} · ${name(cur.settingId)}` : ''}
                 status={cur ? <StatusText tone={word(cur.state)[1]}>{word(cur.state)[0]}</StatusText> : undefined}>
                 {cur && (
                   <div className="flex flex-col gap-s5">
                     {cur.revisionOf && <p className="m-0 text-caption text-fg-tertiary">{t(`Revision of ${cur.revisionOf}, kept in its history.`, `تعديل للطلب ${cur.revisionOf} المحفوظ في سجله.`)}</p>}
                     <ChangeReview kind="settings" source="fde" layout="dialog" locale={lang} state={STATE[cur.state]}
-                      change={{ id: cur.id, title: t(`${name(cur.settingId)} to ${cur.after}`, `${name(cur.settingId)} إلى ${cur.after}`), author: { name: t('Ali Hassan', 'علي حسن') }, at: cur.at, environment: w.env[cur.env],
-                        before: { value: cur.state === 'out_of_date' ? cur.liveNow : cur.before }, after: { value: cur.after }, fields: [{ key: 'value', label: name(cur.settingId) }], impact: [{ kind: 'agents', direction: 'affected', count: 4 }],
+                      change={{ id: cur.id, title: t(`${name(cur.settingId)} to ${fx(cur.after)}`, `${name(cur.settingId)} إلى ${fx(cur.after)}`), author: { name: t('Ali Hassan', 'علي حسن') }, at: cur.at, environment: w.env[cur.env],
+                        before: { value: fx(cur.state === 'out_of_date' ? cur.liveNow ?? '' : cur.before) }, after: { value: fx(cur.after) }, fields: [{ key: 'value', label: name(cur.settingId) }], impact: [{ kind: 'agents', direction: 'affected', count: 4 }],
                         simulation: bi(cur.evidence) }}
                       viewerIsAuthor
-                      stateText={cur.state === 'pending' ? t(`Waiting for Noura Alharbi since ${new Date(cur.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`, `بانتظار نورة الحربي منذ ${new Date(cur.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`) : cur.decidedBy ? t(`${bi(cur.decidedBy)}`, `${bi(cur.decidedBy)}`) : undefined}
+                      stateText={cur.state === 'pending' ? t(`Waiting for Noura Alharbi since ${new Date(cur.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true })}`, `بانتظار نورة الحربي منذ ${new Date(cur.at).toLocaleString('ar-SA-u-nu-latn-ca-gregory', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`) : cur.decidedBy ? t(`${bi(cur.decidedBy)}`, `${bi(cur.decidedBy)}`) : undefined}
                       alertText={cur.state === 'out_of_date' ? t(`Not applied: production changed to ${cur.liveNow} after Noura approved. Make a new diff.`, `لم يُطبَّق: تغيّر الإنتاج إلى ${cur.liveNow} بعد اعتماد نورة. أنشئ مقارنة جديدة.`)
                         : cur.state === 'declined' ? t(`Declined: ${bi(cur.declinedBecause!)}`, `رُفض: ${bi(cur.declinedBecause!)}`)
                         : cur.state === 'withdrawn' || cur.state === 'revised' ? (cur.declinedBecause ? bi(cur.declinedBecause) : t('Replaced by a revision.', 'حلّ محله تعديل.')) : undefined}
-                      onEdit={cur.state === 'declined' || cur.state === 'out_of_date' ? () => setRevise(cur) : undefined} />
+                      onEdit={cur.state === 'declined' || cur.state === 'out_of_date' ? () => setRevise(cur) : undefined}
+                      onWithdraw={cur.state === 'pending' ? () => { void act(() => withdrawRequest(cur.id), t(`${cur.id} withdrawn. Noura was told.`, `سُحب ${cur.id} وأُبلغت نورة.`)).then(() => setOpen(null)); } : undefined} />
                     <dl className="m-0 flex flex-col gap-s3">
                       <div className="flex flex-col gap-s1"><dt className="text-label text-fg-secondary">{t('Reason', 'السبب')}</dt><dd className="m-0">{bi(cur.reason)}</dd></div>
                     </dl>
@@ -255,6 +259,7 @@ export function FdeRequestsPage() {
 
 /** /fde/settings/code: configuration as code, plan with live drift that is never overwritten silently, export without secrets (F10.6, F10.7, F10.12). */
 export function FdeCodePage() {
+  const fx = useFixed();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -281,13 +286,13 @@ export function FdeCodePage() {
           const cols: DataTableColumn<PlanLine>[] = [
             { id: 'setting', header: t('Setting', 'الإعداد'), width: 240, list: 'title', cell: (p) => name(p.settingId) },
             { id: 'env', header: t('Environment', 'البيئة'), width: 120, list: 'meta', cell: (p) => w.env[p.env] },
-            { id: 'live', header: t('Live', 'الحي'), width: 150, list: 'none', cell: (p) => <bdi dir="auto">{p.live}</bdi> },
-            { id: 'repo', header: t('Repository', 'المستودع'), width: 170, list: 'meta', cell: (p) => <bdi dir="auto">{p.repo}</bdi> },
+            { id: 'live', header: t('Live', 'الحي'), width: 150, list: 'none', cell: (p) => <bdi dir="auto">{fx(p.live)}</bdi> },
+            { id: 'repo', header: t('Repository', 'المستودع'), width: 170, list: 'meta', cell: (p) => <bdi dir="auto">{fx(p.repo)}</bdi> },
             { id: 'action', header: t('Plan', 'الخطة'), width: 260, list: 'trailing', sortValue: (p) => p.action, cell: action },
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Configuration as code', 'الإعدادات بالشيفرة')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Configuration as code', 'الإعدادات بالشيفرة')}
                 facts={[
                   { label: t('Repository', 'المستودع'), value: <IdText value="git.riyadhfinance.sa/platform/auton-config" locale={lang} truncate="middle" maxChars={34} /> },
                   { label: t('Commit', 'الإيداع'), value: <IdText value="4f2a91c" locale={lang} /> },
@@ -297,8 +302,8 @@ export function FdeCodePage() {
               <GrantNote />
               {drift.map((p) => (
                 <div key={p.settingId + p.env} className="flex flex-col gap-s3">
-                  <InlineAlert tone="warning" locale={lang} message={t(`${name(p.settingId)} in ${w.env[p.env].toLowerCase()} is ${p.live} live but ${p.repo} in the repository. The plan does not overwrite it.`, `${name(p.settingId)} في ${w.env[p.env]} قيمته الحية ${p.live} وفي المستودع ${p.repo}. لن تستبدلها الخطة.`)} />
-                  <DiffView mode="drift" before={{ value: p.live }} after={{ value: p.repo }} fields={[{ key: 'value', label: name(p.settingId) }]} labels={{ before: t('Live', 'الحي'), after: t('Repository', 'المستودع') }} locale={lang} />
+                  <InlineAlert tone="warning" locale={lang} message={t(`${name(p.settingId)} in ${w.env[p.env].toLowerCase()} is ${fx(p.live)} live but ${fx(p.repo)} in the repository. The plan does not overwrite it.`, `${name(p.settingId)} في ${w.env[p.env]} قيمته الحية ${fx(p.live)} وفي المستودع ${fx(p.repo)}. لن تستبدلها الخطة.`)} />
+                  <DiffView mode="drift" before={{ value: fx(p.live) }} after={{ value: fx(p.repo) }} fields={[{ key: 'value', label: name(p.settingId) }]} labels={{ before: t('Live', 'الحي'), after: t('Repository', 'المستودع') }} locale={lang} />
                 </div>
               ))}
               <Section first id="plan" title={t('Plan', 'الخطة')} count={d.plan.length}>
@@ -333,7 +338,7 @@ export function FdeEnvironmentsPage() {
       <Async q={q} what={{ en: 'environments', ar: 'البيئات' }}>
         {(d) => (
           <div className="flex flex-col gap-s6">
-            <PageHeader title={t('Environments', 'البيئات')} />
+            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Environments', 'البيئات')} />
             <GrantNote />
             <ul className="m-0 flex list-none flex-col p-0">
               {d.environments.map((e) => (

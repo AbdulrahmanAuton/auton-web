@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { Globe2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   Avatar, Button, Checkbox, DataTable, Dialog, DiffView, EmptyState, Field, FactsRow, ImpactSummary, InlineAlert, Input, Link, ListRow, NumberInput, PageHeader,
   PersonPicker, RelativeTime, StatusText, Switch, Textarea, Tooltip, useToast, type DataTableColumn,
@@ -35,6 +35,7 @@ export function ExternalScreen() {
 }
 
 function ListBody({ a2a, list }: { a2a: { outgoing: boolean; incoming: boolean }; list: ExternalAgent[] }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -45,24 +46,24 @@ function ListBody({ a2a, list }: { a2a: { outgoing: boolean; incoming: boolean }
   const { canAct } = useCanAct();
   const [saving, setSaving] = useState(false);
   const cols: DataTableColumn<ExternalAgent>[] = [
-    { id: 'name', header: t('Agent', 'الوكيل'), width: 250, list: 'title', sortValue: (e) => bi(e.name),
+    { id: 'name', header: t('Agent', 'الوكيل'), width: 220, list: 'title', sortValue: (e) => bi(e.name),
       cell: (e) => (
         <span className="flex min-w-0 items-center gap-s3">
           <Avatar kind="agent" size="sm" name={bi(e.name)} agentId={e.id} decorative />
           <span className="flex min-w-0 flex-col"><bdi dir="auto" className="truncate">{bi(e.name)}</bdi><bdi dir="ltr" className="truncate text-caption text-fg-tertiary">{e.vendor}</bdi></span>
         </span>
       ) },
-    { id: 'domain', header: t('Issuing domain', 'النطاق المُصدِر'), width: 210, priority: 'low', list: 'none', cell: (e) => <bdi dir="ltr" className="font-mono text-caption">{e.domain}</bdi> },
-    { id: 'card', header: t('Agent card', 'بطاقة الوكيل'), width: 180, list: 'meta', cell: (e) => <StatusText tone={e.signature === 'verified' ? 'success' : 'warning'}>{x.sig[e.signature]}</StatusText> },
-    { id: 'data', header: t('Data it may receive', 'البيانات المسموح إرسالها'), width: 220, list: 'none', cell: (e) => (e.dataClasses.length ? e.dataClasses.map((c) => w.dataClass[c]).join(', ') : <span className="text-fg-tertiary">{t('None', 'لا شيء')}</span>) },
-    { id: 'owner', header: t('Approving owner', 'المالك المعتمِد'), width: 160, list: 'meta', cell: (e) => (e.ownerId ? name(e.ownerId) : <span className="text-fg-tertiary">{t('Not set', 'غير محدد')}</span>) },
-    { id: 'status', header: t('Status', 'الحالة'), width: 190, list: 'trailing', sortValue: (e) => e.status,
+    { id: 'domain', header: t('Issuing domain', 'النطاق المُصدِر'), width: 180, priority: 'low', list: 'none', cell: (e) => <bdi dir="ltr" className="font-mono text-caption">{e.domain}</bdi> },
+    { id: 'card', header: t('Agent card', 'بطاقة الوكيل'), width: 160, list: 'meta', cell: (e) => <StatusText tone={e.signature === 'verified' ? 'success' : 'warning'}>{x.sig[e.signature]}</StatusText> },
+    { id: 'data', header: t('Data it may receive', 'البيانات المسموح إرسالها'), width: 190, list: 'none', cell: (e) => (e.dataClasses.length ? e.dataClasses.map((c) => w.dataClass[c]).join(', ') : <span className="text-fg-tertiary">{t('None', 'لا شيء')}</span>) },
+    { id: 'owner', header: t('Approving owner', 'المالك المعتمِد'), width: 140, list: 'meta', cell: (e) => (e.ownerId ? name(e.ownerId) : <span className="text-fg-tertiary">{t('Not set', 'غير محدد')}</span>) },
+    { id: 'status', header: t('Status', 'الحالة'), width: 170, list: 'trailing', sortValue: (e) => e.status,
       cell: (e) => <StatusText tone={x.tone[e.status]} detail={e.status === 'allowed' && e.lastCall ? <RelativeTime date={e.lastCall} locale={lang} tone="inherit" /> : undefined}>{x.status[e.status]}</StatusText> },
   ];
   const toggle = (dir: 'outgoing' | 'incoming', v: boolean) => { setSaving(true); void setA2A(dir, v).then(() => refresh('registry-external')).finally(() => setSaving(false)); };
   return (
     <>
-      <PageHeader title={t('External agents', 'الوكلاء الخارجيون')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('External agents', 'الوكلاء الخارجيون')}
         facts={[
           { label: t('Allowed', 'مسموح'), value: list.filter((e) => e.status === 'allowed').length, numeric: true },
           { label: t('Suspended', 'معلّق'), value: list.filter((e) => e.status === 'suspended').length, numeric: true },
@@ -74,7 +75,7 @@ function ListBody({ a2a, list }: { a2a: { outgoing: boolean; incoming: boolean }
         <div className="py-s3"><Switch label={t('Calls coming in', 'الاستدعاءات الواردة')} hint={t('Not available at launch', 'غير متاح عند الإطلاق')} checked={a2a.incoming} disabled /></div>
       </section>
       <div className="mt-s6">
-        <DataTable label={t('Allow list', 'قائمة السماح')} columns={cols} rows={list} getRowId={(e) => e.id} rowLabel={(e) => bi(e.name)} rowHref={(e) => `/admin/external/${e.id}`} paging="none" locale={lang}
+        <DataTable label={t('Allow list', 'قائمة السماح')} columns={cols} rows={list} getRowId={(e) => e.id} rowLabel={(e) => bi(e.name)} onNavigate={nav} rowHref={(e) => `/admin/external/${e.id}`} paging="none" locale={lang}
           alert={!a2a.outgoing ? <InlineAlert tone="warning" locale={lang} message={t('Calls going out are off. Linked steps to these agents take their error path.', 'الاستدعاءات الصادرة متوقفة، وتأخذ الخطوات المرتبطة بهذه الوكلاء مسار الخطأ.')} /> : undefined}
           empty={<EmptyState kind="first-use" title={t('No external agents', 'لا وكلاء خارجيين')} description={t('Agents from outside are reached only through this list.', 'لا يُتواصل مع الوكلاء الخارجيين إلا عبر هذه القائمة.')} locale={lang}
             action={canAct ? { label: t('Add external agent', 'إضافة وكيل خارجي'), href: '/admin/external/new', variant: 'link' } : undefined} />} />
@@ -124,8 +125,7 @@ function Detail({ e }: { e: ExternalAgent }) {
 
   return (
     <>
-      <PageHeader kind={{ label: t('External agents', 'الوكلاء الخارجيون'), icon: Globe2, href: '/admin/external' }}
-        title={<span className="inline-flex items-center gap-s3"><Avatar kind="agent" size="lg" name={bi(e.name)} agentId={e.id} decorative /><bdi dir="auto">{bi(e.name)}</bdi></span>}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<span className="inline-flex items-center gap-s3"><Avatar kind="agent" size="lg" name={bi(e.name)} agentId={e.id} decorative /><bdi dir="auto">{bi(e.name)}</bdi></span>}
         facts={[
           { label: t('Vendor', 'المورد'), value: <bdi dir="ltr">{e.vendor}</bdi> },
           { label: t('Agent card', 'بطاقة الوكيل'), value: <StatusText tone={e.signature === 'verified' ? 'success' : 'warning'}>{x.sig[e.signature]}</StatusText> },
@@ -275,7 +275,7 @@ export function ExternalNewScreen() {
 
   return (
     <Page title={t('Add external agent', 'إضافة وكيل خارجي')} width="reading" breadcrumbs={[{ label: t('External agents', 'الوكلاء الخارجيون'), href: '/admin/external' }, { label: t('Add', 'إضافة') }]}>
-      <PageHeader kind={{ label: t('External agents', 'الوكلاء الخارجيون'), icon: Globe2, href: '/admin/external' }} title={t('Add external agent', 'إضافة وكيل خارجي')} />
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Add external agent', 'إضافة وكيل خارجي')} />
       <div className="mt-s6 flex max-w-[640px] flex-col gap-s5">
         <form className="flex items-end gap-s3" onSubmit={(e) => { e.preventDefault(); void fetchIt(); }}>
           <Field className="min-w-0 flex-1" label={t('Agent card URL', 'رابط بطاقة الوكيل')} error={error ?? undefined} locale={lang}>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams, useNavigate } from 'react-router';
 import {
   Avatar, DataTable, Dialog, EmptyState, Field, IdText, ImpactSummary, InlineAlert, NumberInput, PageHeader, Radio, RelativeTime, StatusText, Tabs, TabsPanel,
   useToast, type DataTableColumn, type MenuEntry,
@@ -27,6 +27,7 @@ export function LifecycleScreen() {
 }
 
 function Body({ all }: { all: RegAgent[] }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -100,7 +101,7 @@ function Body({ all }: { all: RegAgent[] }) {
 
   return (
     <>
-      <PageHeader title={t('Lifecycle', 'دورة الحياة')} facts={[
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Lifecycle', 'دورة الحياة')} facts={[
         { label: t('Unused', 'غير مستخدمة'), value: sets.unused.length, numeric: true },
         { label: t('Never published', 'لم تُنشر'), value: sets.drafts.length, numeric: true },
         { label: t('Review due', 'مراجعة مستحقة'), value: sets.review.length, numeric: true },
@@ -112,7 +113,7 @@ function Body({ all }: { all: RegAgent[] }) {
             <TabsPanel key={id} value={id}>
               {id === tab && (
                 <DataTable label={tabs.find((x) => x.value === id)!.label} columns={cols[id]} rows={rows} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)}
-                  rowHref={id === 'archived' ? undefined : (a) => `/admin/agents/${a.id}`} rowActions={actions} paging="none" locale={lang}
+                  onNavigate={nav} rowHref={id === 'archived' ? undefined : (a) => `/admin/agents/${a.id}`} rowActions={actions} paging="none" locale={lang}
                   selectable={canAct && id !== 'archived'} selected={sel} onSelectedChange={setSel}
                   bulkActions={[{ id: 'archive', label: t(`Archive ${sel.length} agents`, `أرشفة ${sel.length} وكلاء`), variant: 'danger', run: () => setArchiveOpen(true) }]}
                   toolbar={id === 'unused' ? (

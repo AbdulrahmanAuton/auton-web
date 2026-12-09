@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router';
 import {
   Avatar, Button, Dialog, EmptyState, FactsRow, Field, IdText, InlineAlert, Link, ListRow, PageHeader, ProgressBar, RelativeTime, Resizable, Sheet, StatusText, Textarea,
   Tooltip, useToast,
+  useMediaQuery, WIDE,
 } from '@auton/ui';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { decidePublish, listAgents, listPublish } from './api';
-import { Page, useCanAct, useNames, useRefresh, useWide, useWords } from './shared';
+import { Page, useCanAct, useNames, useRefresh, useWords } from './shared';
 import type { PublishRequest, RegAgent } from './types';
 
 /** B12.2, A12.3, D21 stand-in: what needs admin approval to publish, list beside detail like the mail inspiration. */
@@ -31,7 +32,7 @@ function Body({ list, agents }: { list: PublishRequest[]; agents: RegAgent[] }) 
   const bi = useBi();
   const lang = useLang();
   const name = useNames();
-  const wide = useWide();
+  const wide = useMediaQuery(WIDE);
   const [params, setParams] = useSearchParams();
   const waiting = list.filter((p) => p.status === 'waiting');
   const decided = list.filter((p) => p.status !== 'waiting');
@@ -66,7 +67,7 @@ function Body({ list, agents }: { list: PublishRequest[]; agents: RegAgent[] }) 
 
   return (
     <>
-      <PageHeader title={t('Publish requests', 'طلبات النشر')} description={<Link href="/admin/policies?tab=publish">{t('What needs approval', 'ما يحتاج موافقة')}</Link>}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Publish requests', 'طلبات النشر')} description={<Link href="/admin/policies?tab=publish">{t('What needs approval', 'ما يحتاج موافقة')}</Link>}
         facts={[{ label: t('Waiting', 'بانتظار القرار'), value: waiting.length, numeric: true }, { label: t('Decided, 30 days', 'تم البت، 30 يومًا'), value: decided.length, numeric: true }]} />
       <div className="mt-s5">
         {wide ? (
@@ -117,7 +118,7 @@ function Detail({ p, agent, inSheet }: { p: PublishRequest; agent?: RegAgent; in
         { label: t('Version', 'الإصدار'), value: <IdText value={`v${p.version}`} copyable={false} /> },
         { label: t('Builder', 'الباني'), value: name(p.builderId) },
         { label: t('Reach', 'النطاق'), value: reach },
-        { label: t('Channels', 'القنوات'), value: p.channels.join(', ') },
+        { label: t('Channels', 'القنوات'), value: p.channels.map((c) => (c === 'Email' ? t('Email', 'البريد الإلكتروني') : c)).join(lang === 'ar' ? '، ' : ', ') },
         { label: t('Requested', 'تاريخ الطلب'), value: <RelativeTime date={p.requestedAt} locale={lang} /> },
         { label: t('Change', 'التغيير'), value: <bdi dir="auto">{bi(p.changes)}</bdi> },
       ]} />

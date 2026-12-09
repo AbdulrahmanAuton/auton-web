@@ -1,5 +1,5 @@
 import { createElement } from 'react';
-import { Bot, GitFork, Globe2, Hourglass, ShieldCheck, Stamp } from 'lucide-react';
+import { Boxes, GitFork, Globe2, Hourglass, ShieldCheck, Stamp } from 'lucide-react';
 import type { Feature, Screen } from '../../app/feature';
 import type { Role } from '../../api/types';
 import { useApi } from '../../lib/query';
@@ -31,7 +31,7 @@ export const feature: Feature = {
   id: 'registry',
   segment: 'admin',
   nav: [
-    { id: 'registry', section: 'govern', label: { en: 'Registry', ar: 'سجل الوكلاء' }, icon: Bot, path: '/admin/agents', order: 200, roles: [...govern, 'team_admin'] },
+    { id: 'registry', section: 'govern', label: { en: 'Registry', ar: 'سجل الوكلاء' }, icon: Boxes, path: '/admin/agents', order: 200, roles: [...govern, 'team_admin'] },
     { id: 'policies', section: 'govern', label: { en: 'Policies', ar: 'السياسات' }, icon: ShieldCheck, path: '/admin/policies', order: 210, roles: govern },
     { id: 'publish', section: 'govern', label: { en: 'Publish requests', ar: 'طلبات النشر' }, icon: Stamp, path: '/admin/policies/publish', order: 215, roles: ['admin'], useCount: usePublishCount },
     { id: 'lifecycle', section: 'govern', label: { en: 'Lifecycle', ar: 'دورة الحياة' }, icon: Hourglass, path: '/admin/lifecycle', order: 220, roles: govern },

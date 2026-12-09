@@ -4,7 +4,7 @@ import { Dialog, Field, ImpactSummary, PersonPicker, Radio, Textarea, useToast, 
 import { useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { archiveAgents, listLinks, pauseAgent, resumeAgent, stopAgent, stopAll, transferOwnership } from './api';
-import { useCanAct, useDirectory, useNames, useRefresh, personOf } from './shared';
+import { agentsAr, useCanAct, useDirectory, useNames, useRefresh, personOf } from './shared';
 import type { RegAgent } from './types';
 
 export type AgentAction = 'stop' | 'quarantine' | 'resume' | 'pause' | 'transfer' | 'archive';
@@ -202,11 +202,11 @@ export function StopAllDialog({ open, onOpenChange, live }: { open: boolean; onO
   return (
     <Dialog open={open} onOpenChange={onOpenChange} tone="danger" size="md" locale={lang}
       title={t('Stop all agents?', 'إيقاف كل الوكلاء؟')}
-      description={t(`${live} agents stop now. Runs stop with their state kept and waiting decisions are held.`, `يتوقف ${live} وكيلًا الآن، وتتوقف التشغيلات مع حفظ حالتها وتُعلَّق القرارات المنتظرة.`)}
+      description={t(`${live} agents stop now. Runs stop with their state kept and waiting decisions are held.`, `يتوقف الآن ${agentsAr(live)}، وتتوقف التشغيلات مع حفظ حالتها وتُعلَّق القرارات المنتظرة.`)}
       confirmLabel={t('Stop all agents', 'إيقاف كل الوكلاء')} pendingLabel={t('Stopping', 'جارٍ الإيقاف')} confirmText={phrase}
       confirmDisabled={!reason.trim()}
       onConfirm={() => stopAll(reason, me).then((n) => {
-        toast.show({ tone: 'success', message: t(`${n} agents stopping. Confirming at every gateway.`, `جارٍ إيقاف ${n} وكيلًا والتأكيد في كل البوابات.`) });
+        toast.show({ tone: 'success', message: t(`${n} agents stopping. Confirming at every gateway.`, `جارٍ إيقاف ${agentsAr(n)} والتأكيد في كل البوابات.`) });
         void refresh('registry');
         setReason('');
       })}

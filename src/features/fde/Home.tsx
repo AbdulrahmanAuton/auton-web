@@ -38,13 +38,13 @@ export function EngagementsPage() {
 
   const open = (r: Row) => (r.orgId === org.id ? nav('/fde/overview') : setSwitchTo(r));
   const cols: DataTableColumn<Row>[] = [
-    { id: 'org', header: t('Customer', 'العميل'), list: 'title', width: 220, sortValue: (r) => bi(orgName(r.orgId)),
+    { id: 'org', header: t('Customer', 'العميل'), list: 'title', width: 200, sortValue: (r) => bi(orgName(r.orgId)),
       cell: (r) => <span className="flex min-w-0 flex-col"><TextButton onClick={() => open(r)} className="self-start"><bdi>{bi(orgName(r.orgId))}</bdi></TextButton>{r.orgId === org.id && <span className="text-caption text-fg-tertiary">{t('Working here now', 'تعمل هنا الآن')}</span>}</span> },
-    { id: 'stage', header: t('Stage', 'المرحلة'), list: 'meta', width: 170, sortValue: (r) => STAGES.indexOf(r.stage), cell: (r) => <span>{w.stage[r.stage]} · {w.level(r.level)}</span> },
-    { id: 'next', header: t('Next', 'التالي'), list: 'meta', width: 320, cell: (r) => bi(r.next) },
-    { id: 'access', header: t('Access', 'الوصول'), list: 'trailing', width: 170, sortValue: (r) => r.grant?.endsAt ?? '', cell: (r) => <AccessText g={r.grant} /> },
-    { id: 'golive', header: t('Go-live target', 'موعد التشغيل الفعلي'), list: 'none', width: 140, priority: 'low', sortValue: (r) => r.goLive ?? '', cell: (r) => (r.goLive ? <RelativeTime date={r.goLive} locale={lang} tone="inherit" mode="absolute" /> : <span className="text-fg-tertiary">{t('Not set', 'غير محدد')}</span>) },
-    { id: 'hours', header: t('Hours this week', 'الساعات هذا الأسبوع'), list: 'none', width: 130, align: 'end', priority: 'low', sortValue: (r) => r.hoursWeek, cell: (r) => <span className="tabular-nums">{r.hoursWeek}</span> },
+    { id: 'stage', header: t('Stage', 'المرحلة'), list: 'meta', width: 160, sortValue: (r) => STAGES.indexOf(r.stage), cell: (r) => <span>{w.stage[r.stage]} · {w.level(r.level)}</span> },
+    { id: 'next', header: t('Next', 'التالي'), list: 'meta', width: 270, cell: (r) => bi(r.next) },
+    { id: 'access', header: t('Access', 'الوصول'), list: 'trailing', width: 220, sortValue: (r) => r.grant?.endsAt ?? '', cell: (r) => <AccessText g={r.grant} /> },
+    { id: 'golive', header: t('Go-live', 'التشغيل الفعلي'), list: 'none', width: 130, priority: 'low', sortValue: (r) => r.goLive ?? '', cell: (r) => (r.goLive ? <RelativeTime date={r.goLive} locale={lang} tone="inherit" mode="absolute" /> : <span className="text-fg-tertiary">{t('Not set', 'غير محدد')}</span>) },
+    { id: 'hours', header: t('Hours, week', 'الساعات، أسبوع'), list: 'none', width: 90, align: 'end', priority: 'low', sortValue: (r) => r.hoursWeek, cell: (r) => <span className="tabular-nums">{r.hoursWeek}</span> },
   ];
 
   return (
@@ -55,7 +55,7 @@ export function EngagementsPage() {
           const active = rows.filter((r) => r.grant?.status === 'granted');
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Engagements', 'مشاريع التطبيق')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Engagements', 'مشاريع التطبيق')}
                 facts={[
                   { label: t('Active', 'النشطة'), value: active.length, numeric: true },
                   { label: t('Alerts', 'التنبيهات'), value: rows.reduce((n, r) => n + r.issues.length, 0), numeric: true },
@@ -122,7 +122,7 @@ export function OverviewPage() {
           const pending = d.releases.find((r) => r.status === 'pending');
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={<bdi>{bi(org.name)}</bdi>}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<bdi>{bi(org.name)}</bdi>}
                 facts={[
                   { label: t('Access', 'الوصول'), value: <StatusText tone={daysLeft < 3 ? 'warning' : 'success'}>{t('Granted · ends', 'ممنوح · ينتهي')} <RelativeTime date={d.grant?.endsAt} locale={lang} tone="inherit" mode="absolute" /></StatusText> },
                   { label: t('Stage', 'المرحلة'), value: w.stage[e.stage] },

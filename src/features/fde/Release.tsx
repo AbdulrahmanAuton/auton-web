@@ -11,7 +11,7 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { getRelease, listAgents, listReleases, packageRelease, rebaseRelease, requestReleaseApproval, rollBack, withdrawRelease } from './api';
 import type { Release, ReleaseStatus } from './types';
-import { AgentName, FdeShell, GrantNote, Section, useAct, useAgentName } from './ui';
+import { AgentName, FdeShell, clock, GrantNote, Section, useAct, useAgentName, useFixed } from './ui';
 
 function useReleaseStatus() {
   const t = useT();
@@ -56,16 +56,15 @@ export function ReleasesPage() {
   ];
   return (
     <FdeShell title={t('Releases', 'الإصدارات')}>
-      <PageHeader title={t('Releases', 'الإصدارات')} actions={<Button variant="primary" onClick={() => { setPack(true); setNoEvals(false); }}>{t('Package release', 'تجهيز إصدار')}</Button>} />
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Releases', 'الإصدارات')} actions={<Button variant="primary" onClick={() => { setPack(true); setNoEvals(false); }}>{t('Package release', 'تجهيز إصدار')}</Button>} />
       <GrantNote />
       <div className="mt-s5">
         <Async q={q} what={{ en: 'releases', ar: 'الإصدارات' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: Rocket, title: t('No releases yet', 'لا إصدارات بعد'), description: t('Package an agent with its eval results for the customer admin to approve.', 'جهّز وكيلًا مع نتائج تقييمه ليعتمده مسؤول العميل.'), action: { label: t('Package release', 'تجهيز إصدار'), onSelect: () => setPack(true) } }}>
-          {(list) => <DataTable label={t('Releases', 'الإصدارات')} locale={lang} columns={cols} rows={list} getRowId={(r) => r.id} rowLabel={(r) => `${an(r.agentId)} ${r.version}`} rowHref={(r) => `/fde/releases/${r.id}`} paging="none" />}
+          {(list) => <DataTable label={t('Releases', 'الإصدارات')} locale={lang} columns={cols} rows={list} getRowId={(r) => r.id} rowLabel={(r) => `${an(r.agentId)} ${r.version}`} onNavigate={nav} rowHref={(r) => `/fde/releases/${r.id}`} paging="none" />}
         </Async>
       </div>
       <Dialog open={pack} onOpenChange={setPack} locale={lang} title={t('Package release', 'تجهيز إصدار')}
-        description={t('The bundle holds the agent, instructions, tools, model route, policy and eval results.', 'تضم الحزمة الوكيل والتعليمات والأدوات ومسار النموذج والسياسة ونتائج التقييم.')}
         alert={noEvals ? { tone: 'danger', message: t('No eval results for this agent. Run its evals first.', 'لا نتائج تقييم لهذا الوكيل. شغّل تقييمه أولًا.'), action: { label: t('Open evals', 'فتح التقييم'), href: '/fde/evals' } } : undefined}
         confirmLabel={t('Package', 'تجهيز')} confirmDisabled={!agentId} pendingLabel={t('Packaging', 'جارٍ التجهيز')}
         onConfirm={async () => {
@@ -84,6 +83,7 @@ export function ReleasesPage() {
 
 /** /fde/releases/:id: bundle and what changed, approval request, voided approval, older base refused, rollback with checks and emergency rollback (F7.1 to F7.7, D35 stand-in). */
 export function ReleasePage() {
+  const fx = useFixed();
   const { id = '' } = useParams();
   const t = useT();
   const bi = useBi();
@@ -116,7 +116,7 @@ export function ReleasePage() {
                   : undefined;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Releases', 'الإصدارات'), href: '/fde/releases' }} title={<AgentName id={r.agentId} size="md" name={`${an(r.agentId)} ${r.version}`} />}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={r.agentId} size="md" name={`${an(r.agentId)} ${r.version}`} />}
                 facts={[
                   { label: t('Status', 'الحالة'), value: <StatusText tone={tone} detail={r.status === 'pending' && r.requestedAt ? <span>{t('since', 'منذ')} <RelativeTime date={r.requestedAt} locale={lang} tone="inherit" /></span> : undefined}>{label}</StatusText> },
                   { label: t('Built on', 'مبني على'), value: r.base, numeric: true },
@@ -130,11 +130,11 @@ export function ReleasePage() {
               {r.status === 'pending' && <InlineAlert tone="neutral" locale={lang} message={t(`Waiting on ${bi(r.approver)}. Any change to the bundle voids the approval.`, `بانتظار ${bi(r.approver)}. أي تغيير على الحزمة يُلغي الاعتماد.`)} />}
               {r.status === 'voided' && <InlineAlert tone="warning" locale={lang} message={t(`Approval voided: ${bi(r.voidedBecause!).toLowerCase()} Request approval again.`, `أُلغي الاعتماد: ${bi(r.voidedBecause!)} اطلب الاعتماد مجددًا.`)} />}
               {r.status === 'refused' && <InlineAlert tone="danger" locale={lang} message={t(`Refused: ${bi(r.refusedBecause!).toLowerCase()}`, `مرفوض: ${bi(r.refusedBecause!)}`)} />}
-              {r.status === 'emergency' && r.emergency && <InlineAlert tone="warning" locale={lang} message={t(`Rolled back at ${new Date(r.emergency.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. ${bi(r.approver)} was told and must confirm.`, `رُجع عنه الساعة ${new Date(r.emergency.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. أُبلغ ${bi(r.approver)} ويجب أن يؤكد.`)} />}
+              {r.status === 'emergency' && r.emergency && <InlineAlert tone="warning" locale={lang} message={t(`Rolled back at ${clock(r.emergency.at, 'en')}. ${bi(r.approver)} was told and must confirm.`, `رُجع عنه الساعة ${clock(r.emergency.at, 'ar')}. أُبلغ ${bi(r.approver)} ويجب أن يؤكد.`)} />}
               {!r.evalRunId && r.status !== 'refused' && <InlineAlert tone="danger" locale={lang} message={t('No eval results in this bundle. Run evals first.', 'لا نتائج تقييم في هذه الحزمة. شغّل التقييم أولًا.')} action={{ label: t('Open evals', 'فتح التقييم'), href: '/fde/evals' }} />}
 
               <Section first id="bundle" title={t('What changed', 'ما الذي تغيّر')}>
-                <DiffView before={r.previous} after={r.bundle} title={r.status === 'refused' ? t(`${r.live} live to your ${r.version}`, `${r.live} العامل مقابل ${r.version} لديك`) : t(`${r.base} to ${r.version}`, `من ${r.base} إلى ${r.version}`)} fields={FIELDS(t)} collapseUnchanged locale={lang}
+                <DiffView before={fx.all(r.previous)} after={fx.all(r.bundle)} title={r.status === 'refused' ? t(`${r.live} live to your ${r.version}`, `${r.live} العامل مقابل ${r.version} لديك`) : t(`${r.base} to ${r.version}`, `من ${r.base} إلى ${r.version}`)} fields={FIELDS(t)} collapseUnchanged locale={lang}
                   labels={{ before: r.status === 'refused' ? t(`Live ${r.live}`, `العامل ${r.live}`) : t(`Release ${r.base}`, `الإصدار ${r.base}`), after: t(`This bundle ${r.version}`, `هذه الحزمة ${r.version}`) }} />
               </Section>
 

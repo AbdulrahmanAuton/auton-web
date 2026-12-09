@@ -13,16 +13,17 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { listExports, listLedger, listRetention, placeHold, recordSearch, releaseHold, setRetention, startExport, tickExport } from './api';
 import type { EntryType, ExportJob, LedgerRow, LegalHold, RetentionClass } from './types';
-import { PersonName, Section, forced, useAct, useNames, useWords } from './ui';
+import { PersonName, Section, forced, useAct, useNames, useWords, useText } from './ui';
 
 type Tab = 'entries' | 'exports' | 'retention';
-const TIME = (lang: string) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Riyadh' });
+const TIME = (lang: string) => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Riyadh' });
 
 export function useLedgerEntry() {
+  const tx = useText();
   const bi = useBi();
   const n = useNames();
   return (r: LedgerRow): LedgerEntry => ({
-    id: r.id, at: r.at, kind: r.type === 'gap' ? 'gap' : 'entry', sentence: bi(r.sentence), reason: r.reason,
+    id: r.id, at: r.at, kind: r.type === 'gap' ? 'gap' : 'entry', sentence: bi(r.sentence), reason: tx(r.reason) || undefined,
     actor: r.actor ? { name: r.actor.kind === 'agent' ? n.agent(r.actor.id) : r.actor.kind === 'system' ? 'Auton' : n.person(r.actor.id), kind: r.actor.kind === 'agent' ? 'agent' : 'person' } : undefined,
     context: r.forId ? `${n.person(r.forId)}` : undefined,
     links: r.object ? [{ label: bi(r.object.label), href: r.object.href }] : undefined,
@@ -189,10 +190,10 @@ function Entries({ onCount }: { onCount: (count: number) => void }) {
         queueMicrotask(() => onCount(rows.length));
         const open = entryId ? all.find((r) => r.id === entryId) : undefined;
         const cols: DataTableColumn<LedgerRow>[] = [
-          { id: 'at', header: t('Time, Riyadh', 'الوقت، الرياض'), width: 150, sortValue: (r) => r.at, list: 'meta', cell: (r) => <time dateTime={r.at} className="tabular-nums text-fg-secondary">{fmt.format(new Date(r.at))}</time> },
+          { id: 'at', header: t('Time, Riyadh', 'الوقت، الرياض'), width: 170, sortValue: (r) => r.at, list: 'meta', cell: (r) => <time dateTime={r.at} className="tabular-nums text-fg-secondary">{fmt.format(new Date(r.at))}</time> },
           { id: 'type', header: t('Type', 'النوع'), width: 140, sortValue: (r) => w.entry[r.type], list: 'none', cell: (r) => (r.type === 'gap' ? <StatusText tone="warning">{w.entry.gap}</StatusText> : w.entry[r.type]) },
           { id: 'actor', header: t('Actor', 'المنفذ'), width: 200, sortValue: (r) => r.actor?.id, list: 'meta', cell: (r) => <Actor r={r} /> },
-          { id: 'summary', header: t('Summary', 'الملخص'), width: 440, list: 'title',
+          { id: 'summary', header: t('Summary', 'الملخص'), width: 420, list: 'title',
             cell: (r) => r.type === 'gap' && r.gap ? <span className="text-status-warning-text">{t(`Gap in record, ${fmt.format(new Date(r.gap.from))} to ${fmt.format(new Date(r.gap.to))}. Found by integrity check, never rewritten.`, `فجوة في السجل من ${fmt.format(new Date(r.gap.from))} إلى ${fmt.format(new Date(r.gap.to))}، كشفها فحص السلامة ولم يُعَد كتابتها.`)}</span> : <bdi dir="auto" className="line-clamp-2">{bi(r.sentence)}</bdi> },
           { id: 'id', header: t('Entry', 'القيد'), width: 120, priority: 'low', sortValue: (r) => r.id, list: 'none', cell: (r) => <IdText value={r.id} copyable={false} locale={lang} /> },
         ];
@@ -203,7 +204,7 @@ function Entries({ onCount }: { onCount: (count: number) => void }) {
               : integrity.gaps > 0 && <InlineAlert tone="warning" locale={lang} message={t(`${integrity.gaps} gap found after the restore on ${fmt.format(new Date(Date.now() - 12 * 3600e3))}. It shows in place and is never backfilled.`, `وُجدت فجوة واحدة بعد الاستعادة في ${fmt.format(new Date(Date.now() - 12 * 3600e3))}، وتظهر في مكانها ولا تُملأ لاحقًا.`)} />}
             {view === 'table' ? (
               <DataTable label={t('Ledger entries', 'قيود السجل')} locale={lang} columns={cols} rows={rows} getRowId={(r) => r.id} rowLabel={(r) => r.id} density="compact"
-                rowHref={(r) => `/audit/${r.id}`} paging="pages" pageSize={25} page={page} onPageChange={setPage} manualSort={false} defaultSort={{ id: 'at', direction: 'desc' }}
+                onNavigate={nav} rowHref={(r) => `/audit/${r.id}`} paging="pages" pageSize={25} page={page} onPageChange={setPage} manualSort={false} defaultSort={{ id: 'at', direction: 'desc' }}
                 toolbar={<LedgerFilters query={query} setQuery={(v) => { setQuery(v); setPage(1); }} onSearch={onSearch} filters={filters} setFilters={(v) => { setFilters(v); setPage(1); }} count={rows.length} total={all.length} view={view} setView={setView} stale={forced('stale')} onRefresh={() => q.refetch()} />}
                 empty={<EmptyState kind="no-results" locale={lang} title={t('No entries match these filters.', 'لا قيود تطابق عوامل التصفية.')} action={{ label: t('Clear filters', 'مسح عوامل التصفية'), variant: 'text', onSelect: () => { setQuery(''); setFilters({}); } }} />} />
             ) : (
@@ -278,6 +279,7 @@ function Exports() {
 }
 
 function Retention() {
+  const tx = useText();
   const t = useT();
   const lang = useLang();
   const bi = useBi();
@@ -292,7 +294,7 @@ function Retention() {
     { id: 'records', header: t('Records', 'السجلات'), width: 110, align: 'end', list: 'meta', sortValue: (h) => h.records, cell: (h) => <span className="tabular-nums">{h.records.toLocaleString('en')}</span> },
     { id: 'by', header: t('Placed by', 'بواسطة'), width: 180, list: 'meta', sortValue: (h) => h.by, cell: (h) => <PersonName id={h.by} /> },
     { id: 'since', header: t('Since', 'منذ'), width: 130, list: 'none', sortValue: (h) => h.since, cell: (h) => <RelativeTime date={h.since} locale={lang} tone="inherit" /> },
-    { id: 'reason', header: t('Reason', 'السبب'), width: 220, list: 'none', cell: (h) => h.reason },
+    { id: 'reason', header: t('Reason', 'السبب'), width: 220, list: 'none', cell: (h) => <bdi dir="auto">{tx(h.reason)}</bdi> },
   ];
   return (
     <Async q={q} what={{ en: 'retention', ar: 'مدد الحفظ' }}>
@@ -357,7 +359,7 @@ export function AuditPage({ tab = 'entries' }: { tab?: Tab }) {
   return (
     <Shell title={t('Ledger', 'سجل التدقيق')} breadcrumbs={[{ label: t('Ledger', 'سجل التدقيق') }]}>
       <div className="flex flex-col gap-s6">
-        <PageHeader title={t('Ledger', 'سجل التدقيق')} facts={facts} loading={q.isLoading}
+        <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Ledger', 'سجل التدقيق')} facts={facts} loading={q.isLoading}
           actions={<Button variant="primary" onClick={() => setExportCount(tab === 'entries' && filtered != null ? filtered : q.data?.rows.length ?? 0)} disabled={!q.data}>{t('Export evidence', 'تصدير الأدلة')}</Button>} />
         <Tabs as="nav" label={t('Ledger views', 'عروض السجل')} value={tab} items={[
           { value: 'entries', label: t('Entries', 'القيود'), href: '/audit' },

@@ -133,7 +133,7 @@ export function UseCasePage() {
           const save = () => act(() => saveBaseline(u.id, u.baseline), (r) => r.missing ? t(`Saved with ${r.missing} unknown figures marked. Recorded in the ledger.`, `حُفظت مع تمييز ${r.missing} أرقام غير معروفة، وسُجّلت في السجل.`) : t('Workflow map saved. Recorded in the ledger.', 'حُفظت خريطة سير العمل وسُجّلت في السجل.'));
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Workflow maps', 'خرائط سير العمل'), href: '/fde/discover' }} title={bi(u.name)} description={bi(u.summary) || undefined}
+              <PageHeader title={bi(u.name)} description={bi(u.summary) || undefined}
                 facts={[
                   { label: t('Team', 'الفريق'), value: bi(u.team) },
                   { label: t('Systems', 'الأنظمة'), value: u.systems.length ? <bdi dir="ltr">{u.systems.join(', ')}</bdi> : null },

@@ -61,7 +61,7 @@ export function HandoverPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Handover', 'التسليم')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Handover', 'التسليم')}
                 facts={[
                   { label: t('Level', 'المستوى'), value: `${w.level(cur.level)} · ${bi(cur.name)}` },
                   { label: t('Checklist', 'القائمة'), value: t(`${done} of ${cur.items.length} done`, `أُنجز ${done} من ${cur.items.length}`), numeric: true },
@@ -69,7 +69,7 @@ export function HandoverPage() {
                   { label: t('Items with you', 'عناصر لديك'), value: open.length, numeric: true },
                   { label: t('Access ends', 'ينتهي الوصول'), value: <RelativeTime date={d.grant?.endsAt} locale={lang} tone="inherit" mode="absolute" /> },
                 ]}
-                actions={<Button variant="primary" disabled={!complete} onClick={() => act(() => advanceLevel(org.id), t(`${w.level(cur.level + 1)} reached.`, `بُلغ ${w.level(cur.level + 1)}.`))}>{t(`Move to ${w.level(cur.level + 1)}`, `الانتقال إلى ${w.level(cur.level + 1)}`)}</Button>} />
+                actions={<span className="flex flex-wrap items-center gap-s3">{!complete && <span id="advance-why" className="text-caption text-fg-tertiary">{t('Finish the checklist first', 'أكمل القائمة أولًا')}</span>}<Button variant="primary" disabled={!complete} aria-describedby={complete ? undefined : 'advance-why'} onClick={() => act(() => advanceLevel(org.id), t(`${w.level(cur.level + 1)} reached.`, `بُلغ ${w.level(cur.level + 1)}.`))}>{t(`Move to ${w.level(cur.level + 1)}`, `الانتقال إلى ${w.level(cur.level + 1)}`)}</Button></span>} />
               <GrantNote />
               {(owned.length > 0 || open.length > 0) && (
                 <InlineAlert tone="warning" locale={lang} action={{ label: t('Review', 'مراجعة'), href: '#open' }}

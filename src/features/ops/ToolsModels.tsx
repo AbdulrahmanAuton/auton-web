@@ -89,22 +89,22 @@ export function ToolsPage() {
     approved: [t('Approved', 'معتمدة'), 'success'], pending: [t('Waiting for approval', 'بانتظار الاعتماد'), 'warning'], blocked: [t('Blocked', 'محظورة'), 'danger'],
   };
   const columns: DataTableColumn<Tool>[] = [
-    { id: 'name', header: t('Tool', 'الأداة'), width: 260, sortValue: (x) => x.name, list: 'title',
+    { id: 'name', header: t('Tool', 'الأداة'), width: 220, sortValue: (x) => x.name, list: 'title',
       cell: (x) => <span className="flex min-w-0 flex-col"><bdi dir="ltr" className="truncate font-mono text-label">{x.name}</bdi><span className="truncate text-caption text-fg-tertiary">{bi(x.purpose)}</span></span> },
-    { id: 'state', header: t('State', 'الحالة'), width: 190, sortValue: (x) => x.state, list: 'trailing',
+    { id: 'state', header: t('State', 'الحالة'), width: 160, sortValue: (x) => x.state, list: 'trailing',
       cell: (x) => x.health === 'failing' && x.state === 'approved' ? <StatusText tone="danger">{t('Failing', 'متعطلة')}</StatusText> : <StatusText tone={stateWord[x.state][1]}>{stateWord[x.state][0]}</StatusText> },
-    { id: 'version', header: t('Version', 'الإصدار'), width: 170, sortValue: (x) => x.pinned, list: 'meta',
+    { id: 'version', header: t('Version', 'الإصدار'), width: 140, sortValue: (x) => x.pinned, list: 'meta',
       cell: (x) => x.pinned ? <span className="flex flex-col"><IdText value={x.pinned} copyable={false} locale={lang} />{x.latest !== x.pinned && <span className="text-caption text-fg-tertiary">{t(`${x.latest} available`, `${x.latest} متاح`)}</span>}</span> : <span className="text-fg-tertiary">{t('Not pinned', 'غير مثبّت')}</span> },
-    { id: 'owner', header: t('Owner', 'المالك'), width: 170, sortValue: (x) => n.person(x.ownerId), list: 'meta', cell: (x) => <PersonName id={x.ownerId} /> },
-    { id: 'access', header: t('Access', 'الوصول'), width: 100, sortValue: (x) => x.access, list: 'none', cell: (x) => (x.access === 'write' ? t('Writes', 'كتابة') : t('Reads', 'قراءة')) },
-    { id: 'server', header: t('Server', 'الخادم'), width: 150, priority: 'low', sortValue: (x) => x.server, list: 'none', cell: (x) => <bdi dir="ltr" className="font-mono text-caption">{x.server}</bdi> },
-    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 90, align: 'end', sortValue: (x) => x.agentIds.length, list: 'none', cell: (x) => <span className="tabular-nums">{x.agentIds.length}</span> },
-    { id: 'calls', header: t('Calls, 7 days', 'الطلبات، 7 أيام'), width: 130, align: 'end', priority: 'low', sortValue: (x) => x.calls7d, list: 'none', cell: (x) => <span className="tabular-nums">{x.calls7d.toLocaleString('en')}</span> },
+    { id: 'owner', header: t('Owner', 'المالك'), width: 140, sortValue: (x) => n.person(x.ownerId), list: 'meta', cell: (x) => <PersonName id={x.ownerId} /> },
+    { id: 'access', header: t('Access', 'الوصول'), width: 80, sortValue: (x) => x.access, list: 'none', cell: (x) => (x.access === 'write' ? t('Writes', 'كتابة') : t('Reads', 'قراءة')) },
+    { id: 'server', header: t('Server', 'الخادم'), width: 120, priority: 'low', sortValue: (x) => x.server, list: 'none', cell: (x) => <bdi dir="ltr" className="font-mono text-caption">{x.server}</bdi> },
+    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 70, align: 'end', sortValue: (x) => x.agentIds.length, list: 'none', cell: (x) => <span className="tabular-nums">{x.agentIds.length}</span> },
+    { id: 'calls', header: t('Calls, 7 days', 'الطلبات، 7 أيام'), width: 110, align: 'end', priority: 'low', sortValue: (x) => x.calls7d, list: 'none', cell: (x) => <span className="tabular-nums">{x.calls7d.toLocaleString('en')}</span> },
   ];
   return (
     <Shell title={t('Tools', 'الأدوات')} breadcrumbs={[{ label: t('Overview', 'نظرة عامة'), href: '/admin' }, { label: t('Tools and models', 'الأدوات والنماذج') }]}>
       <div className="flex flex-col gap-s6">
-        <PageHeader title={t('Tools and models', 'الأدوات والنماذج')} />
+        <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Tools and models', 'الأدوات والنماذج')} />
         <AreaTabs value="tools" />
         <Async q={q} what={{ en: 'tools', ar: 'الأدوات' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: Wrench, title: t('No tools registered yet', 'لا أدوات مسجلة بعد'), description: t('Tools appear when a connection offers them.', 'تظهر الأدوات حين يوفرها اتصال.') }}>
@@ -235,26 +235,26 @@ export function ModelsPage() {
   const [remove, setRemove] = useState<Model | null>(null);
   const [sheet, setSheet] = useState<ModelChange | null>(null);
   const columns: DataTableColumn<Model>[] = [
-    { id: 'name', header: t('Model', 'النموذج'), width: 190, sortValue: (m) => m.name, list: 'title',
+    { id: 'name', header: t('Model', 'النموذج'), width: 170, sortValue: (m) => m.name, list: 'title',
       cell: (m) => <span className="flex min-w-0 flex-col"><bdi dir="ltr" className="truncate">{m.name}</bdi><bdi dir="ltr" className="truncate text-caption text-fg-tertiary">{m.provider}</bdi></span> },
-    { id: 'allowed', header: t('Allow list', 'قائمة المسموح'), width: 170, sortValue: (m) => Number(m.allowed), list: 'trailing',
+    { id: 'allowed', header: t('Allow list', 'قائمة المسموح'), width: 150, sortValue: (m) => Number(m.allowed), list: 'trailing',
       cell: (m) => m.allowed ? <StatusText tone="success" detail={m.builderDefault ? t('Default', 'افتراضي') : undefined}>{t('Allowed', 'مسموح')}</StatusText> : <StatusText tone="muted">{t('Not allowed', 'غير مسموح')}</StatusText> },
-    { id: 'region', header: t('Runs in', 'يعمل في'), width: 150, sortValue: (m) => m.region, list: 'meta',
+    { id: 'region', header: t('Runs in', 'يعمل في'), width: 130, sortValue: (m) => m.region, list: 'meta',
       cell: (m) => <span className="flex flex-col">{bi(m.regionName)}<bdi dir="ltr" className="font-mono text-caption text-fg-tertiary">{m.region}</bdi></span> },
-    { id: 'res', header: t('Residency', 'إقامة البيانات'), width: 140, priority: 'low', sortValue: (m) => m.residency, list: 'meta',
+    { id: 'res', header: t('Residency', 'إقامة البيانات'), width: 120, priority: 'low', sortValue: (m) => m.residency, list: 'meta',
       cell: (m) => m.residency === 'in_country' ? w.residency[m.residency] : <StatusText tone="warning" dot={false}>{w.residency[m.residency]}</StatusText> },
-    { id: 'cost', header: t('Per 1M tokens, in and out', 'لكل مليون رمز، دخول وخروج'), width: 220, align: 'end', sortValue: (m) => m.costOut, list: 'none',
+    { id: 'cost', header: t('Per 1M tokens, in and out', 'لكل مليون رمز، دخول وخروج'), width: 190, align: 'end', sortValue: (m) => m.costOut, list: 'none',
       cell: (m) => <span className="tabular-nums"><Money amount={m.costIn * 1000} locale={lang} /> · <Money amount={m.costOut * 1000} locale={lang} /></span> },
-    { id: 'health', header: t('Health', 'الحالة'), width: 120, sortValue: (m) => m.health, list: 'none',
+    { id: 'health', header: t('Health', 'الحالة'), width: 100, sortValue: (m) => m.health, list: 'none',
       cell: (m) => m.health === 'ok' ? <StatusText tone="success">{t('Up', 'يعمل')}</StatusText> : <StatusText tone={m.health === 'down' ? 'danger' : 'warning'}>{m.health === 'down' ? t('Down', 'متوقف') : t('Degraded', 'متراجع')}</StatusText> },
-    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 90, align: 'end', priority: 'low', sortValue: (m) => m.agentIds.length, list: 'none', cell: (m) => <span className="tabular-nums">{m.agentIds.length}</span> },
-    { id: 'runs', header: t('Runs, 7 days', 'التشغيل، 7 أيام'), width: 120, align: 'end', priority: 'low', sortValue: (m) => m.runs7d, list: 'none', cell: (m) => <span className="tabular-nums">{m.runs7d.toLocaleString('en')}</span> },
+    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 80, align: 'end', priority: 'low', sortValue: (m) => m.agentIds.length, list: 'none', cell: (m) => <span className="tabular-nums">{m.agentIds.length}</span> },
+    { id: 'runs', header: t('Runs, 7 days', 'التشغيل، 7 أيام'), width: 100, align: 'end', priority: 'low', sortValue: (m) => m.runs7d, list: 'none', cell: (m) => <span className="tabular-nums">{m.runs7d.toLocaleString('en')}</span> },
   ];
 
   return (
     <Shell title={t('Models', 'النماذج')} breadcrumbs={[{ label: t('Overview', 'نظرة عامة'), href: '/admin' }, { label: t('Tools and models', 'الأدوات والنماذج') }]}>
       <div className="flex flex-col gap-s6">
-        <PageHeader title={t('Tools and models', 'الأدوات والنماذج')} />
+        <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Tools and models', 'الأدوات والنماذج')} />
         <AreaTabs value="models" />
         <Async q={q} what={{ en: 'models', ar: 'النماذج' }} isEmpty={(d) => d.models.length === 0}
           empty={{ kind: 'first-use', icon: Boxes, title: t('No models available yet', 'لا نماذج متاحة بعد'), description: t('Your Auton FDE adds the models your contract covers.', 'يضيف مهندس Auton الميداني النماذج التي يشملها عقدك.') }}>

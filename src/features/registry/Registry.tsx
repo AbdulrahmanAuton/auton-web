@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Bot, OctagonX, Plus } from 'lucide-react';
+import { Boxes, OctagonX, Plus } from 'lucide-react';
 import {
   Avatar, Button, DataTable, EmptyState, FilterBar, IdText, InlineAlert, Money, PageHeader, RelativeTime, Resizable, SearchField, Sparkline, StatusText, TreeView,
   useToast, type DataTableColumn, type FilterValue, type MenuEntry, type TreeNode,
+  useMediaQuery, WIDE,
 } from '@auton/ui';
 import { forcedState } from '../../api/mock';
 import { TEAMS } from '../../api/fixtures/org';
@@ -12,7 +13,7 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { listAgents, pauseAgent } from './api';
 import { AgentActionDialog, StopAllDialog, type AgentAction } from './AgentDialogs';
-import { Page, inactive, riskOrder, statusTone, useCanAct, useRefresh, useNames, useNum, useTeamName, useWide, useWords } from './shared';
+import { Page, inactive, riskOrder, statusTone, useCanAct, useRefresh, useNames, useNum, useTeamName, useWords } from './shared';
 import type { RegAgent } from './types';
 
 /** A3 Agent registry: every agent from every vendor with an owner, filterable, with stop, quarantine and the emergency stop. */
@@ -23,7 +24,7 @@ export function RegistryScreen() {
     <Page title={t('Registry', 'سجل الوكلاء')}>
       <Async q={q} what={{ en: 'agents', ar: 'الوكلاء' }} isEmpty={(d) => d.length === 0}
         empty={{
-          kind: 'first-use', title: t('No agents yet', 'لا يوجد وكلاء بعد'), icon: Bot,
+          kind: 'first-use', title: t('No agents yet', 'لا يوجد وكلاء بعد'), icon: Boxes,
           description: t('Agents built in Auton appear here when created. Register agents from other vendors.', 'تظهر هنا الوكلاء المبنية في أوتون عند إنشائها، وسجّل وكلاء الموردين الآخرين.'),
           action: { label: t('Register agent', 'تسجيل وكيل'), href: '/admin/agents/new', variant: 'link' },
         }}>
@@ -42,7 +43,7 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
   const team = useTeamName();
   const w = useWords();
   const num = useNum();
-  const wide = useWide();
+  const wide = useMediaQuery(WIDE);
   const { canAct, me } = useCanAct();
   const toast = useToast();
   const refresh = useRefresh();
@@ -106,7 +107,7 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
   };
 
   const columns: DataTableColumn<RegAgent>[] = [
-    { id: 'name', header: t('Agent', 'الوكيل'), width: 280, list: 'title', sortValue: (a) => bi(a.name),
+    { id: 'name', header: t('Agent', 'الوكيل'), width: 210, list: 'title', sortValue: (a) => bi(a.name),
       cell: (a) => (
         <span className="flex min-w-0 items-center gap-s3">
           <Avatar kind="agent" size="sm" name={bi(a.name)} agentId={a.id} decorative />
@@ -116,23 +117,23 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
           </span>
         </span>
       ) },
-    { id: 'owner', header: t('Owner', 'المالك'), width: 190, list: 'meta', sortValue: (a) => name(a.ownerId),
+    { id: 'owner', header: t('Owner', 'المالك'), width: 150, list: 'meta', sortValue: (a) => name(a.ownerId),
       cell: (a) => noOwner(a)
         ? <StatusText tone="danger">{t('No owner', 'بلا مالك')}</StatusText>
         : <span className="flex min-w-0 flex-col"><span className="truncate">{name(a.ownerId)}</span>
           {a.pendingOwnerId && <span className="truncate text-caption text-fg-tertiary">{t('Pending', 'بانتظار')}: {name(a.pendingOwnerId)}</span>}</span> },
     { id: 'team', header: t('Team', 'الفريق'), width: 130, priority: 'low', list: 'none', sortValue: (a) => team(a.teamId), cell: (a) => team(a.teamId) },
-    { id: 'status', header: t('Status', 'الحالة'), width: 230, list: 'trailing', sortValue: (a) => a.status,
+    { id: 'status', header: t('Status', 'الحالة'), width: 160, list: 'trailing', sortValue: (a) => a.status,
       cell: (a) => (
         <StatusText tone={statusTone(a.status)}
           detail={a.since && ['stopped', 'quarantined', 'unreachable', 'paused'].includes(a.status) ? <RelativeTime date={a.since} locale={lang} tone="inherit" /> : undefined}>
           {w.status[a.status]}
         </StatusText>
       ) },
-    { id: 'risk', header: t('Risk', 'المخاطر'), width: 100, list: 'meta', sortValue: (a) => riskOrder[a.risk], cell: (a) => w.risk[a.risk] },
+    { id: 'risk', header: t('Risk', 'المخاطر'), width: 80, list: 'meta', sortValue: (a) => riskOrder[a.risk], cell: (a) => w.risk[a.risk] },
     { id: 'version', header: t('Version', 'الإصدار'), width: 100, priority: 'low', list: 'none', cell: (a) => <IdText value={`v${a.version}`} copyable={false} /> },
     { id: 'runs', header: t('Runs, 7 days', 'التشغيلات، 7 أيام'), width: 130, align: 'end', list: 'none', sortValue: (a) => a.runs7d, cell: (a) => <span className="tabular-nums">{num(a.runs7d)}</span> },
-    { id: 'spend', header: t('Spend, 30 days', 'الإنفاق، 30 يومًا'), width: 220, align: 'end', list: 'none', sortValue: (a) => a.spend30d,
+    { id: 'spend', header: t('Spend, 30 days', 'الإنفاق، 30 يومًا'), width: 180, align: 'end', list: 'none', sortValue: (a) => a.spend30d,
       cell: (a) => (a.vendor !== 'Auton' && a.spend30d === 0 ? <span className="text-fg-tertiary">{t('Billed by vendor', 'يُفوتر من المورد')}</span> : (
         <span className="inline-flex items-center justify-end gap-s3">
           {wide && a.spend30d > 0 && <Sparkline data={a.spendTrend} size="sm" measure="money" locale={lang} summary={t(`Daily spend, 14 days`, 'الإنفاق اليومي، 14 يومًا')} />}
@@ -175,7 +176,7 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
 
   const table = (
     <DataTable label={t('Agents', 'الوكلاء')} columns={columns} rows={rows} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)}
-      rowHref={(a) => `/admin/agents/${a.id}`} rowActions={actions} toolbar={toolbar} alert={alert}
+      onNavigate={nav} rowHref={(a) => `/admin/agents/${a.id}`} defaultHiddenColumns={['team', 'version', 'runs', 'last']} rowActions={actions} toolbar={toolbar} alert={alert}
       selectable={canAct} selected={sel} onSelectedChange={setSel}
       bulkActions={[
         { id: 'pause', label: t(`Pause ${sel.length} agents`, `إيقاف ${sel.length} وكلاء مؤقتًا`), run: async () => {
@@ -202,7 +203,7 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
 
   return (
     <>
-      <PageHeader title={t('Agents', 'الوكلاء')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Agents', 'الوكلاء')}
         facts={[
           { label: t('Agents', 'الوكلاء'), value: num(scoped.length), numeric: true },
           { label: t('Live', 'تعمل'), value: num(live), numeric: true },

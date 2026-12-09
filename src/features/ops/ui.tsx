@@ -6,11 +6,17 @@ import { agent } from '../../api/fixtures/agents';
 import { person } from '../../api/fixtures/people';
 import { TEAMS } from '../../api/fixtures/org';
 import { useBi, useT } from '../../lib/i18n';
-import type { ConnHealth, EntryType, LibraryState, Residency, Severity, SignalType } from './types';
+import type { Text, ConnHealth, EntryType, LibraryState, Residency, Severity, SignalType } from './types';
 
 /** Small shared pieces for the ops screens. Compositions of @auton/ui only. */
 
 export const forced = (s: string) => forcedState() === s;
+
+/** Reads typed text that may be bilingual (fixtures) or as typed (entered in the console). */
+export function useText() {
+  const bi = useBi();
+  return (v?: Text | null) => (v == null ? '' : typeof v === 'string' ? v : bi(v));
+}
 
 export function useNames() {
   const bi = useBi();
@@ -130,3 +136,6 @@ export function useAct() {
 /** Agent counts with correct number agreement in English and Arabic. */
 export const agentsEn = (n: number) => (n === 1 ? '1 agent' : `${n} agents`);
 export const agentsAr = (n: number) => (n === 1 ? 'وكيل واحد' : n === 2 ? 'وكيلان' : n >= 3 && n <= 10 ? `${n} وكلاء` : `${n} وكيلًا`);
+
+/** 12-hour clock time with Western digits in both languages: "3:42 PM", "3:42 م". */
+export const clock = (iso: string | Date, lang: 'en' | 'ar') => new Date(iso).toLocaleTimeString(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });

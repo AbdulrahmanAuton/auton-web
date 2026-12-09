@@ -12,6 +12,9 @@ import { getGateway, setLimit } from './api';
 import type { CallResult, Dependency, GatewayCall, LoopStop, RunLimit } from './types';
 import { AgentName, PersonName, Section, forced, useAct, useNames, agentsAr, agentsEn } from './ui';
 
+/** Internal dependency names by meaning; vendor and product names stay as they are. */
+const DEP_AR: Record<string, string> = { 'Policy engine': 'محرك السياسات', 'Key store': 'مخزن المفاتيح', Ledger: 'سجل التدقيق', 'Exchange email': 'بريد Exchange', 'Directory sync (SCIM)': 'مزامنة الدليل (SCIM)', 'Tracing store': 'مخزن التتبع' };
+
 type Tab = 'traffic' | 'limits' | 'health';
 
 function useLimitWords() {
@@ -73,16 +76,16 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
           const calls = d.calls.filter((c) => !filters.result?.length || filters.result.includes(c.result));
           const callCols: DataTableColumn<GatewayCall>[] = [
             { id: 'at', header: t('Time', 'الوقت'), width: 110, sortValue: (c) => c.at, list: 'meta', cell: (c) => <RelativeTime date={c.at} locale={lang} tone="inherit" /> },
-            { id: 'agent', header: t('Agent', 'الوكيل'), width: 190, sortValue: (c) => n.agent(c.agentId), list: 'meta', cell: (c) => <AgentName id={c.agentId} /> },
-            { id: 'target', header: t('Call', 'الطلب'), width: 230, list: 'none', cell: (c) => <span className="flex flex-col"><bdi dir="ltr" className="truncate font-mono text-caption">{c.target}</bdi><span className="text-caption text-fg-tertiary">{c.kind === 'model' ? t('Model', 'نموذج') : c.kind === 'tool' ? t('Tool', 'أداة') : t('Agent', 'وكيل')}</span></span> },
-            { id: 'reason', header: t('Reason', 'السبب'), width: 360, list: 'title', cell: (c) => <bdi dir="auto" className="line-clamp-2">{bi(c.reason)}</bdi> },
-            { id: 'result', header: t('Result', 'النتيجة'), width: 200, sortValue: (c) => c.result, list: 'trailing', cell: (c) => <StatusText tone={result[c.result][1]}>{result[c.result][0]}</StatusText> },
-            { id: 'run', header: t('Run', 'التشغيل'), width: 110, priority: 'low', list: 'none', cell: (c) => <IdText value={c.runId} copyable={false} locale={lang} /> },
+            { id: 'agent', header: t('Agent', 'الوكيل'), width: 180, sortValue: (c) => n.agent(c.agentId), list: 'meta', cell: (c) => <AgentName id={c.agentId} /> },
+            { id: 'target', header: t('Call', 'الطلب'), width: 210, list: 'none', cell: (c) => <span className="flex flex-col"><bdi dir="ltr" className="truncate font-mono text-caption">{c.target}</bdi><span className="text-caption text-fg-tertiary">{c.kind === 'model' ? t('Model', 'نموذج') : c.kind === 'tool' ? t('Tool', 'أداة') : t('Agent', 'وكيل')}</span></span> },
+            { id: 'reason', header: t('Reason', 'السبب'), width: 270, list: 'title', cell: (c) => <bdi dir="auto" className="line-clamp-2">{bi(c.reason)}</bdi> },
+            { id: 'result', header: t('Result', 'النتيجة'), width: 190, sortValue: (c) => c.result, list: 'trailing', cell: (c) => <StatusText tone={result[c.result][1]}>{result[c.result][0]}</StatusText> },
+            { id: 'run', header: t('Run', 'التشغيل'), width: 100, priority: 'low', list: 'none', cell: (c) => <IdText value={c.runId} copyable={false} locale={lang} /> },
           ];
           const loopCols: DataTableColumn<LoopStop>[] = [
-            { id: 'at', header: t('Stopped', 'أُوقف'), width: 110, sortValue: (l) => l.at, list: 'meta', cell: (l) => <RelativeTime date={l.at} locale={lang} tone="inherit" /> },
+            { id: 'at', header: t('Stopped', 'أُوقف'), width: 120, sortValue: (l) => l.at, list: 'meta', cell: (l) => <RelativeTime date={l.at} locale={lang} tone="inherit" /> },
             { id: 'kind', header: t('Why', 'السبب'), width: 170, sortValue: (l) => l.kind, list: 'trailing', cell: (l) => <StatusText tone={l.kind === 'limit' ? 'warning' : 'danger'}>{l.limit ? words[l.limit].label : kind[l.kind]}</StatusText> },
-            { id: 'detail', header: t('What happened', 'ما حدث'), width: 380, list: 'title', cell: (l) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="line-clamp-2">{bi(l.detail)}</bdi><span className="flex flex-wrap gap-x-s3 text-caption text-fg-tertiary">{l.agentIds.map((a) => <span key={a}>{n.agent(a)}</span>)}</span></span> },
+            { id: 'detail', header: t('What happened', 'ما حدث'), width: 360, list: 'title', cell: (l) => <span className="flex min-w-0 flex-col"><bdi dir="auto" className="line-clamp-2">{bi(l.detail)}</bdi><span className="flex flex-wrap gap-x-s3 text-caption text-fg-tertiary">{l.agentIds.map((a) => <span key={a}>{n.agent(a)}</span>)}</span></span> },
             { id: 'owner', header: t('Owner told', 'أُبلغ المالك'), width: 200, list: 'meta', cell: (l) => <span className="flex flex-col"><PersonName id={l.ownerId} />{!l.notified && <StatusText tone="warning">{t('Sending', 'جارٍ الإرسال')}</StatusText>}</span> },
             { id: 'run', header: t('Run', 'التشغيل'), width: 110, priority: 'low', list: 'none', cell: (l) => <Link href={`/runs/${l.runId}`}><IdText value={l.runId} copyable={false} locale={lang} /></Link> },
           ];
@@ -90,7 +93,7 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
           const held = d.calls.filter((c) => c.result === 'held').length;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Gateway', 'البوابة')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Gateway', 'البوابة')}
                 facts={[
                   { label: t('State', 'الحالة'), value: failClosed ? <StatusText tone="danger">{t('Fail closed', 'مغلقة احترازيًا')}</StatusText> : <StatusText tone="success">{t('Enforcing', 'تُطبّق')}</StatusText> },
                   { label: t('Calls today', 'الطلبات اليوم'), value: '48,210', numeric: true },
@@ -152,7 +155,7 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
                   <Section first title={t('Dependencies', 'التبعيات')} id="deps">
                     <ul className="m-0 flex list-none flex-col p-0">
                       {[...d.deps].sort((a, b) => ['down', 'degraded', 'ok'].indexOf(a.state) - ['down', 'degraded', 'ok'].indexOf(b.state)).map((x) => (
-                        <ListRow key={x.id} locale={lang} title={<bdi dir="ltr">{x.name}</bdi>}
+                        <ListRow key={x.id} locale={lang} title={<bdi dir="auto">{lang === 'ar' ? DEP_AR[x.name] ?? x.name : x.name}</bdi>}
                           meta={[x.note ? bi(x.note) : undefined, x.agents || x.runs ? t(`${agentsEn(x.agents)}, ${x.runs} runs affected`, `تأثر ${agentsAr(x.agents)} و${x.runs} عملية تشغيل`) : undefined].filter(Boolean)}
                           trailing={depState(x)} href={x.kind === 'connector' ? `/admin/connections/${x.id === 'dp_sn' ? 'c_sn' : 'c_mail'}` : x.kind === 'model' ? '/admin/tools/models' : undefined} />
                       ))}

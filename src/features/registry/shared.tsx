@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { useCallback, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import type { BreadcrumbItem, DirectoryEntry, StatusTone } from '@auton/ui';
@@ -125,11 +125,5 @@ export function useNum() {
   return (n: number) => new Intl.NumberFormat(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US').format(n);
 }
 
-/** Auton breakpoints: phone under 720px, wide from 1100px. */
-export function useWide(query = '(min-width: 1100px)') {
-  return useSyncExternalStore(
-    (cb) => { const m = window.matchMedia(query); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb); },
-    () => window.matchMedia(query).matches,
-    () => true,
-  );
-}
+/** Agent counts with Arabic number agreement: وكيل واحد، وكيلان، 3 to 10 وكلاء، 11 and up وكيلًا. */
+export const agentsAr = (n: number) => (n === 1 ? 'وكيل واحد' : n === 2 ? 'وكيلان' : n >= 3 && n <= 10 ? `${n} وكلاء` : `${n} وكيلًا`);

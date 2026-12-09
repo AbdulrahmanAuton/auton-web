@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useNavigate } from 'react-router';
 import { MoreHorizontal, Plug } from 'lucide-react';
 import {
   Button, DataTable, Dialog, EmptyState, FactsRow, Field, FilterBar, IconButton, IdText, InlineAlert, ListRow, Menu, PageHeader,
@@ -11,7 +11,7 @@ import { useBi, useLang, useT } from '../../lib/i18n';
 import { agent } from '../../api/fixtures/agents';
 import { getConnection, listConnections, reconnect, rotateCredential, setHoldAfter, syncNow } from './api';
 import type { Connection } from './types';
-import { AgentName, PersonName, Section, Tone, forced, minutesSince, useAct, useDuration, useNames, useWords, agentsAr, agentsEn } from './ui';
+import { AgentName, PersonName, clock, Section, Tone, forced, minutesSince, useAct, useDuration, useNames, useWords, agentsAr, agentsEn } from './ui';
 
 /** Days until the credential or consent expires; negative when expired (A5.7). */
 const expiresInDays = (c: Connection) => Math.floor((+new Date(c.credential.expiresAt) - Date.now()) / 864e5);
@@ -54,6 +54,7 @@ function ConnectionMenu({ c, onRotate }: { c: Connection; onRotate: () => void }
 }
 
 export function ConnectionsPage() {
+  const nav = useNavigate();
   const t = useT();
   const lang = useLang();
   const bi = useBi();
@@ -67,17 +68,17 @@ export function ConnectionsPage() {
   const act = useAct();
 
   const columns: DataTableColumn<Connection>[] = [
-    { id: 'name', header: t('Connection', 'الاتصال'), width: 170, sortValue: (c) => c.name, list: 'title',
+    { id: 'name', header: t('Connection', 'الاتصال'), width: 140, sortValue: (c) => c.name, list: 'title',
       cell: (c) => <span className="flex min-w-0 flex-col"><bdi dir="ltr" className="truncate">{c.name}</bdi><span className="text-caption text-fg-tertiary">{bi(c.system)}</span></span> },
-    { id: 'health', header: t('Health', 'الحالة'), width: 180, sortValue: (c) => ['failing', 'disconnected', 'degraded', 'behind', 'healthy'].indexOf(c.health), list: 'trailing', cell: (c) => <Tone v={w.health[c.health]} /> },
-    { id: 'sync', header: t('Last sync', 'آخر مزامنة'), width: 130, sortValue: (c) => c.lastSync, list: 'meta',
+    { id: 'health', header: t('Health', 'الحالة'), width: 150, sortValue: (c) => ['failing', 'disconnected', 'degraded', 'behind', 'healthy'].indexOf(c.health), list: 'trailing', cell: (c) => <Tone v={w.health[c.health]} /> },
+    { id: 'sync', header: t('Last sync', 'آخر مزامنة'), width: 110, sortValue: (c) => c.lastSync, list: 'meta',
       cell: (c) => <span className="flex flex-col"><RelativeTime date={c.lastSync} locale={lang} tone="inherit" /><span className="text-caption text-fg-tertiary">{t(`Target ${dur(c.freshnessMin)}`, `الهدف ${dur(c.freshnessMin)}`)}</span></span> },
-    { id: 'perm', header: t('Permission sync', 'مزامنة الصلاحيات'), width: 260, sortValue: (c) => c.perm.status, list: 'none', cell: (c) => <PermStatus c={c} /> },
-    { id: 'owner', header: t('Owner', 'المالك'), width: 170, sortValue: (c) => n.person(c.ownerId), list: 'meta', cell: (c) => <PersonName id={c.ownerId} /> },
-    { id: 'scopes', header: t('Scopes used', 'النطاقات المستخدمة'), width: 130, align: 'end', priority: 'low', sortValue: (c) => c.scopesUsed.length, list: 'none',
+    { id: 'perm', header: t('Permission sync', 'مزامنة الصلاحيات'), width: 190, sortValue: (c) => c.perm.status, list: 'none', cell: (c) => <PermStatus c={c} /> },
+    { id: 'owner', header: t('Owner', 'المالك'), width: 150, sortValue: (c) => n.person(c.ownerId), list: 'meta', cell: (c) => <PersonName id={c.ownerId} /> },
+    { id: 'scopes', header: t('Scopes used', 'النطاقات المستخدمة'), width: 100, align: 'end', priority: 'low', sortValue: (c) => c.scopesUsed.length, list: 'none',
       cell: (c) => <span className="tabular-nums">{t(`${c.scopesUsed.length} of ${c.scopesGranted.length}`, `${c.scopesUsed.length} من ${c.scopesGranted.length}`)}</span> },
-    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 90, align: 'end', priority: 'low', sortValue: (c) => c.agentIds.length, list: 'none', cell: (c) => <span className="tabular-nums">{c.agentIds.length}</span> },
-    { id: 'cred', header: t('Credential', 'بيانات الاعتماد'), width: 170, sortValue: (c) => c.credential.expiresAt, list: 'none',
+    { id: 'agents', header: t('Agents', 'الوكلاء'), width: 70, align: 'end', priority: 'low', sortValue: (c) => c.agentIds.length, list: 'none', cell: (c) => <span className="tabular-nums">{c.agentIds.length}</span> },
+    { id: 'cred', header: t('Credential', 'بيانات الاعتماد'), width: 150, sortValue: (c) => c.credential.expiresAt, list: 'none',
       cell: (c) => { const d = expiresInDays(c); return d < 0 ? <StatusText tone="danger">{t('Expired', 'منتهية')}</StatusText> : d <= 14 ? <StatusText tone="warning" detail={<RelativeTime date={c.credential.expiresAt} locale={lang} tone="inherit" tense="future" />}>{t('Expires', 'تنتهي')}</StatusText> : <RelativeTime date={c.credential.expiresAt} locale={lang} tone="inherit" tense="future" />; } },
   ];
 
@@ -93,7 +94,7 @@ export function ConnectionsPage() {
           const expiring = list.filter((c) => { const d = expiresInDays(c); return d >= 0 && d <= 14; }).sort((a, b) => expiresInDays(a) - expiresInDays(b))[0];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={t('Connections', 'الاتصالات')}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Connections', 'الاتصالات')}
                 facts={[
                   { label: t('Connected', 'متصلة'), value: t(`${list.filter((c) => c.health !== 'disconnected').length} of ${list.length}`, `${list.filter((c) => c.health !== 'disconnected').length} من ${list.length}`), numeric: true },
                   { label: t('Need attention', 'تحتاج متابعة'), value: attention.length, numeric: true },
@@ -109,7 +110,7 @@ export function ConnectionsPage() {
                 </div>
               )}
               <DataTable label={t('Connections', 'الاتصالات')} locale={lang} columns={columns} rows={rows} getRowId={(c) => c.id} rowLabel={(c) => c.name}
-                rowHref={(c) => `/admin/connections/${c.id}`} paging="none" defaultSort={{ id: 'health', direction: 'asc' }}
+                onNavigate={nav} rowHref={(c) => `/admin/connections/${c.id}`} paging="none" defaultSort={{ id: 'health', direction: 'asc' }}
                 rowActions={(c) => [
                   { label: t('Open', 'فتح'), href: `/admin/connections/${c.id}` },
                   { label: t('Sync now', 'مزامنة الآن'), disabled: c.health === 'disconnected', reason: t('Reconnect first.', 'أعد الربط أولًا.'), onSelect: () => act(() => syncNow(c.id), t(`${c.name} synced.`, `تمت مزامنة ${c.name}.`)) },
@@ -155,7 +156,7 @@ export function ConnectionPage() {
           const unused = c.scopesGranted.filter((s) => !c.scopesUsed.includes(s));
           return (
             <div className="flex flex-col gap-s7">
-              <PageHeader kind={{ label: t('Connections', 'الاتصالات'), href: '/admin/connections' }} title={<bdi dir="ltr">{c.name}</bdi>}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<bdi dir="ltr">{c.name}</bdi>}
                 facts={[
                   { label: t('Health', 'الحالة'), value: <Tone v={w.health[c.health]} /> },
                   { label: t('Owner', 'المالك'), value: <PersonName id={c.ownerId} /> },
@@ -173,7 +174,7 @@ export function ConnectionPage() {
               {c.perm.status === 'failing' && (
                 <InlineAlert tone="danger" locale={lang} live="polite"
                   message={left > 0
-                    ? t(`Permission sync failing since ${new Date(c.perm.failingSince!).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Documents stop being used in ${dur(left)}. Admins and ${n.person(c.ownerId)} were alerted.`, `مزامنة الصلاحيات متعثرة منذ ${new Date(c.perm.failingSince!).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. يتوقف استخدام المستندات خلال ${dur(left)}. نُبّه المسؤولون و${n.person(c.ownerId)}.`)
+                    ? t(`Permission sync failing since ${clock(c.perm.failingSince!, 'en')}. Documents stop being used in ${dur(left)}. Admins and ${n.person(c.ownerId)} were alerted.`, `مزامنة الصلاحيات متعثرة منذ ${clock(c.perm.failingSince!, 'ar')}. يتوقف استخدام المستندات خلال ${dur(left)}. نُبّه المسؤولون و${n.person(c.ownerId)}.`)
                     : t('Permission sync failing too long. Documents are not used until it succeeds.', 'طال تعثر مزامنة الصلاحيات، فلا تُستخدم المستندات حتى تنجح.')}
                   action={{ label: t('Reconnect', 'إعادة الربط'), onSelect: () => act(() => reconnect(c.id), t(`${c.name} reconnected.`, `أُعيد ربط ${c.name}.`)) }} />
               )}

@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useSearchParams, useNavigate } from 'react-router';
 import {
   Avatar, Button, DataTable, Dialog, Field, ImpactSummary, InlineAlert, Link, ListRow, Money, NetworkGraph, NumberInput, PageHeader, PersonPicker, Select, Stat,
   StatusText, Switch, Tabs, TabsPanel, useToast, type DataTableColumn, type NetworkEdge, type NetworkNode,
+  formatMoney,
 } from '@auton/ui';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
@@ -33,7 +34,7 @@ function Body({ d }: { d: Data }) {
   }).length;
   return (
     <>
-      <PageHeader title={t('Linking', 'ربط الوكلاء')} facts={[
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Linking', 'ربط الوكلاء')} facts={[
         { label: t('Links', 'الروابط'), value: d.links.length, numeric: true },
         { label: t('Across teams', 'بين الفرق'), value: crossTeam, numeric: true },
         { label: t('Broken', 'معطّلة'), value: d.links.filter((l) => l.status === 'broken').length, numeric: true },
@@ -111,6 +112,7 @@ function MapTab({ d }: { d: Data }) {
 }
 
 function CallersTab({ d }: { d: Data }) {
+  const nav = useNavigate();
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -143,7 +145,7 @@ function CallersTab({ d }: { d: Data }) {
   ];
   return (
     <>
-      <DataTable label={t('Who may call each agent', 'من يستدعي كل وكيل')} columns={cols} rows={d.agents} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)} rowHref={(a) => `/admin/agents/${a.id}?tab=linked`}
+      <DataTable label={t('Who may call each agent', 'من يستدعي كل وكيل')} columns={cols} rows={d.agents} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)} onNavigate={nav} rowHref={(a) => `/admin/agents/${a.id}?tab=linked`}
         paging="none" locale={lang} alert={<InlineAlert tone="neutral" locale={lang} message={t('New agents start callable by no one.', 'تبدأ الوكلاء الجديدة غير قابلة للاستدعاء من أحد.')} />} />
       <Dialog open={!!ask} onOpenChange={(o) => { if (!o) setAsk(null); }} tone="danger" locale={lang}
         title={ask ? t(`Make ${bi(ask.a.name)} callable by ${w.callable[ask.to].toLowerCase()}?`, `جعل ${bi(ask.a.name)} قابلًا للاستدعاء من: ${w.callable[ask.to]}؟`) : ''}
@@ -243,7 +245,7 @@ function MetricsTab({ d }: { d: Data }) {
       <p className="text-body-sm text-fg-secondary">{t(`${num(m.runs)} multi-agent runs in the last 30 days`, `${num(m.runs)} تشغيلًا متعدد الوكلاء في آخر 30 يومًا`)}</p>
       <div className="grid gap-x-s6 gap-y-s5 min-[720px]:grid-cols-2 min-[1100px]:grid-cols-4">
         <Stat label={t('Cost per multi-agent run', 'تكلفة التشغيل متعدد الوكلاء')} value={m.multiCostPerRun} format="money" size="hero" locale={lang}
-          note={t(`${(m.multiCostPerRun / m.singleCostPerRun).toFixed(1)} times a single-agent run (SAR ${m.singleCostPerRun.toFixed(2)})`, `${(m.multiCostPerRun / m.singleCostPerRun).toFixed(1)} أضعاف التشغيل بوكيل واحد (${m.singleCostPerRun.toFixed(2)} ر.س)`)} />
+          note={t(`${(m.multiCostPerRun / m.singleCostPerRun).toFixed(1)} times a single-agent run (${formatMoney(m.singleCostPerRun, { locale: 'en' })})`, `${(m.multiCostPerRun / m.singleCostPerRun).toFixed(1)} أضعاف التشغيل بوكيل واحد (${formatMoney(m.singleCostPerRun, { locale: 'ar' })})`)} />
         <Stat label={t('Loops stopped', 'حلقات أُوقفت')} value={m.loopsStopped} locale={lang} />
         <Stat label={t('Limits hit', 'حدود بُلغت')} value={m.limitsHit} locale={lang} />
         <Stat label={t('Blocked write attempts', 'محاولات كتابة محظورة')} value={m.blockedWrites} locale={lang} href="/admin/incidents" />

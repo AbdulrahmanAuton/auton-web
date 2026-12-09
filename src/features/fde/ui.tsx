@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
-import { Avatar, Dialog, Divider, EmptyState, RelativeTime, StatusText, useToast, type BreadcrumbItem, type StatusTone } from '@auton/ui';
+import { Avatar, Dialog, Divider, EmptyState, RelativeTime, StatusText, useMediaQuery, PHONE, useToast, type BreadcrumbItem, type StatusTone } from '@auton/ui';
 import { Shell } from '../../app/Shell';
 import { useSession } from '../../app/session';
 import { agent as sharedAgent } from '../../api/fixtures/agents';
@@ -21,13 +21,15 @@ export const param = (k: string) => new URLSearchParams(window.location.search).
 export function CustomerLine({ grant, org }: { grant?: Grant; org: string }) {
   const t = useT();
   const lang = useLang();
+  const phone = useMediaQuery(PHONE);
   if (!grant || grant.status !== 'granted' || !grant.endsAt) {
     return <StatusText tone="muted" dot={false}><span><bdi>{org}</bdi> · {t('no active access', 'لا وصول نشط')}</span></StatusText>;
   }
   const soon = +new Date(grant.endsAt) - Date.now() < 3 * DAY;
+  // On phones the bar is narrow: the workspace switcher already names the customer, so only the end shows.
   return (
     <StatusText tone={soon ? 'warning' : 'neutral'} dot={false} aria-label={t(`Working in ${org}`, `تعمل في ${org}`)}>
-      <span><bdi>{org}</bdi> · {t('access ends', 'ينتهي الوصول')} <RelativeTime date={grant.endsAt} locale={lang} tone="inherit" mode="absolute" /></span>
+      <span className="whitespace-nowrap">{!phone && <><bdi>{org}</bdi> · </>}{t('access ends', 'ينتهي الوصول')} <RelativeTime date={grant.endsAt} locale={lang} tone="inherit" mode="absolute" /></span>
     </StatusText>
   );
 }
@@ -56,7 +58,8 @@ export function FdeShell({ title, breadcrumbs, children, gate = true, width }: {
   }
   return (
     <Shell title={title} breadcrumbs={breadcrumbs} width={width} barEnd={<CustomerLine grant={grant} org={name} />}>
-      <h1 className="sr-only">{t(`Working in ${name}`, `تعمل في ${name}`)}</h1>
+      {/* The page's PageHeader is its h1; a gated page has none, so it names itself here. */}
+      {body !== children && <h1 className="sr-only">{title}</h1>}
       {body}
       <Dialog open={revokedOpen} onOpenChange={setRevokedOpen} size="sm" locale={lang} tone="danger" dismissible={false}
         title={t(`${name} revoked your access`, `سحبت ${name} وصولك`)}
@@ -184,3 +187,25 @@ export function useDuration() {
 
 /** Percent with one decimal. */
 export const pct = (n: number) => `${(Math.round(n * 10) / 10).toFixed(1)}%`;
+
+/** 12-hour clock time with Western digits in both languages: "3:42 PM", "3:42 م". */
+export const clock = (iso: string | Date, lang: 'en' | 'ar') => new Date(iso).toLocaleTimeString(lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+
+/** Arabic for the English values carried in FDE fixtures (model routes, policies, eval summaries). Tool ids and versions stay as they are. */
+const FIXED_AR: Record<string, string> = {
+  'Allam 2 (in Kingdom)': 'علّام 2 (داخل المملكة)', 'Small model, fast route': 'نموذج صغير، مسار سريع', 'Document reader v2': 'قارئ المستندات v2',
+  'Flag variances over 2%': 'نبّه إلى الفروق التي تتجاوز 2%', 'Flag variances over 2%. Ignore rounding under SAR 1.': 'نبّه إلى الفروق التي تتجاوز 2%، وتجاهل فروق التقريب دون ريال واحد.',
+  'v3 plus sanctions check': 'v3 مع فحص العقوبات', None: 'لا يوجد',
+  Mask: 'إخفاء', Block: 'حظر', Allow: 'سماح', Kingdom: 'المملكة', 'Kingdom and GCC': 'المملكة والخليج', 'Any region': 'أي منطقة', Off: 'متوقف', On: 'مفعّل',
+  Riyadh: 'الرياض', 'Riyadh and Bahrain': 'الرياض والبحرين', '7 years': '7 سنوات', 'Granted until 11 Dec': 'ممنوح حتى 11 ديسمبر', Armed: 'جاهز',
+  instructions: 'التعليمات', 'eval case cs2': 'حالة التقييم cs2', 'threshold note': 'ملاحظة الحد', examples: 'الأمثلة',
+};
+const arFixed = (v: string) => FIXED_AR[v]
+  ?? v.replace(/^Finance payments (v\d+)$/, 'مدفوعات المالية $1').replace(/^GL policy (v\d+)$/, 'سياسة دفتر الأستاذ $1').replace(/^Vendor master (v\d+)$/, 'بيانات الموردين $1')
+    .replace(/^Run (\d+), (\d+) of (\d+)$/, 'التشغيل $1، $2 من $3').replace(/^(\d+) s$/, '$1 ث');
+/** Shows a fixture value in the page language: useFixed()(value), or useFixed().all(record) for a DiffView side. */
+export function useFixed() {
+  const lang = useLang();
+  const one = (v: string) => (lang === 'ar' ? arFixed(v) : v);
+  return Object.assign(one, { all: <T extends Record<string, unknown>>(o: T): T => (lang === 'ar' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? arFixed(v) : v])) as T : o) });
+}

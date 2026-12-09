@@ -29,7 +29,7 @@ export function DryRunsPage() {
   const [hours, setHours] = useState('72');
   return (
     <FdeShell title={t('Dry runs', 'التشغيل التجريبي')}>
-      <PageHeader title={t('Dry runs', 'التشغيل التجريبي')} actions={<Button variant="primary" onClick={() => setStart(true)}>{t('Start dry run', 'بدء تشغيل تجريبي')}</Button>} />
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Dry runs', 'التشغيل التجريبي')} actions={<Button variant="primary" onClick={() => setStart(true)}>{t('Start dry run', 'بدء تشغيل تجريبي')}</Button>} />
       <GrantNote />
       <div className="mt-s5">
         <Async q={q} what={{ en: 'dry runs', ar: 'عمليات التشغيل التجريبي' }} isEmpty={(d) => d.length === 0}
@@ -105,7 +105,7 @@ export function DryRunPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Dry runs', 'التشغيل التجريبي'), href: '/fde/dry-runs' }} title={<AgentName id={d.agentId} size="md" name={t(`${an(d.agentId)} ${d.agentVersion}, dry run`, `${an(d.agentId)} ${d.agentVersion}، تشغيل تجريبي`)} />}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={d.agentId} size="md" name={t(`${an(d.agentId)} ${d.agentVersion}, dry run`, `${an(d.agentId)} ${d.agentVersion}، تشغيل تجريبي`)} />}
                 facts={[
                   { label: t('Effects', 'الأثر'), value: <StatusText tone="neutral">{t('Off', 'متوقف')}</StatusText> },
                   { label: t('Data', 'البيانات'), value: bi(d.source) },

@@ -68,7 +68,7 @@ function PoliciesBody({ d }: { d: Data }) {
   ];
   return (
     <>
-      <PageHeader title={t('Policies', 'السياسات')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Policies', 'السياسات')}
         facts={[
           { label: t('Active rules', 'القواعد النشطة'), value: d.rules.filter((r) => r.status === 'active').length, numeric: true },
           { label: t('Broken', 'معطّلة'), value: broken ? <StatusText tone="danger">{broken}</StatusText> : 0, numeric: true },

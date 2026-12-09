@@ -62,7 +62,7 @@ export function OverviewPage() {
           const live = AGENTS.filter((a) => a.status === 'published').length;
           return (
             <div className="flex flex-col gap-s7">
-              <PageHeader title={bi(org.name)}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(org.name)}
                 facts={[
                   { label: t('Agents live', 'الوكلاء العاملون'), value: t(`${live} of ${AGENTS.length}`, `${live} من ${AGENTS.length}`), numeric: true },
                   { label: t('Agents stopped', 'وكلاء متوقفون'), value: d.stopped.length, numeric: true },

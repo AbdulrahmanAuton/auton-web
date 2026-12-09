@@ -4,7 +4,7 @@ import type { Bi } from '../../lib/i18n';
 /** Registry status as admins see it. Builds on the shared Agent status and adds the governance states (A3). */
 export type RegStatus = 'live' | 'testing' | 'draft' | 'paused' | 'stopped' | 'quarantined' | 'unreachable' | 'archived';
 
-export type Gateway = { id: string; name: string; confirmed: boolean };
+export type Gateway = { id: string; name: { en: string; ar: string }; confirmed: boolean };
 
 export type RegAgent = {
   id: Id; name: Bi; purpose: Bi; kind: 'assistant' | 'worker' | 'composite' | 'external';

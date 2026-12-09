@@ -15,7 +15,7 @@ import {
   getAgent, listAgents, listBlueprints, missingPeople, publishAgent, resolveConcurrent, resolveGap, setApproval, setPeople, startAgent,
 } from './api';
 import type { ApprovalRule, BuildStep, FdeAgent, Gap } from './types';
-import { AgentName, FdeShell, GrantNote, Section, Who, useAct } from './ui';
+import { AgentName, FdeShell, clock, GrantNote, Section, Who, useAct, useFixed } from './ui';
 
 function useStatus() {
   const t = useT();
@@ -51,27 +51,27 @@ export function BuildPage() {
   const chosen = bps.data?.find((b) => b.id === bp);
 
   const cols: DataTableColumn<FdeAgent>[] = [
-    { id: 'name', header: t('Agent', 'الوكيل'), width: 240, list: 'title', sortValue: (a) => bi(a.name), cell: (a) => <AgentName id={a.id} name={bi(a.name)} /> },
-    { id: 'version', header: t('Version', 'الإصدار'), width: 90, list: 'none', cell: (a) => <span className="tabular-nums">{a.version}</span> },
-    { id: 'status', header: t('Status', 'الحالة'), width: 130, list: 'trailing', sortValue: (a) => a.status, cell: (a) => status(a.status) },
-    { id: 'from', header: t('Started from', 'بدأ من'), width: 220, list: 'meta', cell: (a) => (a.from.kind === 'blueprint' ? bi(a.from.name!) : t('Scratch', 'الصفر')) },
-    { id: 'people', header: t('Owner, reviewer, deputy', 'المالك والمراجع والنائب'), width: 220, list: 'meta', sortValue: (a) => missingPeople(a).length,
+    { id: 'name', header: t('Agent', 'الوكيل'), width: 220, list: 'title', sortValue: (a) => bi(a.name), cell: (a) => <AgentName id={a.id} name={bi(a.name)} /> },
+    { id: 'version', header: t('Version', 'الإصدار'), width: 80, list: 'none', cell: (a) => <span className="tabular-nums">{a.version}</span> },
+    { id: 'status', header: t('Status', 'الحالة'), width: 120, list: 'trailing', sortValue: (a) => a.status, cell: (a) => status(a.status) },
+    { id: 'from', header: t('Started from', 'بدأ من'), width: 200, list: 'meta', cell: (a) => (a.from.kind === 'blueprint' ? bi(a.from.name!) : t('Scratch', 'الصفر')) },
+    { id: 'people', header: t('Owner, reviewer, deputy', 'المالك والمراجع والنائب'), width: 200, list: 'meta', sortValue: (a) => missingPeople(a).length,
       cell: (a) => { const m = missingPeople(a).length; return m ? <StatusText tone="warning">{t(`${m} not named`, `${m} لم يُسمَّ`)}</StatusText> : a.ownerId === 'p_fde_ali' ? <StatusText tone="warning">{t('You own it', 'أنت المالك')}</StatusText> : <StatusText tone="success">{t('All named', 'سُمّي الجميع')}</StatusText>; } },
-    { id: 'gaps', header: t('Not approved yet', 'لم يُعتمد بعد'), width: 140, list: 'none', align: 'end', sortValue: (a) => a.gaps.filter((g) => g.status !== 'replaced').length,
+    { id: 'gaps', header: t('Not approved yet', 'لم يُعتمد بعد'), width: 130, list: 'none', align: 'end', sortValue: (a) => a.gaps.filter((g) => g.status !== 'replaced').length,
       cell: (a) => { const n = a.gaps.filter((g) => g.status === 'not_approved').length; return n ? <StatusText tone="warning">{n}</StatusText> : <span className="tabular-nums text-fg-tertiary">0</span>; } },
-    { id: 'updated', header: t('Updated', 'آخر تحديث'), width: 120, list: 'none', priority: 'low', sortValue: (a) => a.updatedAt, cell: (a) => <RelativeTime date={a.updatedAt} locale={lang} tone="inherit" /> },
+    { id: 'updated', header: t('Updated', 'آخر تحديث'), width: 110, list: 'none', priority: 'low', sortValue: (a) => a.updatedAt, cell: (a) => <RelativeTime date={a.updatedAt} locale={lang} tone="inherit" /> },
   ];
 
   const close = (o: boolean) => { setOpen(o); if (!o) { setErrors({}); setParams((p) => { p.delete('new'); return p; }, { replace: true }); } };
 
   return (
     <FdeShell title={t('Agents', 'الوكلاء')}>
-      <PageHeader title={t(`Agents for ${bi(org.name)}`, `وكلاء ${bi(org.name)}`)} actions={<Button variant="primary" onClick={() => setOpen(true)}>{t('New agent', 'وكيل جديد')}</Button>} />
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t(`Agents for ${bi(org.name)}`, `وكلاء ${bi(org.name)}`)} actions={<Button variant="primary" onClick={() => setOpen(true)}>{t('New agent', 'وكيل جديد')}</Button>} />
       <GrantNote />
       <div className="mt-s5">
         <Async q={q} what={{ en: 'agents', ar: 'الوكلاء' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: Boxes, title: t('No agents built here yet', 'لم يُبنَ أي وكيل هنا بعد'), description: t('Start from a blueprint to reuse what worked at other customers.', 'ابدأ من مخطط جاهز لتستفيد مما نجح لدى عملاء آخرين.'), action: { label: t('New agent', 'وكيل جديد'), onSelect: () => setOpen(true) } }}>
-          {(list) => <DataTable label={t('Agents', 'الوكلاء')} locale={lang} columns={cols} rows={list} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)} rowHref={(a) => `/fde/build/${a.id}`} paging="none" />}
+          {(list) => <DataTable label={t('Agents', 'الوكلاء')} locale={lang} columns={cols} rows={list} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)} onNavigate={nav} rowHref={(a) => `/fde/build/${a.id}`} paging="none" />}
         </Async>
       </div>
       <Dialog open={open} onOpenChange={close} locale={lang} title={t('New agent', 'وكيل جديد')} confirmLabel={t('Create draft', 'إنشاء مسودة')} pendingLabel={t('Creating', 'جارٍ الإنشاء')}
@@ -108,6 +108,7 @@ const LEVEL = (t: (a: string, b: string) => string) => ({ none: t('No approval',
 
 /** /fde/build/:id: what an agent needs before it can be published for this customer (F3.2 to F3.6). Full editing lives in the builder. */
 export function AgentBuildPage() {
+  const fx = useFixed();
   const { id = '' } = useParams();
   const t = useT();
   const bi = useBi();
@@ -136,7 +137,7 @@ export function AgentBuildPage() {
           const stepCols: DataTableColumn<BuildStep>[] = [
             { id: 'name', header: t('Step', 'الخطوة'), width: 200, list: 'title', cell: (s) => bi(s.name) },
             { id: 'trigger', header: t('Trigger', 'المشغّل'), width: 280, list: 'meta', cell: (s) => <span>{{ manual: t('Manual', 'يدوي'), schedule: t('Schedule', 'مجدول'), event: t('Event', 'حدث'), api: t('API', 'واجهة برمجية'), agent: t('Another agent', 'وكيل آخر') }[s.trigger]} · {bi(s.triggerDetail)}</span> },
-            { id: 'model', header: t('Model', 'النموذج'), width: 220, list: 'trailing', cell: (s) => <bdi dir="auto">{s.model}</bdi> },
+            { id: 'model', header: t('Model', 'النموذج'), width: 220, list: 'trailing', cell: (s) => <bdi dir="auto">{fx(s.model)}</bdi> },
           ];
           const apCols: DataTableColumn<ApprovalRule>[] = [
             { id: 'action', header: t('Action', 'الإجراء'), width: 260, list: 'title', cell: (r) => bi(r.action) },
@@ -155,7 +156,7 @@ export function AgentBuildPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Agents', 'الوكلاء'), href: '/fde/build' }} title={<AgentName id={a.id} name={bi(a.name)} size="md" />} description={bi(a.purpose) || undefined}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={a.id} name={bi(a.name)} size="md" />} description={bi(a.purpose) || undefined}
                 facts={[
                   { label: t('Status', 'الحالة'), value: status(a.status) },
                   { label: t('Version', 'الإصدار'), value: a.version, numeric: true },
@@ -171,8 +172,8 @@ export function AgentBuildPage() {
 
               {a.concurrent && (
                 <Section first id="conflict" title={t('Changed since you opened it', 'تغيّر منذ فتحته')}>
-                  <InlineAlert tone="warning" locale={lang} message={t(`${bi(a.concurrent.by)} saved this draft ${'at ' + new Date(a.concurrent.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. Review both before saving yours.`, `حفظت ${bi(a.concurrent.by)} هذه المسودة الساعة ${new Date(a.concurrent.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. راجع النسختين قبل حفظ نسختك.`)} />
-                  <DiffView mode="conflict" before={a.concurrent.before} after={a.concurrent.yours} theirs={a.concurrent.theirs} locale={lang}
+                  <InlineAlert tone="warning" locale={lang} message={t(`${bi(a.concurrent.by)} saved this draft ${'at ' + clock(a.concurrent.at, 'en')}. Review both before saving yours.`, `حفظت ${bi(a.concurrent.by)} هذه المسودة الساعة ${clock(a.concurrent.at, 'ar')}. راجع النسختين قبل حفظ نسختك.`)} />
+                  <DiffView mode="conflict" before={fx.all(a.concurrent.before)} after={fx.all(a.concurrent.yours)} theirs={fx.all(a.concurrent.theirs)} locale={lang}
                     fields={[{ key: 'instructions', label: t('Instructions', 'التعليمات') }, { key: 'threshold', label: t('Variance threshold', 'حد الفرق') }, { key: 'model', label: t('Model', 'النموذج') }]} />
                   <div className="flex flex-wrap gap-s3">
                     <Button variant="secondary" onClick={() => act(() => resolveConcurrent(a.id, 'both'), t(`Saved with ${bi(a.concurrent!.by)}'s change and yours.`, `حُفظ مع تغيير ${bi(a.concurrent!.by)} وتغييرك.`))}>{t('Keep both changes', 'الإبقاء على التغييرين')}</Button>
@@ -239,7 +240,7 @@ export function AgentBuildPage() {
                 onConfirm={() => act(() => resolveGap(a.id, replace!.id, { replacement }), t(`Replaced with ${replacement}.`, `استُبدل بـ ${replacement}.`))}>
                 <Field label={t('Approved here', 'المعتمد هنا')}>
                   <Select value={replacement} onChange={(e) => setReplacement(e.target.value)} placeholder={t('Choose', 'اختر')} width="full">
-                    {(replace?.kind === 'model' ? ['Allam 2 (in Kingdom)', 'Small model, fast route'] : replace?.kind === 'tool' ? ['sp.read', 'sap.read_ledger'] : ['SAP S/4HANA', 'SharePoint']).map((o) => <option key={o} value={o}>{o}</option>)}
+                    {(replace?.kind === 'model' ? ['Allam 2 (in Kingdom)', 'Small model, fast route'] : replace?.kind === 'tool' ? ['sp.read', 'sap.read_ledger'] : ['SAP S/4HANA', 'SharePoint']).map((o) => <option key={o} value={o}>{fx(o)}</option>)}
                   </Select>
                 </Field>
               </Dialog>

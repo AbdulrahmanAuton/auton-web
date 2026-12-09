@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Bot } from 'lucide-react';
 import { Button, Checkbox, Field, InlineAlert, Input, PageHeader, PersonPicker, Radio, Select, Textarea, useToast } from '@auton/ui';
 import type { RiskLevel } from '../../api/types';
 import { CONNECTORS, TEAMS } from '../../api/fixtures/org';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { findDuplicate, registerAgent } from './api';
 import { Page, useCanAct, useDirectory, useRefresh, useWords, personOf } from './shared';
+
+/** Connector system kinds by meaning (the shared fixture carries English only). */
+const SYSTEM_AR: Record<string, string> = { ERP: 'تخطيط الموارد', CRM: 'إدارة العملاء', ITSM: 'خدمات التقنية', HR: 'الموارد البشرية', Documents: 'المستندات', Payments: 'المدفوعات' };
 
 /** A3.2: register an agent from another vendor or built in house, with owner, scopes and connection. A3.8 warns on duplicates. */
 export function RegisterAgentScreen() {
@@ -55,7 +57,7 @@ export function RegisterAgentScreen() {
 
   return (
     <Page title={t('Register agent', 'تسجيل وكيل')} width="reading" breadcrumbs={[{ label: t('Registry', 'سجل الوكلاء'), href: '/admin/agents' }, { label: t('Register agent', 'تسجيل وكيل') }]}>
-      <PageHeader kind={{ label: t('Agents', 'الوكلاء'), icon: Bot, href: '/admin/agents' }} title={t('Register agent', 'تسجيل وكيل')} />
+      <PageHeader title={t('Register agent', 'تسجيل وكيل')} />
       <form className="mt-s6 flex max-w-[640px] flex-col gap-s5" onSubmit={(e) => { e.preventDefault(); void submit(); }} noValidate>
         <Field as="group" label={t('Where it runs', 'أين يعمل')} locale={lang}>
           <Radio value={source} onValueChange={(v) => setSource(v as 'vendor' | 'inhouse')} options={[
@@ -98,7 +100,7 @@ export function RegisterAgentScreen() {
         <Field as="group" label={t('Connections it may use', 'الاتصالات المسموح بها')} hint={t('Read only until a policy allows more.', 'قراءة فقط حتى تسمح سياسة بأكثر.')} locale={lang}>
           <div className="flex flex-col gap-s3">
             {CONNECTORS.filter((c) => c.system !== 'Channel').map((c) => (
-              <Checkbox key={c.id} label={c.name} hint={c.system} checked={connectors.includes(c.id)}
+              <Checkbox key={c.id} label={c.name} hint={lang === 'ar' ? SYSTEM_AR[c.system] ?? c.system : c.system} checked={connectors.includes(c.id)}
                 onCheckedChange={(v) => setConnectors((s) => (v ? [...s, c.id] : s.filter((x) => x !== c.id)))} />
             ))}
           </div>

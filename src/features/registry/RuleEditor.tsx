@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import {
   Button, Dialog, Divider, Field, IconButton, ImpactSummary, InlineAlert, Input, ListRow, Money, NumberInput, PageHeader, PersonPicker, ProgressMeter,
   Select, StatusText, StepBuilder, TextButton, useToast, type BuilderStep,
+  formatMoney,
 } from '@auton/ui';
 import { AGENTS } from '../../api/fixtures/agents';
 import { GROUPS, TEAMS } from '../../api/fixtures/org';
@@ -86,7 +87,7 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
   });
 
   const steps: BuilderStep[] = useMemo(() => [
-    { id: 'when', kind: 'trigger', label: act ? bi(act.action) : '', detail: r.amountOver ? t(`Over SAR ${num(r.amountOver)}`, `فوق ${num(r.amountOver)} ر.س`) : undefined },
+    { id: 'when', kind: 'trigger', label: act ? bi(act.action) : '', detail: r.amountOver ? t(`Over ${formatMoney(r.amountOver, { locale: 'en' })}`, `فوق ${formatMoney(r.amountOver, { locale: 'ar' })}`) : undefined },
     ...r.levels.map((l, i): BuilderStep => ({ id: `l${i}`, kind: 'approval', label: t(`Level ${i + 1}`, `المستوى ${i + 1}`), approver: l ? name(l) : t('Not set', 'غير محدد'), detail: t(`Due in ${r.dueHours} h`, `خلال ${r.dueHours} ساعة`) })),
     { id: 'esc', kind: 'approval', label: t('If the due time passes', 'إن انقضت المهلة'), approver: r.escalateTo ? name(r.escalateTo) : t('Not set', 'غير محدد') },
     { id: 'end', kind: 'end', label: t('Still undecided: back to the requester', 'دون قرار: يعود إلى مقدّم الطلب') },
@@ -103,7 +104,7 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
 
   return (
     <>
-      <PageHeader kind={{ label: t('Policies', 'السياسات'), icon: ShieldCheck, href: '/admin/policies' }} title={isNew ? t('New rule', 'قاعدة جديدة') : bi(initial.name)}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={isNew ? t('New rule', 'قاعدة جديدة') : bi(initial.name)}
         facts={isNew ? undefined : [
           { label: t('Last changed', 'آخر تغيير'), value: name(initial.changedBy) },
           { label: t('Waiting items', 'عناصر منتظرة'), value: initial.waiting, numeric: true },

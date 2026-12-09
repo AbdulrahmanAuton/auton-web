@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Wallet } from 'lucide-react';
 import {
-  AreaChart, BarChart, Button, Sparkline, DataTable, Dialog, EmptyState, Field, InlineAlert, Money, NumberInput, PageHeader, ProgressMeter, Radio,
-  RelativeTime, SegmentedControl, Select, Stat, StatusText, Textarea, type DataTableColumn, type LineSeries,
+  BarChart, Button, formatMoney, Sparkline, DataTable, Dialog, EmptyState, Field, InlineAlert, Money, NumberInput, PageHeader, ProgressMeter, Radio,
+  RelativeTime, SegmentedControl, Select, Stat, StatusText, StackedBars, Textarea, type DataTableColumn, useMediaQuery, PHONE, type StackedBarsSeries, type StackedBarsView,
 } from '@auton/ui';
 import { Shell } from '../../app/Shell';
 import { Async, useApi } from '../../lib/query';
@@ -15,7 +15,7 @@ import { MODELS } from './fixtures';
 import type { Budget, BudgetScope, CostRow } from './types';
 import { AgentName, Section, forced, minutesSince, useAct, useNames, agentsAr, agentsEn } from './ui';
 
-const TEAM_TOKEN: Record<string, LineSeries['token']> = { t_fin: 'value', t_ops: 'agent', t_ppl: 'human', t_it: 'neutral' };
+const TEAM_TOKEN: Record<string, StackedBarsSeries['color']> = { t_fin: 'value', t_ops: 'agent', t_ppl: 'human', t_it: 'neutral' };
 
 const budgetState = (b: Budget): 'within' | 'alert' | 'stopped' => {
   const cap = b.amount + (b.increase?.state === 'active' ? b.increase.amount : 0);
@@ -133,33 +133,42 @@ function SpendBody({ d, onSet, onEdit, onRaise, by, setBy, scopeName, n, lang, t
   scopeName: (b: { scope: BudgetScope; refId: string }) => string; n: ReturnType<typeof useNames>; lang: 'en' | 'ar'; t: ReturnType<typeof useT>;
 }) {
   const bi = useBi();
+  const phone = useMediaQuery(PHONE);
   const teamBudgets = d.budgets.filter((b) => b.scope === 'team');
   const spent = teamBudgets.reduce((s, b) => s + b.spent, 0);
   const budgetTotal = teamBudgets.reduce((s, b) => s + b.amount, 0);
   const verified = d.costs.filter((c) => c.kind === 'team').reduce((s, c) => s + c.verified, 0);
   const stopped = d.budgets.filter((b) => budgetState(b) === 'stopped');
   const atAlert = d.budgets.filter((b) => budgetState(b) === 'alert');
-  const series: LineSeries[] = useMemo(() => d.daily.map((s) => ({ key: s.team, label: n.team(s.team), token: TEAM_TOKEN[s.team], points: s.points })), [d.daily, n]);
+  // Team spend so far this month as stacked daily bars (A7.1); the rest of the month is the forecast Stat, not drawn.
+  const series: StackedBarsSeries[] = useMemo(() => d.daily.map((s) => ({ key: s.team, label: n.team(s.team), color: TEAM_TOKEN[s.team] ?? 'neutral' })), [d.daily, n]);
+  const bars = useMemo(() => (d.daily[0]?.points ?? []).filter((p) => !p.estimated).map((p, i) => ({
+    x: p.x, parts: Object.fromEntries(d.daily.map((s) => [s.team, s.points[i]?.y ?? 0])),
+  })), [d.daily]);
+  const [view, setView] = useState<StackedBarsView>('day');
   const forecast = d.daily.reduce((s, x) => s + x.points.reduce((a, p) => a + (p.y ?? 0), 0), 0);
   const stale = forced('stale') ? new Date(Date.now() - 3 * 3600e3) : new Date(d.updatedAt);
   const isStale = minutesSince(stale.toISOString()) > 60;
 
   const budgetCols: DataTableColumn<Budget>[] = [
-    { id: 'scope', header: t('Budget', 'الميزانية'), width: 220, sortValue: (b) => scopeName(b), list: 'title',
+    { id: 'scope', header: t('Budget', 'الميزانية'), width: 210, sortValue: (b) => scopeName(b), list: 'title',
       cell: (b) => <span className="flex min-w-0 flex-col">{b.scope === 'agent' ? <AgentName id={b.refId} /> : <bdi dir="auto" className="truncate">{scopeName(b)}</bdi>}<span className="text-caption text-fg-tertiary">{b.scope === 'team' ? t('Team', 'فريق') : b.scope === 'agent' ? t('Agent', 'وكيل') : t('Personal cap', 'حد شخصي')}</span></span> },
-    { id: 'use', header: t('Spent this month', 'المُنفق هذا الشهر'), width: 330, sortValue: (b) => b.spent / b.amount, list: 'meta',
-      cell: (b) => { const cap = b.amount + (b.increase?.state === 'active' ? b.increase.amount : 0); const st = budgetState(b); return (
+    { id: 'use', header: t('Spent this month', 'المُنفق هذا الشهر'), width: 310, sortValue: (b) => b.spent / b.amount, list: 'meta',
+      cell: (b) => { const cap = b.amount + (b.increase?.state === 'active' ? b.increase.amount : 0); const st = budgetState(b);
+        // Under 720px the row is a list and meta is a line of text: amounts in words, no meter inside it.
+        if (phone) return <span><Money amount={b.spent} locale={lang} /> {t('of', 'من')} <Money amount={cap} locale={lang} /></span>;
+        return (
         <ProgressMeter size="sm" measure="money" locale={lang} label={scopeName(b)} total={cap} thresholds={{ alert: cap * b.alertPct / 100, limit: cap }}
           parts={[{ key: 's', label: t('Spent', 'المُنفق'), count: Math.min(b.spent, cap), tone: st === 'stopped' ? 'danger' : st === 'alert' ? 'warning' : 'success' }]} />); } },
-    { id: 'state', header: t('State', 'الحالة'), width: 220, sortValue: (b) => ['stopped', 'alert', 'within'].indexOf(budgetState(b)), list: 'trailing',
+    { id: 'state', header: t('State', 'الحالة'), width: 210, sortValue: (b) => ['stopped', 'alert', 'within'].indexOf(budgetState(b)), list: 'trailing',
       cell: (b) => { const st = budgetState(b); return st === 'stopped' ? <StatusText tone="danger" detail={t(`${b.pausedRuns} runs paused`, `${b.pausedRuns} عمليات معلّقة`)}>{t('Stopped at limit', 'توقف عند الحد')}</StatusText>
         : st === 'alert' ? <StatusText tone="warning">{t('At alert level', 'عند مستوى التنبيه')}</StatusText>
         : b.increase?.state === 'active' ? <StatusText tone="neutral" detail={<>+<Money amount={b.increase.amount} locale={lang} /></>}>{t('Increase active', 'زيادة سارية')}</StatusText>
         : <StatusText tone="success">{t('Within budget', 'ضمن الميزانية')}</StatusText>; } },
-    { id: 'trend', header: t('Daily, 14 days', 'يوميًا، 14 يومًا'), width: 110, priority: 'low', list: 'none',
+    { id: 'trend', header: t('Daily, 14 days', 'يوميًا، 14 يومًا'), width: 100, priority: 'low', list: 'none',
       cell: (b) => <Sparkline data={b.trend} measure="money" locale={lang} accent={budgetState(b) === 'within' ? 'neutral' : 'waiting'} tooltip summary={t(`${scopeName(b)} daily spend, 14 days`, `الإنفاق اليومي لـ ${scopeName(b)}، 14 يومًا`)} /> },
-    { id: 'alert', header: t('Alert at', 'تنبيه عند'), width: 100, align: 'end', priority: 'low', sortValue: (b) => b.alertPct, list: 'none', cell: (b) => <span className="tabular-nums">{b.alertPct}%</span> },
-    { id: 'limit', header: t('At the limit', 'عند الحد'), width: 140, priority: 'low', sortValue: (b) => b.limit, list: 'none', cell: (b) => (b.limit === 'stop' ? t('Stop and pause', 'إيقاف وتعليق') : t('Alert only', 'تنبيه فقط')) },
+    { id: 'alert', header: t('Alert at', 'تنبيه عند'), width: 90, align: 'end', priority: 'low', sortValue: (b) => b.alertPct, list: 'none', cell: (b) => <span className="tabular-nums">{b.alertPct}%</span> },
+    { id: 'limit', header: t('At the limit', 'عند الحد'), width: 130, priority: 'low', sortValue: (b) => b.limit, list: 'none', cell: (b) => (b.limit === 'stop' ? t('Stop and pause', 'إيقاف وتعليق') : t('Alert only', 'تنبيه فقط')) },
   ];
   const costRows = d.costs.filter((c) => c.kind === by);
   const costCols: DataTableColumn<CostRow>[] = [
@@ -174,11 +183,11 @@ function SpendBody({ d, onSet, onEdit, onRaise, by, setBy, scopeName, n, lang, t
 
   return (
     <div className="flex flex-col gap-s7">
-      <PageHeader title={t('Spend', 'الإنفاق')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Spend', 'الإنفاق')}
         facts={[
           { label: t('Period', 'الفترة'), value: new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { month: 'long', year: 'numeric' }) },
           { label: t('Updated', 'آخر تحديث'), value: isStale ? <StatusText tone="warning"><RelativeTime date={stale} locale={lang} tone="inherit" /></StatusText> : <RelativeTime date={stale} locale={lang} tone="inherit" /> },
-          { label: t('Runs charge', 'يُحمَّل التشغيل على'), value: t('Owning team, then personal cap', 'الفريق المالك ثم الحد الشخصي') },
+          { label: t('Runs charge', 'يُحمَّل التشغيل على'), value: t('Team, then personal cap', 'الفريق ثم الحد الشخصي') },
         ]}
         actions={<Button variant="primary" onClick={onSet}>{t('Set budget', 'تحديد ميزانية')}</Button>} />
 
@@ -188,13 +197,13 @@ function SpendBody({ d, onSet, onEdit, onRaise, by, setBy, scopeName, n, lang, t
 
       <div className="grid grid-cols-2 gap-x-s6 gap-y-s5 min-[1100px]:grid-cols-4">
         <Stat size="hero" label={t('Spend this month', 'الإنفاق هذا الشهر')} value={spent} format="money" locale={lang} delta={{ value: 22, period: t('last month', 'الشهر الماضي'), good: 'down' }} state={isStale ? 'stale' : 'ready'} />
-        <Stat label={t('Forecast for the month', 'المتوقع للشهر')} value={Math.round(forecast)} format="money" locale={lang} note={forecast > budgetTotal ? t(`Above the team budgets of ${budgetTotal.toLocaleString('en')}`, `أعلى من ميزانيات الفرق البالغة ${budgetTotal.toLocaleString('en')}`) : undefined} />
+        <Stat label={t('Forecast for the month', 'المتوقع للشهر')} value={Math.round(forecast)} format="money" locale={lang} note={forecast > budgetTotal ? t(`Above the team budgets of ${formatMoney(budgetTotal, { locale: 'en' })}`, `أعلى من ميزانيات الفرق البالغة ${formatMoney(budgetTotal, { locale: 'ar' })}`) : undefined} />
         <Stat label={t('Cost per verified decision', 'التكلفة لكل قرار موثّق')} value={Math.round((spent / verified) * 100) / 100} format="money" locale={lang} delta={{ value: -8, period: t('last month', 'الشهر الماضي'), good: 'down' }} />
         <Stat label={t('Budgets needing action', 'ميزانيات تحتاج إجراء')} value={stopped.length + atAlert.length} locale={lang} emptyText={t('All within budget', 'كلها ضمن الميزانية')} />
       </div>
 
-      <AreaChart className="w-full" mode="stacked" measure="money" locale={lang} label={t('Spend per day by team', 'الإنفاق اليومي حسب الفريق')} series={series} hero={false}
-        note={t('Rest of the month is a forecast', 'بقية الشهر توقّع')} />
+      <StackedBars className="w-full" measure="money" locale={lang} label={t('Spend by team', 'الإنفاق حسب الفريق')} series={series} data={bars} hero={false}
+        view={view} onViewChange={setView} views={['day', 'week']} updatedAt={stale} />
 
       <Section first title={t('Budgets', 'الميزانيات')} id="budgets" count={d.budgets.length}>
         <DataTable label={t('Budgets', 'الميزانيات')} locale={lang} columns={budgetCols} rows={d.budgets} getRowId={(b) => b.id} rowLabel={(b) => scopeName(b)} paging="none" defaultSort={{ id: 'state', direction: 'asc' }}

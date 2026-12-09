@@ -11,7 +11,7 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { getReuse, listAssets, publishAsset, removeFinding, requestShareApproval, withdrawAsset } from './api';
 import type { Asset, AssetKind, Candidate9, Finding } from './types';
-import { AgentName, FdeShell, GrantNote, Section, param, useAct } from './ui';
+import { AgentName, FdeShell, GrantNote, Section, param, useAct, useFixed } from './ui';
 
 function useKind() {
   const t = useT();
@@ -52,7 +52,7 @@ export function LibraryPage() {
   ];
   return (
     <FdeShell title={t('Library', 'المكتبة')} gate={false}>
-      <PageHeader title={t('Library', 'المكتبة')} description={t('Blueprints, skills and connectors from past engagements, with customer data removed.', 'مخططات ومهارات وموصّلات من مشاريع سابقة بعد إزالة بيانات العملاء.')}
+      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Library', 'المكتبة')}
         actions={<Button variant="primary" onClick={() => nav(`/fde/library/publish/${mine.data?.[0]?.id ?? 'rc_inv'}`)}>{t('Publish to library', 'النشر في المكتبة')}</Button>} />
       <div className="mt-s5 flex flex-col gap-s6">
         <Section first id="mine" title={t(`From ${bi(org.name)}`, `من ${bi(org.name)}`)}>
@@ -92,6 +92,7 @@ export function LibraryPage() {
 
 /** /fde/library/publish/:id: remove customer data, check similar assets, get the customer admin's approval, then publish (F9.1 to F9.3, D36 stand-in). */
 export function PublishAssetPage() {
+  const fx = useFixed();
   const { id = '' } = useParams();
   const t = useT();
   const bi = useBi();
@@ -123,7 +124,7 @@ export function PublishAssetPage() {
           const fcols: DataTableColumn<Finding>[] = [
             { id: 'sample', header: t('Found', 'ما وُجد'), width: 280, list: 'title', cell: (f) => <bdi dir="ltr" className={f.removed ? 'text-fg-tertiary line-through' : ''}>{f.sample}</bdi> },
             { id: 'kind', header: t('Kind', 'النوع'), width: 130, list: 'meta', cell: (f) => ({ name: t('Customer name', 'اسم العميل'), iban: t('IBAN', 'رقم الآيبان'), email: t('Email', 'بريد'), vendor: t('Supplier name', 'اسم مورد'), amount: t('Amount', 'مبلغ') }[f.kind]) },
-            { id: 'field', header: t('Where', 'الموضع'), width: 180, list: 'meta', cell: (f) => <bdi dir="ltr">{f.field}</bdi> },
+            { id: 'field', header: t('Where', 'الموضع'), width: 180, list: 'meta', cell: (f) => <bdi dir="auto">{fx(f.field)}</bdi> },
             { id: 'status', header: t('Status', 'الحالة'), width: 140, list: 'trailing', cell: (f) => (f.removed ? <StatusText tone="success">{t('Removed', 'أُزيل')}</StatusText> : <StatusText tone="danger">{t('Still there', 'ما زال موجودًا')}</StatusText>) },
           ];
           const primary = c.publishedAs ? undefined
@@ -132,7 +133,7 @@ export function PublishAssetPage() {
               : <Button variant="primary" onClick={async () => { try { await act(() => requestShareApproval(c.id), t('Sent to Noura to approve what leaves.', 'أُرسل إلى نورة لاعتماد ما يخرج.'), { silentError: true }); } catch { setBlocked(t(`Not sent: ${left.length} customer details are still in it. Remove them first.`, `لم يُرسل: ما زالت فيه ${left.length} تفاصيل للعميل. أزلها أولًا.`)); } }}>{t('Ask customer admin to approve', 'طلب اعتماد مسؤول العميل')}</Button>;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader kind={{ label: t('Library', 'المكتبة'), href: '/fde/library' }} title={bi(c.name)}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(c.name)}
                 facts={[
                   { label: t('Kind', 'النوع'), value: kind(c.kind) },
                   { label: t('From agent', 'من الوكيل'), value: <AgentName id={c.fromAgentId} /> },
