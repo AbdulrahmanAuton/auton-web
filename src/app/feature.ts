@@ -6,9 +6,10 @@ import type { Bi } from '../lib/i18n';
 /** Each area of the product is a folder in src/features/<area>/ with an index.ts exporting `feature`.
  *  The shell collects them, so areas never edit a shared routes or nav file. */
 
-export type NavSection = 'work' | 'build' | 'govern' | 'access' | 'settings';
+export type NavSection = 'work' | 'customer' | 'build' | 'govern' | 'access' | 'settings';
 export const NAV_SECTIONS: { id: NavSection; label: Bi }[] = [
   { id: 'work', label: { en: 'Work', ar: 'العمل' } },
+  { id: 'customer', label: { en: 'Customer', ar: 'العميل' } },
   { id: 'build', label: { en: 'Build', ar: 'البناء' } },
   { id: 'govern', label: { en: 'Govern', ar: 'الحوكمة' } },
   { id: 'access', label: { en: 'Access', ar: 'الوصول' } },

@@ -1,8 +1,8 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Languages, Moon, Sun, Users } from 'lucide-react';
 import {
-  AppShell, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu,
+  AppShell, Dialog, Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupLabel, SidebarHeader, SidebarMenu,
   SidebarMenuButton, SidebarMenuItem, SidebarRail, UserMenu, WorkspaceSwitcher, type BreadcrumbItem,
 } from '@auton/ui';
 import { NAV_SECTIONS, type NavItem } from './feature';
@@ -41,6 +41,11 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
   const t = useT();
   const bi = useBi();
   useEffect(() => { document.title = `${title} · Auton`; }, [title]);
+  useIdleTimeout();
+  // F1.3: an FDE switching customer confirms first; every action after it is recorded under the new grant.
+  const [pendingOrg, setPendingOrg] = useState<string | null>(null);
+  const requestOrg = (id: string) => { if (id === org.id) return; if (has('fde')) setPendingOrg(id); else switchOrg(id); };
+  const pending = orgs.find((o) => o.id === pendingOrg);
 
   const visible = allNav().filter((i) => !i.roles || has(...i.roles));
   const activeId = [...visible].sort((a, b) => b.path.length - a.path.length).find((i) => pathname === i.path || pathname.startsWith(i.path + '/'))?.id;
@@ -51,7 +56,7 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
         <WorkspaceSwitcher
           locale={lang} label={t('Organisation', 'المنظمة')}
           workspaces={orgs.filter((o) => has('fde') || o.id === org.id).map((o) => ({ id: o.id, name: bi(o.name), detail: o.plan === 'pilot' ? t('Pilot', 'تجريبي') : o.domain }))}
-          value={org.id} onValueChange={switchOrg}
+          value={org.id} onValueChange={requestOrg}
           onManage={has('admin') ? () => nav('/settings/organisation') : undefined}
         />
       </SidebarHeader>
@@ -90,6 +95,30 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
   return (
     <AppShell title={title} locale={lang} sidebar={sidebar} breadcrumbs={breadcrumbs} barEnd={barEnd} width={width} contentKey={pathname}>
       {children}
+      <Dialog
+        open={!!pending} onOpenChange={(o) => { if (!o) setPendingOrg(null); }}
+        title={pending ? t(`Switch to ${pending.name.en}?`, `الانتقال إلى ${pending.name.ar}؟`) : ''}
+        description={t('Open pages close. What you do next is recorded under your access grant for this customer.', 'تُغلق الصفحات المفتوحة، ويُسجَّل ما تفعله بعدها ضمن صلاحية الوصول الممنوحة لك لدى هذا العميل.')}
+        confirmLabel={t('Switch customer', 'تبديل العميل')} cancelLabel={t('Cancel', 'إلغاء')}
+        onConfirm={() => { if (pendingOrg) { switchOrg(pendingOrg); nav('/fde'); } }}
+      />
     </AppShell>
   );
+}
+
+/** S1.4 and M1.7: after 30 minutes without input, send the person to session expired and keep their place.
+ *  ?idle=<seconds> shortens it for review. */
+function useIdleTimeout() {
+  const nav = useNavigate();
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    const q = Number(new URLSearchParams(search).get('idle'));
+    const ms = q > 0 ? q * 1000 : 30 * 60e3;
+    let timer = window.setTimeout(fire, ms);
+    function fire() { nav(`/session-expired?why=idle&draft=1&next=${encodeURIComponent(pathname + search)}`); }
+    const reset = () => { window.clearTimeout(timer); timer = window.setTimeout(fire, ms); };
+    const events = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
+    events.forEach((e) => window.addEventListener(e, reset, { passive: true }));
+    return () => { window.clearTimeout(timer); events.forEach((e) => window.removeEventListener(e, reset)); };
+  }, [nav, pathname, search]);
 }
