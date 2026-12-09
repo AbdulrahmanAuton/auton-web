@@ -54,7 +54,7 @@ export function HistoryScreen() {
   return (
     <Page title={t('History', 'السجل')} width="wide">
       <PageHeader title={t('History', 'السجل')} />
-      <div className="mt-s5 flex flex-col gap-s3">
+      <div className="mt-s6 flex flex-col gap-s4">
         <FilterBar
           label={t('Filter history', 'تصفية السجل')} locale={lang}
           search={<SearchField placeholder={t('Search decisions', 'ابحث في القرارات')} value={query} onValueChange={(v) => setParams(v ? { q: v } : {}, { replace: true })} shortcut locale={lang} />}

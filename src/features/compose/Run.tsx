@@ -188,28 +188,34 @@ function RunView({ run, wf }: { run: MultiRun; wf: Workflow | null }) {
 
   return (
     <div className="flex flex-col gap-s6">
-      <PageHeader title={bi(run.title)}
-        facts={[
-          { label: t('Started by', 'بدأه'), value: n.person(run.startedBy) },
-          { label: t('Acting for', 'نيابة عن'), value: n.person(run.actingFor) },
-          { label: t('Version', 'الإصدار'), value: run.version, numeric: true },
-          { label: t('Cost', 'التكلفة'), value: <span className="tabular-nums"><Money amount={run.cost} locale={lang} /> / <Money amount={run.budget} locale={lang} /></span> },
-          { label: t('Started', 'البدء'), value: <RelativeTime date={run.startedAt} locale={lang} /> },
-        ]}
-        actions={canAct ? <>
-          {primary}
-          {live && run.state !== 'paused' && <Button variant="secondary" onClick={() => go({ kind: 'pause' }, t('Paused.', 'أُوقف مؤقتًا.'))}>{t('Pause', 'إيقاف مؤقت')}</Button>}
-          {run.state === 'paused' && <Button variant="secondary" onClick={() => go({ kind: 'resume' }, t('Resumed.', 'استُؤنف.'))}>{t('Resume', 'استئناف')}</Button>}
-          {(live || run.state === 'failed') && <Button variant="danger" onClick={() => setDialog('stop')}>{t('Stop run', 'إيقاف التشغيل')}</Button>}
-        </> : undefined} />
+      <div className="flex flex-col gap-s5">
+        <PageHeader title={bi(run.title)}
+          facts={[
+            { label: t('Started by', 'بدأه'), value: n.person(run.startedBy) },
+            { label: t('Acting for', 'نيابة عن'), value: n.person(run.actingFor) },
+            { label: t('Version', 'الإصدار'), value: run.version, numeric: true },
+            { label: t('Cost', 'التكلفة'), value: <span className="tabular-nums"><Money amount={run.cost} locale={lang} /> / <Money amount={run.budget} locale={lang} /></span> },
+            { label: t('Started', 'البدء'), value: <RelativeTime date={run.startedAt} locale={lang} /> },
+          ]}
+          actions={canAct ? <>
+            {primary}
+            {live && run.state !== 'paused' && <Button variant="secondary" onClick={() => go({ kind: 'pause' }, t('Paused.', 'أُوقف مؤقتًا.'))}>{t('Pause', 'إيقاف مؤقت')}</Button>}
+            {run.state === 'paused' && <Button variant="secondary" onClick={() => go({ kind: 'resume' }, t('Resumed.', 'استُؤنف.'))}>{t('Resume', 'استئناف')}</Button>}
+            {(live || run.state === 'failed') && <Button variant="danger" onClick={() => setDialog('stop')}>{t('Stop run', 'إيقاف التشغيل')}</Button>}
+          </> : undefined} />
 
-      {near && <InlineAlert tone="warning" locale={lang} message={t(`Used ${Math.round((run.cost / run.budget) * 100)}% of the run budget. It stops at the limit.`, `استُخدم ${Math.round((run.cost / run.budget) * 100)}% من ميزانية التشغيل، ويتوقف عند الحد.`)}
-        action={isOwner || has('admin') ? { label: t('Extend', 'تمديد'), onSelect: () => setDialog('extend') } : undefined} />}
-      {run.waitingOn && (
-        <InlineAlert tone="warning" locale={lang} message={run.waitingOn.who === me ? t(`Waiting on you: ${run.waitingOn.what.en}.`, `بانتظارك: ${run.waitingOn.what.ar}.`) : t(`Waiting on ${n.person(run.waitingOn.who)}: ${run.waitingOn.what.en}.`, `بانتظار ${n.person(run.waitingOn.who)}: ${run.waitingOn.what.ar}.`)}
-          action={run.waitingOn.who === me ? { label: t('Answer', 'الرد'), href: '/inbox' } : undefined} />
-      )}
-      {run.stateText && !f && !run.waitingOn && <StatusText tone={run.state === 'cancelled' ? 'muted' : run.state === 'completed' ? 'success' : 'neutral'} emphasis>{bi(run.stateText)}</StatusText>}
+        {(near || run.waitingOn || (run.stateText && !f && !run.waitingOn)) && (
+          <div className="flex flex-col gap-s3">
+            {near && <InlineAlert tone="warning" locale={lang} message={t(`Used ${Math.round((run.cost / run.budget) * 100)}% of the run budget. It stops at the limit.`, `استُخدم ${Math.round((run.cost / run.budget) * 100)}% من ميزانية التشغيل، ويتوقف عند الحد.`)}
+              action={isOwner || has('admin') ? { label: t('Extend', 'تمديد'), onSelect: () => setDialog('extend') } : undefined} />}
+            {run.waitingOn && (
+              <InlineAlert tone="warning" locale={lang} message={run.waitingOn.who === me ? t(`Waiting on you: ${run.waitingOn.what.en}.`, `بانتظارك: ${run.waitingOn.what.ar}.`) : t(`Waiting on ${n.person(run.waitingOn.who)}: ${run.waitingOn.what.en}.`, `بانتظار ${n.person(run.waitingOn.who)}: ${run.waitingOn.what.ar}.`)}
+                action={run.waitingOn.who === me ? { label: t('Answer', 'الرد'), href: '/inbox' } : undefined} />
+            )}
+            {run.stateText && !f && !run.waitingOn && <StatusText tone={run.state === 'cancelled' ? 'muted' : run.state === 'completed' ? 'success' : 'neutral'} emphasis>{bi(run.stateText)}</StatusText>}
+          </div>
+        )}
+      </div>
 
       {f && failedNode && (
         <Section first title={f.label ? bi(f.label) : t('A branch failed', 'تعثّر فرع')} id="failure">

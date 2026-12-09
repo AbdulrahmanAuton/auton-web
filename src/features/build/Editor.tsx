@@ -206,7 +206,7 @@ function EditorBody({ data, section }: { data: Awaited<ReturnType<typeof getAgen
               { label: t('Run', 'التشغيل'), items: RUN.map(item) },
             ]} />
           <div className={`min-w-0 flex-1 ${view === 'chat' ? 'max-[1099px]:hidden' : ''}`}>
-            <div className="flex max-w-[880px] flex-col gap-s6">{body}</div>
+            <div className="flex max-w-[880px] flex-col gap-s5">{body}</div>
           </div>
           {view === 'chat' && (
             <aside aria-label={t('Builder assistant', 'مساعد البناء')} className="w-full shrink-0 min-[1100px]:sticky min-[1100px]:top-s4 min-[1100px]:w-[380px]">

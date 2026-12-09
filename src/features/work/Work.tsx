@@ -27,7 +27,7 @@ export function WorkScreen() {
   return (
     <Page title={t('Work in progress', 'الأعمال الجارية')} width="wide">
       <PageHeader title={t('Work in progress', 'الأعمال الجارية')} actions={<Button variant="primary" onClick={() => nav('/ask')}>{t('Ask an agent', 'اطلب من وكيل')}</Button>} />
-      <div className="mt-s5 flex flex-col gap-s4">
+      <div className="mt-s6 flex flex-col gap-s4">
         <SegmentedControl label={t('Runs', 'عمليات التشغيل')} value={view} onValueChange={(v) => setParams(v === 'active' ? {} : { view: v }, { replace: true })}
           options={[{ value: 'active', label: t('In progress', 'قيد التنفيذ'), count: q.data?.filter(isActive).length }, { value: 'ended', label: t('Ended', 'منتهية') }]} />
         {forcedState() === 'partial' && <InlineAlert tone="warning" locale={lang} message={t('Runs from ZATCA e-invoice check could not load. Last updated 10:42.', 'تعذّر تحميل عمليات فحص الفوترة الإلكترونية. آخر تحديث 10:42.')} action={{ label: t('Retry', 'إعادة المحاولة'), onSelect: () => q.refetch() }} />}
@@ -196,7 +196,7 @@ function RunBody({ run, retry, original }: { run: WorkRun; retry?: WorkRun; orig
       <div className="flex flex-col">
         <Tabs label={t('Run sections', 'أقسام التشغيل')} value={tab} onValueChange={setTab} items={[{ value: 'details', label: t('Details', 'التفاصيل') }, { value: 'conversation', label: t('Conversation', 'المحادثة') }]}>
           <TabsPanel value="details" className="pt-s5">
-            <dl className="m-0 grid grid-cols-[max-content_1fr] gap-x-s5 gap-y-s3 text-body-sm max-[719px]:grid-cols-1 max-[719px]:gap-y-s1">
+            <dl className="m-0 grid grid-cols-[max-content_1fr] items-baseline gap-x-s5 gap-y-s3 text-body-sm max-[719px]:grid-cols-1 max-[719px]:gap-y-s1 max-[719px]:[&>dt:not(:first-child)]:mt-s3">
               <dt className="text-fg-tertiary">{t('Run', 'التشغيل')}</dt><dd className="m-0"><IdText value={run.id} copyable locale={lang} /></dd>
               <dt className="text-fg-tertiary">{t('Why it started', 'سبب البدء')}</dt><dd className="m-0">{bi(run.trigger)}</dd>
               <dt className="text-fg-tertiary">{t('Version', 'الإصدار')}</dt><dd className="m-0">{run.version}{ag && ag.version !== run.version && active ? t(`. Finishes on this version; new runs use ${ag.version}.`, `. يكتمل على هذا الإصدار، وتستخدم التشغيلات الجديدة ${ag.version}.`) : ''}</dd>

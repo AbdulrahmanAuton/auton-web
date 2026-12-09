@@ -115,13 +115,15 @@ export function CompositePage({ tab }: { tab: Tab }) {
               {lost && <InlineAlert tone="warning" locale={lang} message={t(`Your builder role was removed, so you can no longer edit. Drafts stay with ${n.person(wf.ownerId)}.`, `أُزيل دور البناء عنك فلم يعد بإمكانك التعديل، وتبقى المسودات لدى ${n.person(wf.ownerId)}.`)} />}
               {!lost && !canEdit && <InlineAlert tone="neutral" locale={lang} message={t(`View only. ${n.person(wf.builderId)} and the editors can change it.`, `للعرض فقط. يعدّله ${n.person(wf.builderId)} والمحررون.`)} />}
               {canEdit && blocking > 0 && tab === '' && <InlineAlert tone="warning" locale={lang} message={t(`${blocking} things to fix before release.`, `${blocking} أمور يلزم إصلاحها قبل الإصدار.`)} action={{ label: t('Show', 'عرض'), onSelect: () => setRelease(true) }} />}
-              <WorkflowTabs id={wf.id} value={tab} counts={{ links: wf.links.length, scope: wf.outside.length || undefined }} />
-              {tab === '' && <FlowTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
-              {tab === 'links' && <LinksTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
-              {tab === 'versions' && <VersionsTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
-              {tab === 'scope' && <ScopeTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
-              {tab === 'reach' && <ReachTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
-              {tab === 'runs' && <RunsTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+              <div className="flex flex-col gap-s5">
+                <WorkflowTabs id={wf.id} value={tab} counts={{ links: wf.links.length, scope: wf.outside.length || undefined }} />
+                {tab === '' && <FlowTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+                {tab === 'links' && <LinksTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+                {tab === 'versions' && <VersionsTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+                {tab === 'scope' && <ScopeTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+                {tab === 'reach' && <ReachTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+                {tab === 'runs' && <RunsTab wf={wf} all={all} canEdit={canEdit} asks={asks} requests={requests} />}
+              </div>
               {release && <ReleaseDialog wf={wf} open onOpenChange={setRelease} />}
             </div>
           );

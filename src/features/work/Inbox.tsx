@@ -46,11 +46,11 @@ export function InboxScreen() {
         <div className="-mx-s5 -mb-s8 -mt-s7 h-[calc(100dvh-3.25rem)] min-h-0">
           <Resizable
             defaultSize={listSize()} min={480} max={900} storageKey={`auton-inbox-split2-${me}`} handleLabel={t('Resize decision list', 'تغيير عرض قائمة القرارات')}
-            panel={<div className="h-full overflow-y-auto px-s4 pb-s7 pt-s6"><InboxList split activeId={id} onOpen={(x) => nav(`/inbox/${x}`)} /></div>}
+            panel={<div className="h-full overflow-y-auto px-s5 pb-s7 pt-s7"><InboxList split activeId={id} onOpen={(x) => nav(`/inbox/${x}`)} /></div>}
             contentClassName="overflow-y-auto"
           >
             {id ? (
-              <div className="mx-auto max-w-[760px] px-s5 pb-s7 pt-s6"><DecisionView key={id} id={id} layout="sheet" /></div>
+              <div className="mx-auto max-w-[760px] px-s5 pb-s7 pt-s7"><DecisionView key={id} id={id} layout="sheet" /></div>
             ) : (
               <div className="grid h-full place-items-center px-s5 text-center"><DecisionPacket status="empty" onDecide={() => {}} locale={lang} /></div>
             )}

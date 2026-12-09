@@ -64,7 +64,7 @@ export function Section({ title, id, actions, children, first, count, level = 2 
         </H>
         {actions && <div className="flex flex-wrap items-center gap-s3">{actions}</div>}
       </div>
-      {children}
+      <div className="flex flex-col gap-s5">{children}</div>
     </section>
   );
 }
@@ -72,9 +72,9 @@ export function Section({ title, id, actions, children, first, count, level = 2 
 /** Label and value rows, one per line, no box. */
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
-    <dl className="m-0 grid gap-x-s6 gap-y-s3 min-[720px]:grid-cols-[11rem_minmax(0,1fr)]">
+    <dl className="m-0 flex flex-col gap-s3">
       {rows.map(([k, v]) => (
-        <div key={k} className="contents">
+        <div key={k} className="grid gap-s1 min-[720px]:grid-cols-[11rem_minmax(0,1fr)] min-[720px]:items-baseline min-[720px]:gap-x-s6">
           <dt className="text-label text-fg-secondary">{k}</dt>
           <dd className="m-0 min-w-0 text-body-sm text-fg-primary">{v}</dd>
         </div>

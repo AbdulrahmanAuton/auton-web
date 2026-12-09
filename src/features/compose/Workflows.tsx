@@ -129,28 +129,30 @@ export function WorkflowsPage() {
   const canBuild = has('builder', 'admin', 'fde');
   const nav = useNavigate();
   const cols: DataTableColumn<Workflow>[] = [
-    { id: 'name', header: t('Workflow', 'سير العمل'), cell: (w) => <AgentName id={w.agentId ?? w.id} name={bi(w.name)} />, sortValue: (w) => bi(w.name), list: 'title', width: 260 },
-    { id: 'owner', header: t('Owner', 'المالك'), cell: (w) => <PersonName id={w.ownerId} />, sortValue: (w) => n.person(w.ownerId), list: 'meta' },
-    { id: 'status', header: t('Status', 'الحالة'), cell: (w) => w.ownerId && !w.ownerAccepted ? <StatusText tone="warning">{t('Owner not accepted', 'لم يقبل المالك')}</StatusText> : <WfStatus wf={w} />, list: 'trailing' },
-    { id: 'checks', header: t('Before release', 'قبل الإصدار'), cell: (w) => { const k = publishChecks(w).filter((c) => c.tone === 'danger').length; return k ? <StatusText tone="danger">{t(`${k} to fix`, `${k} للإصلاح`)}</StatusText> : <StatusText tone="success">{t('Ready', 'جاهز')}</StatusText>; }, list: 'none' },
-    { id: 'links', header: t('Linked agents', 'وكلاء مرتبطون'), align: 'end', cell: (w) => <span className="tabular-nums">{w.links.length}</span>, sortValue: (w) => w.links.length, priority: 'low', list: 'none' },
-    { id: 'runs', header: t('Runs, 7 days', 'تشغيلات 7 أيام'), align: 'end', cell: (w) => <span className="tabular-nums">{w.runs7d}</span>, sortValue: (w) => w.runs7d, priority: 'low', list: 'none' },
-    { id: 'updated', header: t('Updated', 'آخر تعديل'), cell: (w) => <RelativeTime date={w.updatedAt} locale={lang} />, sortValue: (w) => w.updatedAt, list: 'meta' },
+    { id: 'name', header: t('Workflow', 'سير العمل'), cell: (w) => <AgentName id={w.agentId ?? w.id} name={bi(w.name)} />, sortValue: (w) => bi(w.name), list: 'title', width: 240 },
+    { id: 'owner', header: t('Owner', 'المالك'), cell: (w) => <PersonName id={w.ownerId} />, sortValue: (w) => n.person(w.ownerId), list: 'meta', width: 180 },
+    { id: 'status', header: t('Status', 'الحالة'), cell: (w) => w.ownerId && !w.ownerAccepted ? <StatusText tone="warning">{t('Owner not accepted', 'لم يقبل المالك')}</StatusText> : <WfStatus wf={w} />, list: 'trailing', width: 210 },
+    { id: 'checks', header: t('Before release', 'قبل الإصدار'), cell: (w) => { const k = publishChecks(w).filter((c) => c.tone === 'danger').length; return k ? <StatusText tone="danger">{t(`${k} to fix`, `${k} للإصلاح`)}</StatusText> : <StatusText tone="success">{t('Ready', 'جاهز')}</StatusText>; }, list: 'none', width: 120 },
+    { id: 'links', header: t('Linked agents', 'وكلاء مرتبطون'), align: 'end', cell: (w) => <span className="tabular-nums">{w.links.length}</span>, sortValue: (w) => w.links.length, priority: 'low', list: 'none', width: 120 },
+    { id: 'runs', header: t('Runs, 7 days', 'تشغيلات 7 أيام'), align: 'end', cell: (w) => <span className="tabular-nums">{w.runs7d}</span>, sortValue: (w) => w.runs7d, priority: 'low', list: 'none', width: 120 },
+    { id: 'updated', header: t('Updated', 'آخر تعديل'), cell: (w) => <RelativeTime date={w.updatedAt} locale={lang} />, sortValue: (w) => w.updatedAt, list: 'meta', width: 120 },
   ];
   return (
     <Shell title={t('Workflows', 'سير العمل')} breadcrumbs={[{ label: t('Build', 'البناء'), href: '/build' }, { label: t('Workflows', 'سير العمل') }]}>
       <div className="flex flex-col gap-s6">
         <PageHeader title={t('Workflows', 'سير العمل')}
           actions={canBuild ? <Button variant="primary" onClick={() => setCreate(true)}>{t('New workflow', 'سير عمل جديد')}</Button> : undefined} />
-        <ListTabs value="list" />
-        <Async q={q} what={{ en: 'workflows', ar: 'سير العمل' }} isEmpty={(d) => d.length === 0}
-          empty={{ kind: 'first-use', icon: WorkflowIcon, title: t('No workflows yet', 'لا سير عمل بعد'), description: t('Link agents into one flow with an owner, contracts and limits.', 'اربط الوكلاء في تدفق واحد بمالك وعقود وحدود.'),
-            action: canBuild ? { label: t('Start from a blueprint', 'البدء من نموذج'), href: '/build/workflows/blueprints' } : undefined }}>
-          {(rows) => (
-            <DataTable label={t('Workflows', 'سير العمل')} locale={lang} columns={cols} rows={rows} getRowId={(w) => w.id} rowLabel={(w) => bi(w.name)}
-              rowHref={(w) => `/build/workflows/${w.id}`} onNavigate={nav} paging="none" defaultSort={{ id: 'updated', direction: 'desc' }} />
-          )}
-        </Async>
+        <div className="flex flex-col gap-s5">
+          <ListTabs value="list" />
+          <Async q={q} what={{ en: 'workflows', ar: 'سير العمل' }} isEmpty={(d) => d.length === 0}
+            empty={{ kind: 'first-use', icon: WorkflowIcon, title: t('No workflows yet', 'لا سير عمل بعد'), description: t('Link agents into one flow with an owner, contracts and limits.', 'اربط الوكلاء في تدفق واحد بمالك وعقود وحدود.'),
+              action: canBuild ? { label: t('Start from a blueprint', 'البدء من نموذج'), href: '/build/workflows/blueprints' } : undefined }}>
+            {(rows) => (
+              <DataTable label={t('Workflows', 'سير العمل')} locale={lang} columns={cols} rows={rows} getRowId={(w) => w.id} rowLabel={(w) => bi(w.name)}
+                rowHref={(w) => `/build/workflows/${w.id}`} onNavigate={nav} paging="none" defaultSort={{ id: 'updated', direction: 'desc' }} />
+            )}
+          </Async>
+        </div>
         {bq.data && <NewWorkflowDialog open={create} onOpenChange={setCreate} blueprints={bq.data} />}
       </div>
     </Shell>
@@ -175,20 +177,22 @@ export function BlueprintsPage() {
       <div className="flex flex-col gap-s6">
         <PageHeader title={t('Workflows', 'سير العمل')}
           actions={canBuild && mine.length > 0 ? <Button variant="secondary" onClick={() => setSave(true)}>{t('Save as blueprint', 'الحفظ كنموذج')}</Button> : undefined} />
-        <ListTabs value="blueprints" />
-        <Async q={q} what={{ en: 'blueprints', ar: 'النماذج' }} isEmpty={(d) => d.length === 0}
-          empty={{ kind: 'first-use', icon: Library, title: t('No blueprints yet', 'لا نماذج بعد'), description: t('Save a proven agent as a blueprint for your team.', 'احفظ وكيلًا ناجحًا كنموذج لفريقك.') }}>
-          {(rows) => (
-            <ul className="m-0 flex list-none flex-col p-0">
-              {rows.map((x) => (
-                <ListRow key={x.id} locale={lang} selected={open?.id === x.id}
-                  title={<button type="button" className="text-start" onClick={() => setOpen(x)}>{bi(x.name)}</button>}
-                  meta={[bi(x.purpose), x.tools.join(', '), n.team(x.byTeam)]}
-                  trailing={x.withdrawn ? <StatusText tone="warning">{t('Withdrawn', 'مسحوب')}</StatusText> : <span className="text-caption text-fg-tertiary tabular-nums">{x.teams === 1 ? t('1 team', 'فريق واحد') : t(`${x.teams} teams`, `${x.teams} فرق`)}</span>} />
-              ))}
-            </ul>
-          )}
-        </Async>
+        <div className="flex flex-col gap-s5">
+          <ListTabs value="blueprints" />
+          <Async q={q} what={{ en: 'blueprints', ar: 'النماذج' }} isEmpty={(d) => d.length === 0}
+            empty={{ kind: 'first-use', icon: Library, title: t('No blueprints yet', 'لا نماذج بعد'), description: t('Save a proven agent as a blueprint for your team.', 'احفظ وكيلًا ناجحًا كنموذج لفريقك.') }}>
+            {(rows) => (
+              <ul className="m-0 flex list-none flex-col p-0">
+                {rows.map((x) => (
+                  <ListRow key={x.id} locale={lang} selected={open?.id === x.id}
+                    title={<button type="button" className="text-start" onClick={() => setOpen(x)}>{bi(x.name)}</button>}
+                    meta={[bi(x.purpose), x.tools.join(', '), n.team(x.byTeam)]}
+                    trailing={x.withdrawn ? <StatusText tone="warning">{t('Withdrawn', 'مسحوب')}</StatusText> : <span className="text-caption text-fg-tertiary tabular-nums">{x.teams === 1 ? t('1 team', 'فريق واحد') : t(`${x.teams} teams`, `${x.teams} فرق`)}</span>} />
+                ))}
+              </ul>
+            )}
+          </Async>
+        </div>
         <Sheet open={!!open} onOpenChange={(o) => !o && setOpen(null)} locale={lang} title={open ? bi(open.name) : ''}
           meta={open ? t(`By ${n.person(open.by)}, ${n.team(open.byTeam)}`, `من ${n.person(open.by)}، ${n.team(open.byTeam)}`) : undefined}
           status={open?.withdrawn ? <StatusText tone="warning">{t('Withdrawn', 'مسحوب')}</StatusText> : undefined}

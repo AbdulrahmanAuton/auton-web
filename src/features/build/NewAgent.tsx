@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import {
-  AgentPlan, Button, Field, InlineAlert, Input, ListRow, Popover, ProgressBar, Questionnaire, Radio, StatusText, Textarea, TextButton,
+  AgentPlan, Button, Field, InlineAlert, Input, ListRow, PageHeader, Popover, ProgressBar, Questionnaire, Radio, StatusText, Textarea, TextButton,
   type QuestionnaireQuestion,
 } from '@auton/ui';
 import { Shell } from '../../app/Shell';
@@ -24,7 +24,7 @@ export function NewAgentPage() {
   return (
     <Shell title={title} width="reading" breadcrumbs={[{ label: t('Build', 'البناء'), href: '/build' }, { label: title }]}>
       <div className="flex flex-col gap-s6">
-        <h1 className="m-0 text-title-1 text-fg-primary">{title}</h1>
+        <PageHeader title={title} />
         {!way && <Start onPick={(w) => go({ way: w })} />}
         {way === 'describe' && <Describe />}
         {way === 'blueprint' && <FromBlueprint />}

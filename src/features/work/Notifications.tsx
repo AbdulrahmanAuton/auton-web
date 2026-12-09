@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   Button, Checkbox, Divider, Dot, Field, InlineAlert, Input, Link, ListRow, PageHeader, Radio, RelativeTime, SegmentedControl, Select,
-  StatusText, Switch, Tabs, TextButton, useToast,
+  PHONE, StatusText, Switch, Tabs, TextButton, useMediaQuery, useToast,
 } from '@auton/ui';
 import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
@@ -19,9 +19,9 @@ export function NotificationsScreen() {
   return (
     <Page title={t('Notifications', 'الإشعارات')} width="reading">
       <PageHeader title={t('Notifications', 'الإشعارات')} />
-      <Tabs className="mt-s4" label={t('Notification sections', 'أقسام الإشعارات')} value={tab} onValueChange={(v) => setParams(v === 'notices' ? {} : { tab: v }, { replace: true })}
+      <Tabs className="mt-s6" label={t('Notification sections', 'أقسام الإشعارات')} value={tab} onValueChange={(v) => setParams(v === 'notices' ? {} : { tab: v }, { replace: true })}
         items={[{ value: 'notices', label: t('Notices', 'الإشعارات') }, { value: 'settings', label: t('Preferences', 'التفضيلات') }, { value: 'cards', label: t('Decision cards', 'بطاقات القرار') }]} />
-      <div className="pt-s6">
+      <div className="pt-s5">
         {tab === 'notices' ? <Notices /> : tab === 'settings' ? <Preferences /> : <Cards />}
       </div>
     </Page>
@@ -63,7 +63,7 @@ function Notices() {
               if (!items.length) return null;
               return (
                 <section key={g} aria-labelledby={`ng-${g}`} className="flex flex-col gap-s1">
-                  <h2 id={`ng-${g}`} className="m-0 px-s4 pb-s1 text-label font-normal text-fg-secondary">{labels[g]}</h2>
+                  <h2 id={`ng-${g}`} className="m-0 pb-s1 text-label font-normal text-fg-secondary">{labels[g]}</h2>
                   <ul className="m-0 flex list-none flex-col gap-s1 p-0">
                     {items.map((n) => (
                       <ListRow key={n.id} locale={lang} href={n.href}
@@ -209,6 +209,9 @@ function Cards() {
     : state === 'conflict' ? t('Lama approved this at 10:12. Your decision was not applied.', 'اعتمدته لمى الساعة 10:12. لم يُطبَّق قرارك.')
       : state === 'stale' ? t('The data changed. Review the refreshed item in Auton.', 'تغيّرت البيانات. راجع الطلب المحدث في Auton.') : null;
 
+  const phone = useMediaQuery(PHONE);
+  const states = [{ value: 'ready', label: t('Waiting', 'بانتظارك') }, { value: 'approved', label: t('Approved', 'معتمد') }, { value: 'conflict', label: t('Decided elsewhere', 'بُتّ فيه في مكان آخر') }, { value: 'stale', label: t('Changed', 'تغيّر') }];
+
   const facts: [string, string][] = [
     ...(d.impact != null ? [[t('Amount', 'المبلغ'), fmtMoney(d.impact)] as [string, string]] : []),
     [t('Risk', 'المخاطر'), risk(d.risk)],
@@ -224,8 +227,13 @@ function Cards() {
             {ids.map((x) => { const dx = DECISIONS.find((y) => y.id === x)!; return <option key={x} value={x}>{`${bi(dx.title)} · ${risk(dx.risk)}`}</option>; })}
           </Select>
         </Field>
-        <SegmentedControl label={t('Card state', 'حالة البطاقة')} value={state} onValueChange={setState} size="sm"
-          options={[{ value: 'ready', label: t('Waiting', 'بانتظارك') }, { value: 'approved', label: t('Approved', 'معتمد') }, { value: 'conflict', label: t('Decided elsewhere', 'بُتّ فيه في مكان آخر') }, { value: 'stale', label: t('Changed', 'تغيّر') }]} />
+        {phone ? (
+          <Field label={t('Card state', 'حالة البطاقة')} locale={lang}>
+            <Select value={state} onChange={(e) => setState(e.target.value as typeof state)}>
+              {states.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </Select>
+          </Field>
+        ) : <SegmentedControl label={t('Card state', 'حالة البطاقة')} value={state} onValueChange={setState} size="sm" options={states} />}
       </div>
       <Tabs label={t('Channel', 'القناة')} value={channel} onValueChange={setChannel} items={[{ value: 'teams', label: 'Teams' }, { value: 'slack', label: 'Slack' }, { value: 'email', label: t('Email', 'البريد') }]} />
 

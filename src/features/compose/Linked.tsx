@@ -41,11 +41,13 @@ export function LinkedPage({ tab }: { tab: LinkedTab }) {
       <div className="flex flex-col gap-s6">
         <PageHeader title={t('Linked agents', 'الوكلاء المرتبطون')}
           actions={tab === 'external' ? <Button variant="primary" onClick={() => setRegister(true)}>{t('Register external agent', 'تسجيل وكيل خارجي')}</Button> : undefined} />
-        <LinkedTabs value={tab} counts={counts} />
-        {tab === '' && <CallersView />}
-        {tab === 'catalogue' && <CatalogueView />}
-        {tab === 'external' && <ExternalView />}
-        {tab === 'alerts' && <AlertsView />}
+        <div className="flex flex-col gap-s5">
+          <LinkedTabs value={tab} counts={counts} />
+          {tab === '' && <CallersView />}
+          {tab === 'catalogue' && <CatalogueView />}
+          {tab === 'external' && <ExternalView />}
+          {tab === 'alerts' && <AlertsView />}
+        </div>
         {register && <RegisterDialog onClose={() => setRegister(false)} />}
       </div>
     </Shell>

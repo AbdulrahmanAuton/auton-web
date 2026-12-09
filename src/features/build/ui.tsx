@@ -73,7 +73,7 @@ export function Section({ title, id, actions, children, first, count, level = 2 
         </Hd>
         {actions && <div className="flex flex-wrap items-center gap-s3">{actions}</div>}
       </div>
-      {children}
+      <div className="flex flex-col gap-s5">{children}</div>
     </section>
   );
 }
