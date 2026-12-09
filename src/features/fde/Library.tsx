@@ -54,7 +54,7 @@ export function LibraryPage() {
     <FdeShell title={t('Library', 'المكتبة')} gate={false}>
       <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Library', 'المكتبة')}
         actions={<Button variant="primary" onClick={() => nav(`/fde/library/publish/${mine.data?.[0]?.id ?? 'rc_inv'}`)}>{t('Publish to library', 'النشر في المكتبة')}</Button>} />
-      <div className="mt-s5 flex flex-col gap-s6">
+      <div className="mt-s6 flex flex-col gap-s6">
         <Section first id="mine" title={t(`From ${bi(org.name)}`, `من ${bi(org.name)}`)}>
           <Async q={mine} what={{ en: 'assets from this engagement', ar: 'أصول هذا المشروع' }}>
             {(list) => list.length === 0 ? <p className="m-0 text-body-sm text-fg-tertiary">{t('Nothing picked to reuse yet.', 'لم يُختر شيء لإعادة الاستخدام بعد.')}</p> : (
@@ -133,14 +133,13 @@ export function PublishAssetPage() {
               : <Button variant="primary" onClick={async () => { try { await act(() => requestShareApproval(c.id), t('Sent to Noura to approve what leaves.', 'أُرسل إلى نورة لاعتماد ما يخرج.'), { silentError: true }); } catch { setBlocked(t(`Not sent: ${left.length} customer details are still in it. Remove them first.`, `لم يُرسل: ما زالت فيه ${left.length} تفاصيل للعميل. أزلها أولًا.`)); } }}>{t('Ask customer admin to approve', 'طلب اعتماد مسؤول العميل')}</Button>;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(c.name)}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={bi(c.name)}
                 facts={[
                   { label: t('Kind', 'النوع'), value: kind(c.kind) },
                   { label: t('From agent', 'من الوكيل'), value: <AgentName id={c.fromAgentId} /> },
                   { label: t('Customer approval', 'اعتماد العميل'), value: approved && c.approval !== 'approved' ? <StatusText tone="success">{t('Customer approved', 'اعتمده العميل')}</StatusText> : approval(c) },
                 ]}
                 actions={primary} />
-              <GrantNote />
               {blocked && <InlineAlert tone="danger" locale={lang} focusOnMount message={blocked} />}
               {c.publishedAs && <InlineAlert tone="neutral" locale={lang} message={t('Published. Other customers can start from it.', 'نُشر، ويمكن للعملاء الآخرين البدء منه.')} action={{ label: t('Open library', 'فتح المكتبة'), href: '/fde/library' }} />}
               <Stepper steps={steps} orientation="horizontal" navigation="linear" label={t('Publish steps', 'خطوات النشر')} locale={lang} />

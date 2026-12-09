@@ -76,7 +76,7 @@ export function GrantNote() {
   const { org } = useSession();
   const g = grantFor(org.id);
   if (!g || g.status !== 'granted') return null;
-  return <span className="text-caption text-fg-tertiary">{t(`Recorded in the ledger under grant ${g.id.toUpperCase()}`, `يُسجَّل في السجل ضمن الوصول ${g.id.toUpperCase()}`)}</span>;
+  return <span className="block text-body-sm text-fg-tertiary">{t(`Recorded in the ledger under grant ${g.id.toUpperCase()}`, `يُسجَّل في السجل ضمن الوصول ${g.id.toUpperCase()}`)}</span>;
 }
 
 /** A titled region: heading, optional end actions, hairline above. */
@@ -85,7 +85,7 @@ export function Section({ title, id, actions, children, first, count }: { title:
     <section aria-labelledby={id} className="flex flex-col gap-s4">
       {!first && <Divider />}
       <div className="flex flex-wrap items-center justify-between gap-s3">
-        <h2 id={id} className="m-0 text-title-3 text-fg-primary">
+        <h2 id={id} className="m-0 text-heading font-display text-fg-primary">
           {title}{count != null && <span className="ms-s2 text-label font-normal tabular-nums text-fg-tertiary">{count}</span>}
         </h2>
         {actions && <div className="flex flex-wrap items-center gap-s3">{actions}</div>}

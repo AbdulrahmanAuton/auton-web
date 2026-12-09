@@ -142,14 +142,13 @@ export function FdeSettingsPage() {
           const pending = d.requests.filter((r) => r.state === 'pending').length;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Settings', 'الإعدادات')}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Settings', 'الإعدادات')}
                 facts={[
                   { label: t('You change directly', 'تغيّره مباشرة'), value: t('Draft and test', 'المسودة والاختبار') },
                   { label: t('Production', 'الإنتاج'), value: t(`By request to ${n.admin}`, 'بطلب إلى نورة') },
                   { label: t('Requests waiting', 'طلبات بالانتظار'), value: pending, numeric: true },
                 ]}
                 actions={<Button variant="primary" onClick={() => setEdit({ s: d.settings[0], env: 'production', next: true })}>{t('Propose production change', 'اقتراح تغيير في الإنتاج')}</Button>} />
-              <GrantNote />
               <DataTable label={t('Settings', 'الإعدادات')} locale={lang} columns={cols} rows={d.settings} getRowId={(s) => s.id} rowLabel={(s) => bi(s.name)} paging="none"
                 rowActions={(s) => (s.right === 'never' ? undefined : [
                   { label: t('Change in draft', 'تغيير في المسودة'), onSelect: () => setEdit({ s, env: 'draft' }) },
@@ -214,11 +213,10 @@ export function FdeRequestsPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Change requests', 'طلبات التغيير')} facts={[
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Change requests', 'طلبات التغيير')} facts={[
                 { label: t('Waiting', 'بالانتظار'), value: d.requests.filter((r) => r.state === 'pending').length, numeric: true },
                 { label: t('Need your action', 'تحتاج إجراءك'), value: d.requests.filter((r) => r.state === 'declined' || r.state === 'out_of_date').length, numeric: true },
               ]} />
-              <GrantNote />
               <DataTable label={t('Change requests', 'طلبات التغيير')} locale={lang} columns={cols} rows={d.requests} getRowId={(r) => r.id} rowLabel={(r) => r.id} paging="none"
                 rowActions={(r) => [
                   { label: t('Open', 'فتح'), onSelect: () => setOpen(r.id) },
@@ -292,14 +290,13 @@ export function FdeCodePage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Configuration as code', 'الإعدادات بالشيفرة')}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Configuration as code', 'الإعدادات بالشيفرة')}
                 facts={[
                   { label: t('Repository', 'المستودع'), value: <IdText value="git.riyadhfinance.sa/platform/auton-config" locale={lang} truncate="middle" maxChars={34} /> },
                   { label: t('Commit', 'الإيداع'), value: <IdText value="4f2a91c" locale={lang} /> },
                   { label: t('Planned', 'خُطط'), value: <RelativeTime date={new Date(Date.now() - 12 * 60e3).toISOString()} locale={lang} tone="inherit" /> },
                 ]}
                 actions={<Button variant="primary" onClick={() => setAsk(true)} disabled={!count('apply') && !count('request')}>{t('Apply plan', 'تطبيق الخطة')}</Button>} />
-              <GrantNote />
               {drift.map((p) => (
                 <div key={p.settingId + p.env} className="flex flex-col gap-s3">
                   <InlineAlert tone="warning" locale={lang} message={t(`${name(p.settingId)} in ${w.env[p.env].toLowerCase()} is ${fx(p.live)} live but ${fx(p.repo)} in the repository. The plan does not overwrite it.`, `${name(p.settingId)} في ${w.env[p.env]} قيمته الحية ${fx(p.live)} وفي المستودع ${fx(p.repo)}. لن تستبدلها الخطة.`)} />
@@ -338,8 +335,7 @@ export function FdeEnvironmentsPage() {
       <Async q={q} what={{ en: 'environments', ar: 'البيئات' }}>
         {(d) => (
           <div className="flex flex-col gap-s6">
-            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Environments', 'البيئات')} />
-            <GrantNote />
+            <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Environments', 'البيئات')} />
             <ul className="m-0 flex list-none flex-col p-0">
               {d.environments.map((e) => (
                 <ListRow key={e.env} locale={lang} title={w.env[e.env]}

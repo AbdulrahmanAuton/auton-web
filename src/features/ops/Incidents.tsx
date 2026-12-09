@@ -417,7 +417,7 @@ export function IncidentPage() {
     <Shell title={title} breadcrumbs={[{ label: t('Incidents', 'الحوادث'), href: '/admin/incidents/list' }, { label: incId(id) }]}>
       <Async q={q} what={{ en: 'this incident', ar: 'هذه الحادثة' }}>
         {({ incident: i, signals, stopped }) => (
-          <div className="flex flex-col gap-s7">
+          <div className="flex flex-col gap-s6">
             <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(i.title)}
               facts={[
                 { label: t('State', 'الحالة'), value: <IncState i={i} /> },

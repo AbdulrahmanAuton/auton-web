@@ -52,14 +52,13 @@ export function ConnectPage() {
         empty={{ kind: 'first-use', icon: Plug, title: t('No customer systems connected yet', 'لم يُربط أي نظام لدى العميل بعد'), description: t('Set up the first connector with the customer IT owner.', 'أعدّ أول موصّل مع مسؤول التقنية لدى العميل.'), action: { label: t('Add connector', 'إضافة موصّل'), onSelect: () => setAdding(true) } }}>
         {(list) => (
           <div className="flex flex-col gap-s6">
-            <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Connectors', 'الموصّلات')}
+            <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Connectors', 'الموصّلات')}
               facts={[
                 { label: t('Healthy', 'سليمة'), value: t(`${list.filter((c) => c.health === 'healthy').length} of ${list.length}`, `${list.filter((c) => c.health === 'healthy').length} من ${list.length}`), numeric: true },
                 { label: t('Unmatched identities', 'هويات غير مطابقة'), value: list.reduce((n, c) => n + c.unmatched.filter((u) => !u.matched).length, 0), numeric: true },
                 { label: t('Through relay', 'عبر المرحّل'), value: list.filter((c) => c.privateNetwork).length, numeric: true },
               ]}
               actions={<Button variant="primary" onClick={() => setAdding(true)}>{t('Add connector', 'إضافة موصّل')}</Button>} />
-            <GrantNote />
             {list.filter((c) => c.alert || c.relay?.status === 'preflight_failed').map((c) => (
               <InlineAlert key={c.id} tone={c.health === 'behind' ? 'warning' : 'danger'} locale={lang} action={{ label: t('Open', 'فتح'), href: `/fde/connect/${c.id}` }}
                 message={<><bdi dir="ltr">{c.name}</bdi>: {c.alert ? bi(c.alert) : t('relay checks failed. Setup is paused.', 'فشلت فحوص المرحّل وتوقف الإعداد.')}</>} />
@@ -128,7 +127,7 @@ export function ConnectorPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={<bdi dir="ltr">{c.name}</bdi>}
+              <PageHeader description={<GrantNote />} title={<bdi dir="ltr">{c.name}</bdi>}
                 facts={[
                   { label: t('Health', 'الحالة'), value: <Tone v={w.health[c.health]} /> },
                   { label: t('IT owner', 'مسؤول التقنية'), value: bi(c.itOwner) },
@@ -138,7 +137,6 @@ export function ConnectorPage() {
                 ]}
                 factsEmptyText={t('Not yet', 'لم تتم بعد')}
                 actions={relayFailed ? <Button variant="primary" loading={checking} onClick={async () => { setChecking(true); try { await act(() => runPreflight(c.id), (r) => (r.passed ? t('Relay checks passed.', 'اجتاز المرحّل الفحوص.') : t('Relay checks failed again. Nothing changed.', 'فشلت فحوص المرحّل مجددًا ولم يتغير شيء.'))); } finally { setChecking(false); } }}>{checking ? t('Checking', 'جارٍ الفحص') : t('Run checks again', 'إعادة الفحص')}</Button> : undefined} />
-              <GrantNote />
               {c.alert && <InlineAlert tone={c.health === 'behind' ? 'warning' : 'danger'} locale={lang} message={<>{bi(c.alert)} {t(`You and ${bi(c.itOwner)} were alerted.`, `نُبّهت أنت و${bi(c.itOwner)}.`)}</>} />}
 
               {steps.length > 0 && (

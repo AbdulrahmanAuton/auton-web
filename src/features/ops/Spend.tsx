@@ -182,7 +182,7 @@ function SpendBody({ d, onSet, onEdit, onRaise, by, setBy, scopeName, n, lang, t
   ];
 
   return (
-    <div className="flex flex-col gap-s7">
+    <div className="flex flex-col gap-s6">
       <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Spend', 'الإنفاق')}
         facts={[
           { label: t('Period', 'الفترة'), value: new Date().toLocaleDateString(lang === 'ar' ? 'ar-SA-u-nu-latn-ca-gregory' : 'en-GB', { month: 'long', year: 'numeric' }) },

@@ -180,7 +180,7 @@ function RulesTab({ d }: { d: Data }) {
     toast.show({ tone: 'success', message: n ? t(`Limits saved. ${n} owner settings capped.`, `حُفظت الحدود، وخُفّض ${n} من إعدادات المالكين.`) : t('Limits saved.', 'حُفظت الحدود.') });
   });
   return (
-    <div className="flex max-w-[720px] flex-col gap-s7">
+    <div className="flex max-w-[720px] flex-col gap-s6">
       <section className="flex flex-col gap-s4">
         <h2 className="text-heading font-display">{t('Who may link agents', 'من يربط الوكلاء')}</h2>
         <Field label={t('People and groups', 'الأشخاص والمجموعات')} hint={t('They can build composites and add links.', 'يمكنهم بناء وكلاء مركبين وإضافة روابط.')} locale={lang}>

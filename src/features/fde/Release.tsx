@@ -56,9 +56,8 @@ export function ReleasesPage() {
   ];
   return (
     <FdeShell title={t('Releases', 'الإصدارات')}>
-      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Releases', 'الإصدارات')} actions={<Button variant="primary" onClick={() => { setPack(true); setNoEvals(false); }}>{t('Package release', 'تجهيز إصدار')}</Button>} />
-      <GrantNote />
-      <div className="mt-s5">
+      <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Releases', 'الإصدارات')} actions={<Button variant="primary" onClick={() => { setPack(true); setNoEvals(false); }}>{t('Package release', 'تجهيز إصدار')}</Button>} />
+      <div className="mt-s6">
         <Async q={q} what={{ en: 'releases', ar: 'الإصدارات' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: Rocket, title: t('No releases yet', 'لا إصدارات بعد'), description: t('Package an agent with its eval results for the customer admin to approve.', 'جهّز وكيلًا مع نتائج تقييمه ليعتمده مسؤول العميل.'), action: { label: t('Package release', 'تجهيز إصدار'), onSelect: () => setPack(true) } }}>
           {(list) => <DataTable label={t('Releases', 'الإصدارات')} locale={lang} columns={cols} rows={list} getRowId={(r) => r.id} rowLabel={(r) => `${an(r.agentId)} ${r.version}`} onNavigate={nav} rowHref={(r) => `/fde/releases/${r.id}`} paging="none" />}
@@ -116,7 +115,7 @@ export function ReleasePage() {
                   : undefined;
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={r.agentId} size="md" name={`${an(r.agentId)} ${r.version}`} />}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={r.agentId} size="md" name={`${an(r.agentId)} ${r.version}`} />}
                 facts={[
                   { label: t('Status', 'الحالة'), value: <StatusText tone={tone} detail={r.status === 'pending' && r.requestedAt ? <span>{t('since', 'منذ')} <RelativeTime date={r.requestedAt} locale={lang} tone="inherit" /></span> : undefined}>{label}</StatusText> },
                   { label: t('Built on', 'مبني على'), value: r.base, numeric: true },
@@ -125,7 +124,6 @@ export function ReleasePage() {
                   { label: t('Eval results', 'نتائج التقييم'), value: r.evalRunId ? <Link href="/fde/evals/ev_invoice">{r.evalPassed}</Link> : <StatusText tone="danger">{t('Missing', 'غير موجودة')}</StatusText> },
                 ]}
                 actions={primary} />
-              <GrantNote />
 
               {r.status === 'pending' && <InlineAlert tone="neutral" locale={lang} message={t(`Waiting on ${bi(r.approver)}. Any change to the bundle voids the approval.`, `بانتظار ${bi(r.approver)}. أي تغيير على الحزمة يُلغي الاعتماد.`)} />}
               {r.status === 'voided' && <InlineAlert tone="warning" locale={lang} message={t(`Approval voided: ${bi(r.voidedBecause!).toLowerCase()} Request approval again.`, `أُلغي الاعتماد: ${bi(r.voidedBecause!)} اطلب الاعتماد مجددًا.`)} />}

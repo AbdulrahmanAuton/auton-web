@@ -58,7 +58,7 @@ export function Section({ title, id, actions, children, first, count }: { title:
     <section aria-labelledby={id} className="flex flex-col gap-s4">
       {!first && <Divider />}
       <div className="flex flex-wrap items-center justify-between gap-s3">
-        <h2 id={id} className="m-0 text-title-3 text-fg-primary">
+        <h2 id={id} className="m-0 text-heading font-display text-fg-primary">
           {title}{count != null && <span className="ms-s2 text-label font-normal text-fg-tertiary tabular-nums">{count}</span>}
         </h2>
         {actions && <div className="flex items-center gap-s3">{actions}</div>}

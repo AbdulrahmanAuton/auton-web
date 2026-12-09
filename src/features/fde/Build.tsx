@@ -66,9 +66,8 @@ export function BuildPage() {
 
   return (
     <FdeShell title={t('Agents', 'الوكلاء')}>
-      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t(`Agents for ${bi(org.name)}`, `وكلاء ${bi(org.name)}`)} actions={<Button variant="primary" onClick={() => setOpen(true)}>{t('New agent', 'وكيل جديد')}</Button>} />
-      <GrantNote />
-      <div className="mt-s5">
+      <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t(`Agents for ${bi(org.name)}`, `وكلاء ${bi(org.name)}`)} actions={<Button variant="primary" onClick={() => setOpen(true)}>{t('New agent', 'وكيل جديد')}</Button>} />
+      <div className="mt-s6">
         <Async q={q} what={{ en: 'agents', ar: 'الوكلاء' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: Boxes, title: t('No agents built here yet', 'لم يُبنَ أي وكيل هنا بعد'), description: t('Start from a blueprint to reuse what worked at other customers.', 'ابدأ من مخطط جاهز لتستفيد مما نجح لدى عملاء آخرين.'), action: { label: t('New agent', 'وكيل جديد'), onSelect: () => setOpen(true) } }}>
           {(list) => <DataTable label={t('Agents', 'الوكلاء')} locale={lang} columns={cols} rows={list} getRowId={(a) => a.id} rowLabel={(a) => bi(a.name)} onNavigate={nav} rowHref={(a) => `/fde/build/${a.id}`} paging="none" />}
@@ -156,7 +155,7 @@ export function AgentBuildPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={a.id} name={bi(a.name)} size="md" />} description={bi(a.purpose) || undefined}
+              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={a.id} name={bi(a.name)} size="md" />} description={<>{bi(a.purpose)}<GrantNote /></>}
                 facts={[
                   { label: t('Status', 'الحالة'), value: status(a.status) },
                   { label: t('Version', 'الإصدار'), value: a.version, numeric: true },
@@ -168,7 +167,6 @@ export function AgentBuildPage() {
                   <Button variant="secondary" onClick={() => { window.location.href = `/build/agents/${a.id}?org=${a.orgId}`; }}>{t('Open in builder', 'فتح في أداة البناء')}</Button>
                   {a.status === 'draft' && <Button variant="primary" onClick={() => setPublishAsk(true)}>{t('Publish to test', 'النشر للاختبار')}</Button>}
                 </>} />
-              <GrantNote />
 
               {a.concurrent && (
                 <Section first id="conflict" title={t('Changed since you opened it', 'تغيّر منذ فتحته')}>

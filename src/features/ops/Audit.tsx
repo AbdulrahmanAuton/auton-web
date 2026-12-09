@@ -299,7 +299,7 @@ function Retention() {
   return (
     <Async q={q} what={{ en: 'retention', ar: 'مدد الحفظ' }}>
       {({ classes, holds }) => (
-        <div className="flex flex-col gap-s7">
+        <div className="flex flex-col gap-s6">
           {!admin && <InlineAlert tone="neutral" locale={lang} message={t('Read only. Admins change retention and legal holds.', 'للقراءة فقط، ويغيّر المسؤولون مدد الحفظ وتعليق الحذف.')} />}
           <Section first title={t('How long records are kept', 'مدة حفظ السجلات')} id="ret">
             <ul className="m-0 flex list-none flex-col p-0">

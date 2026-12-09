@@ -187,7 +187,7 @@ export function LibraryPage() {
     <Shell title={title} breadcrumbs={[{ label: t('Knowledge', 'المعرفة'), href: '/admin/knowledge' }, { label: title }]}>
       <Async q={q} what={{ en: 'this library', ar: 'هذه المكتبة' }}>
         {({ library: l, docs, connection }) => (
-          <div className="flex flex-col gap-s7">
+          <div className="flex flex-col gap-s6">
             <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(l.name)}
               facts={[
                 { label: t('Sync', 'المزامنة'), value: <Tone v={w.lib[l.state]} /> },

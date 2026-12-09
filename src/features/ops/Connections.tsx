@@ -155,7 +155,7 @@ export function ConnectionPage() {
           const days = expiresInDays(c);
           const unused = c.scopesGranted.filter((s) => !c.scopesUsed.includes(s));
           return (
-            <div className="flex flex-col gap-s7">
+            <div className="flex flex-col gap-s6">
               <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<bdi dir="ltr">{c.name}</bdi>}
                 facts={[
                   { label: t('Health', 'الحالة'), value: <Tone v={w.health[c.health]} /> },

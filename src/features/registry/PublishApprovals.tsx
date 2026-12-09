@@ -69,7 +69,7 @@ function Body({ list, agents }: { list: PublishRequest[]; agents: RegAgent[] }) 
     <>
       <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Publish requests', 'طلبات النشر')} description={<Link href="/admin/policies?tab=publish">{t('What needs approval', 'ما يحتاج موافقة')}</Link>}
         facts={[{ label: t('Waiting', 'بانتظار القرار'), value: waiting.length, numeric: true }, { label: t('Decided, 30 days', 'تم البت، 30 يومًا'), value: decided.length, numeric: true }]} />
-      <div className="mt-s5">
+      <div className="mt-s6">
         {wide ? (
           <Resizable defaultSize={340} min={260} max={480} storageKey="registry-publish" handleLabel={t('Resize request list', 'تغيير عرض قائمة الطلبات')} locale={lang} panel={<div className="pe-s4">{listPane}</div>}>
             <div className="min-w-0 ps-s6">{sel ? <Detail p={sel} agent={agentOf(sel.agentId)} /> : <EmptyState kind="none-today" title={t('Pick a request', 'اختر طلبًا')} locale={lang} />}</div>

@@ -218,7 +218,7 @@ function RegistryBody({ agents: all }: { agents: RegAgent[] }) {
           </>
         ) : undefined} />
 
-      <div className="mt-s5">
+      <div className="mt-s6">
         {wide ? (
           <Resizable defaultSize={240} min={200} max={360} collapsible storageKey="registry-tree" handleLabel={t('Resize team list', 'تغيير عرض قائمة الفرق')} locale={lang}
             panel={(

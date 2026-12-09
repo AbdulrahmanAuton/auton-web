@@ -50,10 +50,9 @@ export function DiscoverPage() {
 
   return (
     <FdeShell title={t('Workflow maps', 'خرائط سير العمل')}>
-      <PageHeader title={t('Workflow maps', 'خرائط سير العمل')}
+      <PageHeader description={<GrantNote />} title={t('Workflow maps', 'خرائط سير العمل')}
         actions={<Button variant="primary" onClick={() => setAdding(true)}>{t('New use case', 'حالة استخدام جديدة')}</Button>} />
-      <GrantNote />
-      <div className="mt-s5">
+      <div className="mt-s6">
         <Async q={q} what={{ en: 'use cases', ar: 'حالات الاستخدام' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: MapIcon, title: t('No use cases mapped yet', 'لم تُرسم أي حالة استخدام بعد'), description: t('Map the work with the team before building.', 'ارسم العمل مع الفريق قبل البناء.'), action: { label: t('New use case', 'حالة استخدام جديدة'), onSelect: () => setAdding(true) } }}>
           {(list) => (
@@ -133,7 +132,7 @@ export function UseCasePage() {
           const save = () => act(() => saveBaseline(u.id, u.baseline), (r) => r.missing ? t(`Saved with ${r.missing} unknown figures marked. Recorded in the ledger.`, `حُفظت مع تمييز ${r.missing} أرقام غير معروفة، وسُجّلت في السجل.`) : t('Workflow map saved. Recorded in the ledger.', 'حُفظت خريطة سير العمل وسُجّلت في السجل.'));
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={bi(u.name)} description={bi(u.summary) || undefined}
+              <PageHeader title={bi(u.name)} description={<>{bi(u.summary)}<GrantNote /></>}
                 facts={[
                   { label: t('Team', 'الفريق'), value: bi(u.team) },
                   { label: t('Systems', 'الأنظمة'), value: u.systems.length ? <bdi dir="ltr">{u.systems.join(', ')}</bdi> : null },
@@ -142,7 +141,6 @@ export function UseCasePage() {
                 ]}
                 factsEmptyText={t('Not set', 'غير محدد')}
                 actions={<Button variant="primary" onClick={() => (missing.length ? setSaveAsk(true) : save())}>{t('Save workflow map', 'حفظ خريطة سير العمل')}</Button>} />
-              <GrantNote />
               {missing.length > 0 && (
                 <InlineAlert tone="warning" locale={lang} action={{ label: t('Fill in', 'إكمال'), onSelect: () => setEdit(missing[0]) }}
                   message={t(`Baseline incomplete: ${missing.map((f) => bi(f.label).toLowerCase()).join(', ')} not known.`, `خط الأساس ناقص: ${missing.map((f) => bi(f.label)).join('، ')} غير معروف.`)} />

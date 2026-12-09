@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { Trash2 } from 'lucide-react';
 import {
-  Button, Dialog, Divider, Field, IconButton, ImpactSummary, InlineAlert, Input, ListRow, Money, NumberInput, PageHeader, PersonPicker, ProgressMeter,
+  Button, Dialog, Field, IconButton, ImpactSummary, InlineAlert, Input, ListRow, Money, NumberInput, PageHeader, PersonPicker, ProgressMeter,
   Select, StatusText, StepBuilder, TextButton, useToast, type BuilderStep,
   formatMoney,
 } from '@auton/ui';
@@ -116,12 +116,13 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
         <div className="mt-s5"><InlineAlert tone="neutral" locale={lang} message={t('A change to this rule is waiting for a second admin. Editing sends it back to you.', 'تغيير هذه القاعدة بانتظار مسؤول ثانٍ، والتعديل يعيده إليك.')} action={{ label: t('Open change', 'فتح التغيير'), href: '/admin/policies/changes/pc_31' }} /></div>
       )}
 
-      <form className="mt-s6 flex flex-col gap-s5" onSubmit={(e) => { e.preventDefault(); void save(second); }} noValidate>
+      <form className="mt-s6 flex flex-col gap-s6" onSubmit={(e) => { e.preventDefault(); void save(second); }} noValidate>
         <Field label={t('Rule name', 'اسم القاعدة')} error={err('name')} locale={lang}>
           <Input value={lang === 'ar' ? r.name.ar || r.name.en : r.name.en} onChange={(e) => set({ name: { en: e.target.value, ar: e.target.value } })} dir="auto" disabled={!canAct} />
         </Field>
 
-        <h2 className="mt-s3 text-heading font-display">{t('When', 'عندما')}</h2>
+        <section className="flex flex-col gap-s4" aria-labelledby="when-h">
+        <h2 id="when-h" className="text-heading font-display">{t('When', 'عندما')}</h2>
         <div className="grid gap-s5 min-[720px]:grid-cols-2">
           <Field label={t('Action', 'الإجراء')} locale={lang}>
             <Select value={r.actionId} onChange={(e) => set({ actionId: e.target.value })} width="full" disabled={!canAct}>
@@ -147,7 +148,10 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
           </Field>
         </div>
 
-        <h2 className="mt-s3 text-heading font-display">{t('Who approves', 'من يوافق')}</h2>
+        </section>
+
+        <section className="flex flex-col gap-s4" aria-labelledby="who-h">
+        <h2 id="who-h" className="text-heading font-display">{t('Who approves', 'من يوافق')}</h2>
         <div className="flex flex-col gap-s4">
           {r.levels.map((l, i) => (
             <div key={i} className="flex items-end gap-s3">
@@ -172,13 +176,12 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
         </div>
         <p className="text-body-sm text-fg-secondary">{t('If still undecided: back to the requester. Never approved on timeout.', 'إن بقي دون قرار: يعود إلى مقدّم الطلب، ولا تتم الموافقة تلقائيًا.')}</p>
 
-        <section aria-label={t('Route', 'المسار')} className="mt-s3">
+        <section aria-label={t('Route', 'المسار')}>
           <StepBuilder key={JSON.stringify(steps)} title={t('Approval route', 'مسار الموافقة')} mode="read" defaultSteps={steps} locale={lang} />
         </section>
+        </section>
 
-        <Divider />
         <SampleTest rule={r} actions={actions} />
-        <Divider />
 
         <section className="flex flex-col gap-s4" aria-labelledby="sim-h">
           <h2 id="sim-h" className="text-heading font-display">{t('Simulate on past runs', 'محاكاة على التشغيلات السابقة')}</h2>
@@ -209,7 +212,7 @@ function Editor({ initial, actions, second }: { initial: ApprovalRule; actions: 
         </section>
 
         {canAct && (
-          <div className="sticky bottom-0 z-sticky mt-s4 flex flex-wrap items-center gap-s3 border-t border-default py-s3 glass">
+          <div className="sticky bottom-0 z-sticky flex flex-wrap items-center gap-s3 border-t border-default py-s3 glass">
             <Button type="submit" variant="primary">{second ? t('Send for approval', 'إرسال للموافقة') : t('Publish rule', 'نشر القاعدة')}</Button>
             <Button variant="secondary" onClick={() => void save(false)}>{t('Save draft', 'حفظ مسودة')}</Button>
             {!sim && <span className="text-caption text-fg-tertiary">{t('Not simulated yet', 'لم تجرِ المحاكاة بعد')}</span>}

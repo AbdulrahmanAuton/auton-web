@@ -122,7 +122,7 @@ export function OverviewPage() {
           const pending = d.releases.find((r) => r.status === 'pending');
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<bdi>{bi(org.name)}</bdi>}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={<bdi>{bi(org.name)}</bdi>}
                 facts={[
                   { label: t('Access', 'الوصول'), value: <StatusText tone={daysLeft < 3 ? 'warning' : 'success'}>{t('Granted · ends', 'ممنوح · ينتهي')} <RelativeTime date={d.grant?.endsAt} locale={lang} tone="inherit" mode="absolute" /></StatusText> },
                   { label: t('Stage', 'المرحلة'), value: w.stage[e.stage] },
@@ -133,7 +133,6 @@ export function OverviewPage() {
                 actions={daysLeft < 7
                   ? <Button variant="primary" onClick={() => nav('/fde/access')}>{t('Request extension', 'طلب تمديد')}</Button>
                   : <Button variant="primary" onClick={() => nav('/fde/handover')}>{t('Continue handover', 'متابعة التسليم')}</Button>} />
-              <GrantNote />
 
               <Section first id="stage" title={t('Stage', 'المرحلة')}>
                 <Stepper steps={steps} orientation="horizontal" navigation="free" label={t('Engagement stages', 'مراحل مشروع التطبيق')} locale={lang} />

@@ -109,7 +109,7 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
               ]} />
 
               {tab === 'traffic' && (
-                <div className="flex flex-col gap-s7">
+                <div className="flex flex-col gap-s6">
                   <BarChart className="w-full" label={t('Blocked and refused calls per day', 'الطلبات المحظورة والمرفوضة يوميًا')} unit={t('calls', 'طلبات')} accent="agent" highlight="latest" size="sm" locale={lang} data={blockedDays}
                     hero={false} updatedAt={new Date(Date.now() - 2 * 60e3)} />
                   <DataTable label={t('Calls stopped or changed by the gateway', 'الطلبات التي أوقفتها البوابة أو غيّرتها')} locale={lang} columns={callCols} rows={forced('empty') ? [] : calls} getRowId={(c) => c.id} rowLabel={(c) => c.target} paging="none"
@@ -130,7 +130,7 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
               )}
 
               {tab === 'limits' && (
-                <div className="flex flex-col gap-s7">
+                <div className="flex flex-col gap-s6">
                   <Section first title={t('Run limits', 'حدود التشغيل')} id="limits">
                     <ul className="m-0 flex list-none flex-col p-0">
                       {d.limits.map((l) => <ListRow key={l.id} locale={lang} title={words[l.id].label}
@@ -151,7 +151,7 @@ export function GatewayPage({ tab = 'traffic' }: { tab?: Tab }) {
               )}
 
               {tab === 'health' && (
-                <div className="flex flex-col gap-s7">
+                <div className="flex flex-col gap-s6">
                   <Section first title={t('Dependencies', 'التبعيات')} id="deps">
                     <ul className="m-0 flex list-none flex-col p-0">
                       {[...d.deps].sort((a, b) => ['down', 'degraded', 'ok'].indexOf(a.state) - ['down', 'degraded', 'ok'].indexOf(b.state)).map((x) => (

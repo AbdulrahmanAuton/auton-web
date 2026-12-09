@@ -141,11 +141,11 @@ function Detail({ e }: { e: ExternalAgent }) {
           </>
         ) : undefined} />
 
-      <div className="mt-s5 flex flex-col gap-s4">
+      {(e.status === 'suspended' || e.status === 'revoked' || (e.status === 'review' && unsigned)) && <div className="mt-s5 flex flex-col gap-s4">
         {e.status === 'suspended' && e.statusReason && <InlineAlert tone="warning" locale={lang} message={t(`Suspended: ${bi(e.statusReason)}. Calls are held until an admin allows it again.`, `معلّق: ${bi(e.statusReason)}. الطلبات معلّقة حتى يسمح به مسؤول مجددًا.`)} />}
         {e.status === 'revoked' && e.statusReason && <InlineAlert tone="danger" locale={lang} message={t(`Revoked: ${bi(e.statusReason)}.`, `ملغى: ${bi(e.statusReason)}.`)} />}
         {e.status === 'review' && unsigned && <InlineAlert tone="danger" locale={lang} message={t('This card is not signed. Ask the vendor for a signed card; unsigned agents cannot be allowed.', 'هذه البطاقة غير موثّقة، فاطلب من المورد بطاقة موثّقة، ولا يُسمح بالوكلاء غير الموثّقين.')} />}
-      </div>
+      </div>}
 
       {e.cardChange && (
         <section className="mt-s6 flex flex-col gap-s3">

@@ -61,7 +61,7 @@ export function OverviewPage() {
           const teams = d.budgets.filter((b) => b.scope === 'team');
           const live = AGENTS.filter((a) => a.status === 'published').length;
           return (
-            <div className="flex flex-col gap-s7">
+            <div className="flex flex-col gap-s6">
               <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={bi(org.name)}
                 facts={[
                   { label: t('Agents live', 'الوكلاء العاملون'), value: t(`${live} of ${AGENTS.length}`, `${live} من ${AGENTS.length}`), numeric: true },
@@ -71,8 +71,8 @@ export function OverviewPage() {
                 ]} />
               {d.orgStop.active && <InlineAlert tone="danger" locale={lang} live="assertive" message={t('All agents are stopped.', 'كل الوكلاء متوقفون.')} action={{ label: t('Open incidents', 'فتح الحوادث'), href: '/admin/incidents' }} />}
 
-              <div className="grid gap-x-s7 gap-y-s7 min-[1100px]:grid-cols-3">
-                <div className="flex min-w-0 flex-col gap-s7 min-[1100px]:col-span-2">
+              <div className="grid gap-x-s7 gap-y-s6 min-[1100px]:grid-cols-3">
+                <div className="flex min-w-0 flex-col gap-s6 min-[1100px]:col-span-2">
                   <Section first title={t('Needs attention now', 'يحتاج انتباهك الآن')} id="now" count={attention.length}>
                     {attention.length === 0 ? <p className="m-0 text-body-sm text-fg-tertiary">{t('Nothing needs you right now.', 'لا شيء يحتاجك الآن.')}</p> : (
                       <ul className="m-0 flex list-none flex-col p-0">
@@ -90,7 +90,7 @@ export function OverviewPage() {
                     <LedgerTimeline locale={lang} heading={false} density="compact" entries={d.ledger.map(toEntry)} scope="workspace" />
                   </Section>
                 </div>
-                <div className="flex min-w-0 flex-col gap-s7">
+                <div className="flex min-w-0 flex-col gap-s6">
                   <Section first title={t('Incidents', 'الحوادث')} id="inc" count={open.length} actions={<Link href="/admin/incidents/list">{t('All', 'الكل')}</Link>}>
                     {open.length === 0 ? <p className="m-0 text-body-sm text-fg-tertiary">{t('No open incidents.', 'لا حوادث مفتوحة.')}</p> : (
                       <ul className="m-0 flex list-none flex-col p-0">

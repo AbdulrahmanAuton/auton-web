@@ -262,7 +262,7 @@ export function ModelsPage() {
             const def = models.find((m) => m.builderDefault);
             const down = models.find((m) => m.allowed && m.health !== 'ok');
             return (
-              <div className="flex flex-col gap-s7">
+              <div className="flex flex-col gap-s6">
                 <FactsRow facts={[
                   { label: t('Allowed', 'المسموحة'), value: t(`${models.filter((m) => m.allowed).length} of ${models.length}`, `${models.filter((m) => m.allowed).length} من ${models.length}`), numeric: true },
                   { label: t('Builder default', 'افتراضي البناة'), value: def ? `${def.name} · ${bi(def.regionName)}` : null },

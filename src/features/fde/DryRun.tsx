@@ -29,9 +29,8 @@ export function DryRunsPage() {
   const [hours, setHours] = useState('72');
   return (
     <FdeShell title={t('Dry runs', 'التشغيل التجريبي')}>
-      <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={t('Dry runs', 'التشغيل التجريبي')} actions={<Button variant="primary" onClick={() => setStart(true)}>{t('Start dry run', 'بدء تشغيل تجريبي')}</Button>} />
-      <GrantNote />
-      <div className="mt-s5">
+      <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={t('Dry runs', 'التشغيل التجريبي')} actions={<Button variant="primary" onClick={() => setStart(true)}>{t('Start dry run', 'بدء تشغيل تجريبي')}</Button>} />
+      <div className="mt-s6">
         <Async q={q} what={{ en: 'dry runs', ar: 'عمليات التشغيل التجريبي' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: FlaskConical, title: t('No dry runs yet', 'لا تشغيل تجريبي بعد'), description: t('Run an agent on real data with every effect off.', 'شغّل وكيلًا على بيانات حقيقية مع إيقاف كل أثر.'), action: { label: t('Start dry run', 'بدء تشغيل تجريبي'), onSelect: () => setStart(true) } }}>
           {(list) => (
@@ -105,7 +104,7 @@ export function DryRunPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={d.agentId} size="md" name={t(`${an(d.agentId)} ${d.agentVersion}, dry run`, `${an(d.agentId)} ${d.agentVersion}، تشغيل تجريبي`)} />}
+              <PageHeader description={<GrantNote />} factsEmptyText={t('Not set', 'غير محدد')} title={<AgentName id={d.agentId} size="md" name={t(`${an(d.agentId)} ${d.agentVersion}, dry run`, `${an(d.agentId)} ${d.agentVersion}، تشغيل تجريبي`)} />}
                 facts={[
                   { label: t('Effects', 'الأثر'), value: <StatusText tone="neutral">{t('Off', 'متوقف')}</StatusText> },
                   { label: t('Data', 'البيانات'), value: bi(d.source) },
@@ -113,7 +112,6 @@ export function DryRunPage() {
                   { label: t('Cost so far', 'التكلفة حتى الآن'), value: <Money amount={d.cost} locale={lang} /> },
                 ]}
                 actions={unrev.length ? <Button variant="primary" onClick={() => act(() => remindReviewers(d.id, unrev.map((p) => p.id)), t(`Reminded ${reviewers.length} reviewers.`, `ذُكّر ${reviewers.length} من المراجعين.`))}>{t(`Remind ${reviewers.length} reviewers`, `تذكير ${reviewers.length} من المراجعين`)}</Button> : undefined} />
-              <GrantNote />
 
               <Section first id="compare" title={t('Compared with what people did', 'مقارنة بما فعله الناس')}>
                 <div className="grid grid-cols-1 gap-s5 min-[720px]:grid-cols-3">

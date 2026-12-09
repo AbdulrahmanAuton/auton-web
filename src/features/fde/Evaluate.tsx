@@ -40,9 +40,8 @@ export function EvalsPage() {
   ];
   return (
     <FdeShell title={t('Evals', 'التقييم')}>
-      <PageHeader title={t('Eval sets', 'مجموعات التقييم')} actions={<Button variant="primary" onClick={() => nav('/fde/evals/ev_invoice')}>{t('Run evals', 'تشغيل التقييم')}</Button>} />
-      <GrantNote />
-      <div className="mt-s5">
+      <PageHeader description={<GrantNote />} title={t('Eval sets', 'مجموعات التقييم')} actions={<Button variant="primary" onClick={() => nav('/fde/evals/ev_invoice')}>{t('Run evals', 'تشغيل التقييم')}</Button>} />
+      <div className="mt-s6">
         <Async q={q} what={{ en: 'eval sets', ar: 'مجموعات التقييم' }} isEmpty={(d) => d.length === 0}
           empty={{ kind: 'first-use', icon: ListChecks, title: t('No eval sets yet', 'لا مجموعات تقييم بعد'), description: t('Write cases with the customer experts, including Arabic ones.', 'اكتب الحالات مع خبراء العميل، ومنها حالات بالعربية.') }}>
           {(sets) => <DataTable label={t('Eval sets', 'مجموعات التقييم')} locale={lang} columns={cols} rows={sets} getRowId={(s) => s.id} rowLabel={(s) => bi(s.name)} onNavigate={nav} rowHref={(s) => `/fde/evals/${s.id}`} paging="none" />}
@@ -93,7 +92,7 @@ export function EvalSetPage() {
           ];
           return (
             <div className="flex flex-col gap-s6">
-              <PageHeader title={bi(s.name)}
+              <PageHeader description={<GrantNote />} title={bi(s.name)}
                 facts={[
                   { label: t('Agent', 'الوكيل'), value: <AgentName id={s.agentId} /> },
                   { label: t('Set version', 'إصدار المجموعة'), value: s.version, numeric: true },
@@ -103,7 +102,6 @@ export function EvalSetPage() {
                 ]}
                 factsEmptyText={t('Never', 'لم يحدث')}
                 actions={<Button variant="primary" onClick={() => setRunAsk('all')}>{t('Run evals', 'تشغيل التقييم')}</Button>} />
-              <GrantNote />
 
               {s.staleBecause && r && <InlineAlert tone="warning" locale={lang} message={t(`Out of date: ${bi(s.staleBecause).toLowerCase()}. Results below are from ${r.agentVersion}.`, `قديمة: ${bi(s.staleBecause)}. النتائج أدناه من الإصدار ${r.agentVersion}.`)} action={{ label: t('Run again', 'التشغيل مجددًا'), onSelect: () => setRunAsk('all') }} />}
               {r && r.notRun > 0 && <InlineAlert tone="warning" locale={lang} message={t(`${r.notRun} cases did not finish: ${bi(r.notRunReason!).toLowerCase()}.`, `لم تكتمل ${r.notRun} حالات: ${bi(r.notRunReason!)}.`)} action={{ label: t('Rerun only those', 'إعادة تشغيلها فقط'), onSelect: () => setRunAsk('not_run') }} />}
