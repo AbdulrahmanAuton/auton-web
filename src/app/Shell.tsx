@@ -42,6 +42,7 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
   const bi = useBi();
   useEffect(() => { document.title = `${title} · Auton`; }, [title]);
   useIdleTimeout();
+  useInAppLinks();
   // F1.3: an FDE switching customer confirms first; every action after it is recorded under the new grant.
   const [pendingOrg, setPendingOrg] = useState<string | null>(null);
   const requestOrg = (id: string) => { if (id === org.id) return; if (has('fde')) setPendingOrg(id); else switchOrg(id); };
@@ -108,6 +109,25 @@ export function Shell({ title, breadcrumbs, barEnd, width = 'wide', children }: 
 
 /** S1.4 and M1.7: after 30 minutes without input, send the person to session expired and keep their place.
  *  ?idle=<seconds> shortens it for review. */
+/** Plain same-origin links (breadcrumbs, list rows, empty state actions) navigate in the app instead of reloading the page. */
+function useInAppLinks() {
+  const nav = useNavigate();
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname.startsWith('/__')) return;
+      if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
+      e.preventDefault();
+      nav(url.pathname + url.search + url.hash);
+    };
+    document.addEventListener('click', onClick);
+    return () => document.removeEventListener('click', onClick);
+  }, [nav]);
+}
+
 function useIdleTimeout() {
   const nav = useNavigate();
   const { pathname, search } = useLocation();

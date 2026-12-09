@@ -31,7 +31,7 @@ export const CONNECTORS: Connector[] = [
   { id: 'c_sn', name: 'ServiceNow', system: 'ITSM', status: 'degraded', ownerId: 'p_bader' },
   { id: 'c_wd', name: 'Workday', system: 'HR', status: 'connected', ownerId: 'p_reem' },
   { id: 'c_sp', name: 'SharePoint', system: 'Documents', status: 'connected', ownerId: 'p_omar' },
-  { id: 'c_bank', name: 'Bank API (SNB)', system: 'Payments', status: 'connected', ownerId: 'p_sara' },
+  { id: 'c_bank', name: 'SNB API', system: 'Payments', status: 'connected', ownerId: 'p_sara' },
   { id: 'c_teams', name: 'Microsoft Teams', system: 'Channel', status: 'connected', ownerId: 'p_omar' },
-  { id: 'c_mail', name: 'Exchange email', system: 'Channel', status: 'disconnected', ownerId: 'p_omar' },
+  { id: 'c_mail', name: 'Microsoft Exchange', system: 'Channel', status: 'disconnected', ownerId: 'p_omar' },
 ];
