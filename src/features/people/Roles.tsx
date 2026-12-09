@@ -27,8 +27,8 @@ export function Roles() {
   return (
     <Shell title={t('Roles', 'الأدوار')}>
       <PageHeader title={t('Roles', 'الأدوار')} description={t('Everyone signed in is a business user.', 'كل من يسجّل الدخول مستخدم أعمال.')} />
-      <div className="mt-s5 flex flex-col gap-s5">
-        <SegmentedControl label={t('View', 'العرض')} value={view} onValueChange={setView} options={[
+      <div className="mt-s6 flex flex-col gap-s5">
+        <SegmentedControl className="overflow-x-auto" label={t('View', 'العرض')} value={view} onValueChange={setView} options={[
           { value: 'capabilities', label: t('What each role can do', 'ما يتيحه كل دور') },
           { value: 'holders', label: t('Who holds them', 'من يحملها') },
           { value: 'teams', label: t('Team admins', 'مسؤولو الفرق') },

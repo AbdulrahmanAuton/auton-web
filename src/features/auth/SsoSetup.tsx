@@ -106,10 +106,10 @@ export function SsoSetupPage() {
   return (
     <Shell title={t('Set up single sign-on', 'إعداد الدخول الموحّد')} breadcrumbs={[{ label: t('Sign-in and SSO', 'الدخول الموحّد'), href: '/admin/sso' }, { label: t('Set up', 'الإعداد') }]}>
       <PageHeader title={t('Set up single sign-on', 'إعداد الدخول الموحّد')} description={bi(org.name)} />
-      <div className="flex flex-col gap-s6 min-[1100px]:flex-row min-[1100px]:items-start">
+      <div className="mt-s6 flex flex-col gap-s6 min-[1100px]:flex-row min-[1100px]:items-start">
         <Stepper className="min-[1100px]:w-[240px] min-[1100px]:shrink-0" steps={steps} label={t('Setup steps', 'خطوات الإعداد')} locale={lang} orientation="vertical" />
         <section aria-labelledby="step-h" className="flex min-w-0 max-w-[600px] flex-1 flex-col gap-s5">
-          <h2 id="step-h" className="font-display text-title-2 text-fg-primary">{titles[step]}</h2>
+          <h2 id="step-h" className="m-0 -mb-s3 font-display text-title-2 text-fg-primary">{titles[step]}</h2>
 
           {step === 'provider' && (
             <>

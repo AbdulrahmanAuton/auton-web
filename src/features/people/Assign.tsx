@@ -181,7 +181,7 @@ function AssignForm({ items }: { items: CatalogItem[] }) {
         )}
         {kind === 'block' && item && <InlineAlert tone="warning" message={t(`A block wins over every grant of ${item.name.en}, including overrides.`, `يسري الحظر على كل منح لـ${item.name.ar}، بما فيها الاستثناءات.`)} locale={lang} />}
       </div>
-      <StickyBar placement="bottom" locale={lang}
+      <StickyBar placement="bottom" locale={lang} className="-mx-s4 w-auto"
         end={<><Button variant="ghost" onClick={() => nav(-1)}>{t('Cancel', 'إلغاء')}</Button><Button variant="primary" loading={checking} onClick={runPreview}>{t('Preview impact', 'معاينة الأثر')}</Button></>} />
     </div>
   );

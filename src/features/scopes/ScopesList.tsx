@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { Plus } from 'lucide-react';
 import {
@@ -87,7 +87,7 @@ function ScopeTable({ scopes, query, setQuery, filters, setFilters, bi, w }: {
   const columns: DataTableColumn<R>[] = [
     { id: 'name', header: t('Scope', 'النطاق'), width: 300, list: 'title', sortValue: (r) => bi(r.s.name),
       cell: ({ s, depth }) => (
-        <span className="flex min-w-0 flex-col" style={{ paddingInlineStart: `calc(${depth} * var(--space-4))` }}>
+        <span className="flex min-w-0 flex-col min-[720px]:ps-[calc(var(--depth)*var(--space-4))]" style={{ '--depth': depth } as CSSProperties}>
           <bdi dir="auto" className="truncate text-fg-primary">{bi(s.name)}</bdi>
           {s.layer === 'baseline' && <span className="text-caption text-fg-tertiary">{t('Ceiling for every scope', 'الحد الأعلى لكل النطاقات')}</span>}
         </span>

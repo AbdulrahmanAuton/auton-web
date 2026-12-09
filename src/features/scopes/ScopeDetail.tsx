@@ -113,7 +113,7 @@ function ScopeBody({ scope, all }: { scope: Scope; all: Scope[] }) {
   const common = { scope, draft, setDraft, editing, parent, all };
 
   return (
-    <div className="flex flex-col gap-s5 pb-s7">
+    <div className="flex flex-col gap-s6 pb-s7">
       <PageHeader factsEmptyText={t('Not set', 'غير محدد')}
         title={bi(scope.name)}
         description={<bdi dir="auto">{bi(scope.description)}</bdi>}
@@ -126,7 +126,7 @@ function ScopeBody({ scope, all }: { scope: Scope; all: Scope[] }) {
         ) : undefined}
       />
 
-      <div className="flex flex-col gap-s3">
+      <div className="flex flex-col gap-s3 empty:hidden">
         {scope.status === 'retired' && <InlineAlert message={t(`Retired. Takes no new assignments; ${scope.agentIds.length} agents still use it.`, `موقوف. لا يقبل إسنادًا جديدًا، وما زال ${scope.agentIds.length} من الوكلاء يستخدمونه.`)} />}
         {scope.pendingChangeId && <InlineAlert message={t('A change to this scope waits for a second admin.', 'تغيير على هذا النطاق بانتظار مسؤول ثانٍ.')} action={{ label: t('Review', 'مراجعة'), href: '/access/changes' }} />}
         {missing.map((m) => (
@@ -138,6 +138,7 @@ function ScopeBody({ scope, all }: { scope: Scope; all: Scope[] }) {
         {editing && parent && <p className="m-0 text-caption text-fg-tertiary">{t(`Only what ${bi(parent.name)} allows can be added.`, `لا يُضاف إلا ما يسمح به ${bi(parent.name)}.`)}</p>}
       </div>
 
+      <div className="flex flex-col gap-s5">
       <Tabs value={tab} onValueChange={(v) => { setTab(v); setParams((p) => { p.set('tab', v); return p; }, { replace: true }); }} items={tabs} label={t('Scope sections', 'أقسام النطاق')} />
       <div className="min-h-[40vh]">
         {tab === 'contents' && <ContentsTab {...common} onRemoveMissing={async (m) => { await removeEntry(scope.id, m.id); refresh(); }} />}
@@ -157,9 +158,10 @@ function ScopeBody({ scope, all }: { scope: Scope; all: Scope[] }) {
           </Async>
         )}
       </div>
+      </div>
 
       {editing && (
-        <StickyBar placement="bottom" locale={lang} status={changes ? 'unsaved' : undefined}
+        <StickyBar placement="bottom" locale={lang} className="-mx-s4 w-auto" status={changes ? 'unsaved' : undefined}
           start={<span className="text-label text-fg-secondary">{changes ? t(`Unsaved changes (${changeCount})`, `تغييرات غير محفوظة (${changeCount})`) : t('No changes yet', 'لا تغييرات بعد')}</span>}
           end={(
             <>

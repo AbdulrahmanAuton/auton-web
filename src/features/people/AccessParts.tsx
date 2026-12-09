@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DataTable, Money, RelativeTime, Sheet, StatusText, type DataTableColumn } from '@auton/ui';
 import { useBi, useLang, useT, type Bi } from '../../lib/i18n';
 import type { CatalogItem, EffectiveAccess } from './types';
-import { LIST, useWords } from './ui';
+import { LIST_FLAT, useWords } from './ui';
 
 /** A level as words, or Money for budgets. */
 export function ValueText({ item, level }: { item: CatalogItem; level: number | null }) {
@@ -79,9 +79,9 @@ export function WhyBody({ a }: { a: EffectiveAccess }) {
   const kindWord = (k: string) => (k === 'block' ? t('Block', 'حظر') : k === 'override' ? t('Override', 'استثناء') : t('Grant', 'منح'));
   return (
     <div className="flex flex-col gap-s5">
-      <ol className={LIST} aria-label={t('How the value was worked out', 'كيف حُسبت القيمة')}>
+      <ol className={LIST_FLAT} aria-label={t('How the value was worked out', 'كيف حُسبت القيمة')}>
         {a.contributions.map((c) => (
-          <li key={c.assignment.id} className="flex flex-col gap-s1 px-s4 py-s3">
+          <li key={c.assignment.id} className="flex flex-col gap-s1 py-s3">
             <div className="flex items-center justify-between gap-s4">
               <span className="text-body-sm text-fg-primary">
                 {kindWord(c.assignment.kind)}{c.assignment.kind !== 'block' && <>: <ValueText item={a.item} level={c.assignment.level} /></>}
@@ -97,7 +97,7 @@ export function WhyBody({ a }: { a: EffectiveAccess }) {
             </span>
           </li>
         ))}
-        <li className="flex items-center justify-between gap-s4 px-s4 py-s3">
+        <li className="flex items-center justify-between gap-s4 py-s3">
           <span className="text-body-sm text-fg-primary">{t('Organisation baseline', 'النطاق الأساسي للمؤسسة')}</span>
           <span className="text-body-sm text-fg-secondary">{a.item.ceiling < 0 ? t('Not allowed', 'غير مسموح') : <>{t('Up to ', 'حتى ')}<ValueText item={a.item} level={a.item.ceiling} /></>}</span>
         </li>

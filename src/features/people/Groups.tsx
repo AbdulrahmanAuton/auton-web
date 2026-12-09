@@ -73,7 +73,7 @@ export function Groups() {
   );
 
   const treeEl = (
-    <div className="flex h-full flex-col gap-s3 p-s3">
+    <div className="flex h-full flex-col gap-s3 py-s3 pe-s3">
       <TreeView label={t('Groups', 'المجموعات')} items={tree} toolbar selectedId={id ?? null} onSelect={(gid) => nav(`/admin/groups/${gid}`)}
         defaultExpandedIds={expanded} state={q.isLoading ? 'loading' : q.error ? 'error' : 'ready'} onRetry={() => q.refetch()}
         searchPlaceholder={t('Filter groups', 'تصفية المجموعات')} emptyText={t('No groups yet', 'لا مجموعات بعد')} locale={lang} />
@@ -82,7 +82,7 @@ export function Groups() {
 
   const detail = id
     ? <GroupPanel id={id} key={id} />
-    : <EmptyState kind="none-today" title={t('Choose a group.', 'اختر مجموعة.')} headingLevel={2} locale={lang} />;
+    : <div className="flex h-full items-center justify-center"><EmptyState kind="none-today" title={t('Choose a group.', 'اختر مجموعة.')} headingLevel={2} locale={lang} /></div>;
 
   return (
     <Shell title={sel ? bi(sel.name) : t('Groups', 'المجموعات')} width="full"
@@ -93,12 +93,12 @@ export function Groups() {
         empty={{ kind: 'first-use', title: t('No groups yet.', 'لا مجموعات بعد.'), description: t('Groups from Entra ID appear after the first sync.', 'تظهر مجموعات Entra ID بعد أول مزامنة.'), action: canCreate ? { label: t('New group', 'مجموعة جديدة'), onSelect: () => setParams((s) => { s.set('new', '1'); return s; }), variant: 'primary' } : undefined }}
         isEmpty={(d) => d.length === 0}>
         {() => phone
-          ? <div className="mt-s4">{id ? detail : treeEl}</div>
+          ? <div className="mt-s6">{id ? detail : treeEl}</div>
           : (
-            <div className="mt-s5 h-[calc(100dvh-260px)] min-h-[520px] overflow-hidden border-t border-default">
+            <div className="mt-s6 h-[calc(100dvh-260px)] min-h-[520px] overflow-hidden border-t border-default">
               <Resizable defaultSize={300} min={240} max={440} collapsible storageKey="auton-groups-tree" handleLabel={t('Resize group tree', 'تغيير عرض شجرة المجموعات')} locale={lang}
                 panel={<div className="h-full overflow-auto">{treeEl}</div>} contentClassName="overflow-auto">
-                <div className="px-s5 py-s4">{detail}</div>
+                <div className="h-full px-s5 py-s3">{detail}</div>
               </Resizable>
             </div>
           )}
@@ -213,7 +213,7 @@ function GroupBody({ d }: { d: GroupDetail }) {
       {!g.syncLost && readOnlyReason && <p className="m-0 text-caption text-fg-tertiary">{readOnlyReason}</p>}
       {!d.owners.length && !g.syncLost && <InlineAlert tone="warning" locale={lang} message={t('This group has no owner. Its owner left the organisation.', 'لا مالك لهذه المجموعة؛ غادر مالكها المؤسسة.')} action={v.isAdmin ? { label: t('Name an owner', 'تعيين مالك'), onSelect: () => openDialog('owners') } : undefined} />}
 
-      <Tabs value={tab} onValueChange={(x) => setParams((s) => { s.set('tab', x); return s; }, { replace: true })} label={t('Group views', 'عروض المجموعة')}
+      <Tabs className="mt-s4" value={tab} onValueChange={(x) => setParams((s) => { s.set('tab', x); return s; }, { replace: true })} label={t('Group views', 'عروض المجموعة')}
         items={[
           { value: 'members', label: t('Members', 'الأعضاء'), count: d.members.length },
           { value: 'assigned', label: t('Assigned', 'المعيّن لها'), count: d.references.length },
@@ -244,7 +244,7 @@ function GroupBody({ d }: { d: GroupDetail }) {
           ) : <EmptyState kind="first-use" title={t('Nothing is assigned to this group.', 'لم يُعيَّن شيء لهذه المجموعة.')} action={canAssign ? { label: t('Assign access', 'تعيين صلاحية'), onSelect: () => nav(`/admin/people/assign?groups=${g.id}`), variant: 'secondary' } : undefined} locale={lang} />}
         </TabsPanel>
         <TabsPanel value="nesting">
-          <div className="flex flex-col gap-s5">
+          <div className="flex flex-col gap-s6">
             <Section title={t('Inside', 'ضمن')} divider={false} end={editable ? <Button size="sm" variant="ghost" onClick={() => openDialog('move')}>{t('Move', 'نقل')}</Button> : undefined}>
               {d.parents.length ? <ul className={LIST}>{d.parents.map((p) => <ListRow key={p.id} href={`/admin/groups/${p.id}`} title={bi(p.name)} meta={[p.source === 'idp' ? 'Entra ID' : t('Auton', 'أوتون')]} locale={lang} />)}</ul>
                 : <p className="m-0 text-body-sm text-fg-secondary">{t('Top level.', 'في المستوى الأعلى.')}</p>}

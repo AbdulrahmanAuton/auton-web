@@ -61,7 +61,7 @@ export function AdminSsoPage() {
   ];
 
   return (
-    <Shell title={t('Sign-in and SSO', 'الدخول الموحّد')} breadcrumbs={[{ label: t('Settings', 'الإعدادات') }, { label: t('Sign-in and SSO', 'الدخول الموحّد') }]}>
+    <Shell title={t('Sign-in and SSO', 'الدخول الموحّد')} width="reading" breadcrumbs={[{ label: t('Settings', 'الإعدادات') }, { label: t('Sign-in and SSO', 'الدخول الموحّد') }]}>
       <Async q={q} what={{ en: 'sign-in settings', ar: 'إعدادات الدخول' }}
         skeleton={<><PageHeader title="" loading facts={[{ label: '', value: '' }]} /><ListSkeleton /></>}
         empty={{ kind: 'first-use', icon: ShieldCheck, title: t('Single sign-on is not set up', 'الدخول الموحّد غير مُعَد'),
@@ -70,7 +70,7 @@ export function AdminSsoPage() {
         isEmpty={(d) => d === null}>
         {(conn) => conn && (
           <SsoBody conn={conn} tab={tab} test={test} onTest={runTest} dirty={dirty} setDirty={setDirty} refetch={() => q.refetch()}
-            tabsEl={<Tabs as="nav" label={t('Sign-in sections', 'أقسام الدخول')} value={tab}
+            tabsEl={<Tabs as="nav" className="mt-s6" label={t('Sign-in sections', 'أقسام الدخول')} value={tab}
               items={tabs.map((x) => ({ ...x, href: `/admin/sso${x.value === 'connection' ? '' : `?tab=${x.value}`}` }))}
               onNavigate={(v, e) => { e.preventDefault(); setParams((p) => { if (v === 'connection') p.delete('tab'); else p.set('tab', v); return p; }); }} />}
             />
@@ -113,10 +113,10 @@ function SsoBody({ conn, tab, test, onTest, dirty, setDirty, refetch, tabsEl }: 
         actions={<Button variant={dirty ? 'secondary' : 'primary'} loading={test.running} onClick={onTest}>{test.running ? t('Testing', 'جارٍ الاختبار') : t('Test sign-in', 'اختبار الدخول')}</Button>}
       />
       {forcedState() === 'stale' && (
-        <div className="mb-s4"><StatusText tone="warning">{t('Health check not responding. Showing status from 9:10 AM.', 'فحص الحالة لا يستجيب. تظهر الحالة من 9:10 ص.')}</StatusText></div>
+        <div className="mt-s5"><StatusText tone="warning">{t('Health check not responding. Showing status from 9:10 AM.', 'فحص الحالة لا يستجيب. تظهر الحالة من 9:10 ص.')}</StatusText></div>
       )}
       {!canEdit && (
-        <div className="mb-s4"><InlineAlert tone="neutral" message={t(`Only ${bi(org.name)} admins can change sign-in settings.`, `يغيّر إعدادات الدخول مسؤولو ${bi(org.name)} فقط.`)} /></div>
+        <div className="mt-s5"><InlineAlert tone="neutral" message={t(`Only ${bi(org.name)} admins can change sign-in settings.`, `يغيّر إعدادات الدخول مسؤولو ${bi(org.name)} فقط.`)} /></div>
       )}
       {tabsEl}
       <div className="pt-s5">
@@ -562,7 +562,7 @@ function SessionsTab({ conn, canEdit, setDirty, refetch }: { conn: SsoConnection
       </section>
 
       {changed.length > 0 && (
-        <StickyBar placement="bottom" position="section" locale={lang} status="unsaved"
+        <StickyBar placement="bottom" position="section" locale={lang} status="unsaved" className="-mx-s4 w-auto"
           start={<span className="text-label tabular-nums">{t(`Unsaved changes (${changed.length})`, `تغييرات غير محفوظة (${changed.length})`)}</span>}
           end={<><Button variant="ghost" onClick={() => { setPolicy(conn.policy); setDirty(0); }}>{t('Discard', 'تجاهل')}</Button><Button variant="primary" onClick={() => setReview(true)}>{t('Review changes', 'مراجعة التغييرات')}</Button></>} />
       )}

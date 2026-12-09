@@ -181,7 +181,7 @@ function Cleanup() {
   return (
     <Async q={q} what={{ en: 'clean-up suggestions', ar: 'اقتراحات التنظيف' }} isEmpty={(d) => d.length === 0} empty={{ kind: 'cleared', title: t('Nothing to clean up.', 'لا شيء للتنظيف.') }}>
       {(all) => (
-        <div className="flex flex-col gap-s7">
+        <div className="flex flex-col gap-s6">
           {(['unused', 'over', 'orphaned'] as const).map((s) => {
             const rows = all.filter((c) => c.section === s);
             if (!rows.length) return null;

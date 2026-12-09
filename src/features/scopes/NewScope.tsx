@@ -121,7 +121,7 @@ function Form({ all }: { all: Scope[] }) {
           scopeText={t('Nothing until you assign it', 'لا شيء حتى تُسنده')} />
         <Field label={t('Why this scope', 'سبب إنشاء النطاق')} error={errors.reason} locale={lang}><Textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
       </Section>
-      <StickyBar placement="bottom" locale={lang}
+      <StickyBar placement="bottom" locale={lang} className="-mx-s4 w-auto"
         start={<span className="text-label text-fg-secondary">{t(`${draft.entries.length} items under ${bi(parent.name)}`, `${draft.entries.length} عنصرًا ضمن ${bi(parent.name)}`)}</span>}
         end={<Button variant="primary" loading={busy} onClick={submit}>{t('Create scope', 'إنشاء النطاق')}</Button>} />
     </div>

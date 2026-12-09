@@ -108,7 +108,7 @@ export function CustomerLine({ grant, orgLabel }: { grant?: AccessGrant; orgLabe
 export function Row({ label, hint, children, id }: { label: ReactNode; hint?: ReactNode; children?: ReactNode; id?: string }) {
   return (
     <div id={id} className="flex flex-col gap-s2 border-b border-default py-s4 last:border-b-0 min-[720px]:flex-row min-[720px]:items-baseline min-[720px]:justify-between min-[720px]:gap-s5">
-      <div className="flex min-w-0 flex-col gap-s1">
+      <div className="flex min-w-0 flex-col gap-s1 min-[720px]:max-w-[45%] min-[720px]:shrink-0">
         <span className="text-label text-fg-primary">{label}</span>
         {hint && <span className="text-caption text-fg-tertiary">{hint}</span>}
       </div>
@@ -120,7 +120,7 @@ export function Row({ label, hint, children, id }: { label: ReactNode; hint?: Re
 /** Section heading inside a page: a type/heading title with generous space above. */
 export function SectionTitle({ children, actions, id }: { children: ReactNode; actions?: ReactNode; id?: string }) {
   return (
-    <div className="mt-s6 flex items-center justify-between gap-s4 first:mt-0">
+    <div className="mb-s4 mt-s6 flex items-center justify-between gap-s4 first:mt-0">
       <h2 id={id} className="font-display text-heading text-fg-primary">{children}</h2>
       {actions}
     </div>

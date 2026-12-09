@@ -138,7 +138,7 @@ export function SettingsPage({ id, title, description, facts, actions, loading, 
       breadcrumbs={home ? [{ label: t('Settings', 'الإعدادات') }] : [{ label: t('Settings', 'الإعدادات'), href: '/settings' }, ...(crumbs ?? [{ label: title }])]}
       barEnd={<SectionsMenu />}
     >
-      <div className="grid gap-s7 pb-s7 min-[1100px]:grid-cols-[216px_minmax(0,1fr)]" onClickCapture={useRouterLinks()}>
+      <div className="grid gap-s6 pb-s7 min-[1100px]:grid-cols-[216px_minmax(0,1fr)] min-[1100px]:gap-x-s7" onClickCapture={useRouterLinks()}>
         <div className="max-[1099px]:hidden"><SettingsRail active={id} /></div>
         <div className="flex min-w-0 flex-col gap-s6">
           {!bare && <PageHeader factsEmptyText={t('Not set', 'غير محدد')} title={title} description={description} facts={facts} actions={actions} loading={loading} />}
@@ -155,7 +155,7 @@ export function Block({ title, action, children, first }: { title: string; actio
   return (
     <>
       {!first && <Divider spacing="none" />}
-      <section aria-labelledby={id} className="flex min-w-0 flex-col gap-s5">
+      <section aria-labelledby={id} className="flex min-w-0 flex-col gap-s4">
         <div className="flex min-h-control-sm flex-wrap items-center justify-between gap-s3">
           <h2 id={id} className="m-0 font-display text-heading text-fg-primary">{title}</h2>
           {action}

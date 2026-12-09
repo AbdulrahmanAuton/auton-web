@@ -89,7 +89,7 @@ function Platform({ rows }: { rows: PlatformRelease[] }) {
   const [rolling, setRolling] = useState<PlatformRelease | null>(null);
   const admin = has('admin');
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-s6">
       {rows.map((r, i) => (
         <Block key={r.id} first={i === 0} title={`${r.version} ${bi(r.title)}`}
           action={r.state === 'rollback_open' && admin ? <Button variant="secondary" onClick={() => setRolling(r)}>{t('Roll back', 'التراجع')}</Button> : undefined}>

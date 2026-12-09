@@ -114,14 +114,14 @@ export function SessionsPage() {
         actions={others.length > 0 && <Button variant="primary" onClick={() => setConfirm(true)}>{t('Sign out other sessions', 'إنهاء الجلسات الأخرى')}</Button>}
       />
       {idpDown() && (
-        <div className="mt-s6">
+        <div className="mt-s5">
           <InlineAlert tone="warning" message={t(`${providerLabel(org.id)} is unreachable. Your session ends at its normal time and cannot be extended.`, `يتعذّر الوصول إلى ${providerLabel(org.id)}. تنتهي جلستك في موعدها ولا يمكن تمديدها.`)} />
         </div>
       )}
-      <Async q={q} what={{ en: 'sessions', ar: 'الجلسات' }} skeleton={<ul className="m-0 mt-s5 list-none p-0">{[0, 1, 2].map((i) => <ListRowSkeleton key={i} leading />)}</ul>}>
+      <Async q={q} what={{ en: 'sessions', ar: 'الجلسات' }} skeleton={<ul className="m-0 mt-s6 list-none p-0">{[0, 1, 2].map((i) => <ListRowSkeleton key={i} leading />)}</ul>}>
         {(rows) => (
           <>
-            <ul className="m-0 mt-s5 list-none p-0" aria-label={t('Signed-in devices', 'الأجهزة المسجّلة')}>
+            <ul className="m-0 mt-s6 list-none p-0" aria-label={t('Signed-in devices', 'الأجهزة المسجّلة')}>
               {rows.map((d) => {
                 const Icon = icon(d);
                 return (

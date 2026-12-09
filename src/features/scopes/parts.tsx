@@ -85,7 +85,7 @@ export const isForced = (s: string) => forcedState() === s;
 export function Section({ title, count, end, children, id, level = 2, tag }: { title: string; count?: number; end?: ReactNode; children: ReactNode; id?: string; level?: 2 | 3; tag?: 'h2' | 'h3' }) {
   const H = tag ?? (level === 2 ? 'h2' : 'h3');
   return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-s3">
+    <section aria-labelledby={id} className="flex min-w-0 flex-col gap-s4">
       <div className="flex flex-wrap items-baseline justify-between gap-s3">
         <H id={id} className={`m-0 font-display ${level === 2 ? 'text-heading' : 'text-label'} text-fg-primary`}>
           {title}{count != null && <span className="ms-s2 font-sans text-label font-normal tabular-nums text-fg-tertiary">{count}</span>}
@@ -101,7 +101,7 @@ export function Section({ title, count, end, children, id, level = 2, tag }: { t
 export function SubNav({ items, value, label }: { items: { value: string; label: string; href: string; count?: number }[]; value: string; label: string }) {
   const nav = useNavigate();
   return (
-    <Tabs as="nav" label={label} value={value} items={items}
+    <Tabs as="nav" className="mt-s6" label={label} value={value} items={items}
       onNavigate={(v, e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); nav(items.find((i) => i.value === v)!.href); }} />
   );
 }

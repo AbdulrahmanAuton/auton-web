@@ -78,16 +78,18 @@ export function PersonName({ p, href = true, meta }: { p: Pick<PersonRecord, 'id
 export function Section({ title, count, end, children, divider = true, id }: { title: string; count?: number; end?: ReactNode; children: ReactNode; divider?: boolean; id?: string }) {
   const hid = useId();
   return (
+    <>
+    {divider && <Divider spacing="none" />}
     <section aria-labelledby={hid} id={id} className="flex flex-col gap-s4">
-      {divider && <Divider spacing="none" />}
-      <div className="flex flex-wrap items-center gap-s3 pt-s2">
-        <h2 id={hid} className="font-display text-title-3 text-fg-primary">
+      <div className="flex min-h-control-sm flex-wrap items-center gap-s3">
+        <h2 id={hid} className="m-0 font-display text-heading text-fg-primary">
           {title}{count != null && <span className="ms-s2 text-label font-normal tabular-nums text-fg-tertiary">{count}</span>}
         </h2>
         {end && <div className="ms-auto flex items-center gap-s2">{end}</div>}
       </div>
       {children}
     </section>
+    </>
   );
 }
 
@@ -103,7 +105,7 @@ export function PeopleTabs() {
     { value: '/admin/people/check', label: t('Check access', 'تحقّق من الصلاحية'), href: '/admin/people/check' },
   ];
   return (
-    <Tabs as="nav" label={t('People views', 'عروض الأشخاص')} items={items} value={pathname} height="md"
+    <Tabs as="nav" className="mt-s6" label={t('People views', 'عروض الأشخاص')} items={items} value={pathname} height="md"
       onNavigate={(value, e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); nav(value); }} />
   );
 }
@@ -137,6 +139,9 @@ export function useNum() {
 }
 
 /** ListRow container: hairlines inset under each row (no boxes). */
+/** Static rows with no hover tint: text on the content edge, full-width hairlines. */
+export const LIST_FLAT = "m-0 w-full list-none p-0 [&>li]:relative [&>li:not(:last-child)]:after:pointer-events-none [&>li:not(:last-child)]:after:absolute [&>li:not(:last-child)]:after:inset-x-0 [&>li:not(:last-child)]:after:bottom-0 [&>li:not(:last-child)]:after:h-px [&>li:not(:last-child)]:after:bg-line-default [&>li:not(:last-child)]:after:content-['']";
+
 export const LIST = "m-0 w-full list-none p-0 [&>li]:relative [&>li:not(:last-child)]:after:pointer-events-none [&>li:not(:last-child)]:after:absolute [&>li:not(:last-child)]:after:inset-x-s4 [&>li:not(:last-child)]:after:bottom-0 [&>li:not(:last-child)]:after:h-px [&>li:not(:last-child)]:after:bg-line-default [&>li:not(:last-child)]:after:content-['']";
 
 /** Directory entries for PersonPicker: active people and groups. */

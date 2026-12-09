@@ -24,8 +24,8 @@ export function CheckAccess() {
   return (
     <Shell title={t('Check access', 'تحقّق من الصلاحية')} breadcrumbs={[{ label: t('Access', 'الوصول') }, { label: t('Check access', 'تحقّق من الصلاحية') }]}>
       <PageHeader title={t('Check access', 'تحقّق من الصلاحية')} />
-      <div className="flex flex-col gap-s6">
-        <div className="-mx-s4 overflow-x-auto px-s4">
+      <div className="mt-s6 flex flex-col gap-s6">
+        <div className="overflow-x-auto">
         <SegmentedControl className="max-w-none" tone="neutral" label={t('What to check', 'ما الذي تتحقق منه')} value={mode} onValueChange={(v) => setParams(new URLSearchParams({ mode: v }), { replace: true })}
           options={[
             { value: 'action', label: t('One action', 'إجراء واحد') },
@@ -57,7 +57,7 @@ function ActionCheck({ params, set }: { params: URLSearchParams; set: (p: Record
   const action = listActions().find((a) => a.id === actionId)!;
   const q = useApi([KEY, 'check', personId, agentId, actionId, action.money ? amount : null], () => checkAccess({ personId, agentId, actionId, amount: action.money ? amount : null }));
   return (
-    <div className="grid gap-s7 min-[1100px]:grid-cols-[320px_minmax(0,1fr)]">
+    <div className="grid gap-s6 min-[1100px]:grid-cols-[320px_minmax(0,1fr)] min-[1100px]:gap-x-s7">
       <form className="flex flex-col gap-s4" aria-label={t('Access question', 'سؤال الصلاحية')} onSubmit={(e) => e.preventDefault()}>
         <PersonPicker kind="person" entries={dir.filter((d) => d.type === 'person')} value={personId} onValueChange={(v) => v && set({ person: v as string })} label={t('Person', 'الشخص')} hint={t('The agent acts for them', 'يعمل الوكيل نيابةً عنه')} locale={lang} />
         <Field label={t('Agent', 'الوكيل')} locale={lang}>

@@ -86,16 +86,16 @@ function PeopleTable({ rows, alert, partial }: { rows: PersonRow[]; alert?: Reac
 
   const roleText = (r: PersonRow) => (r.roles.length ? r.roles.map((x) => w.role[x]).join(', ') : t('Business user', 'مستخدم أعمال'));
   const columns: DataTableColumn<PersonRow>[] = [
-    { id: 'name', header: t('Name', 'الاسم'), width: 260, sortValue: (r) => bi(r.name), list: 'title', hideable: false,
+    { id: 'name', header: t('Name', 'الاسم'), width: 240, sortValue: (r) => bi(r.name), list: 'title', hideable: false,
       cell: (r) => <PersonName p={r} href={false} meta={<bdi dir="ltr">{r.email}</bdi>} /> },
-    { id: 'role', header: t('Role', 'الدور'), width: 170, sortValue: roleText, list: 'meta',
+    { id: 'role', header: t('Role', 'الدور'), width: 150, sortValue: roleText, list: 'meta',
       cell: (r) => (r.roles.length ? roleText(r) : <span className="text-fg-tertiary">{roleText(r)}</span>) },
-    { id: 'team', header: t('Team', 'الفريق'), width: 130, sortValue: (r) => bi(r.teamName), cell: (r) => bi(r.teamName), list: 'meta' },
-    { id: 'groups', header: t('Groups', 'المجموعات'), width: 210, priority: 'low', list: 'none',
+    { id: 'team', header: t('Team', 'الفريق'), width: 120, sortValue: (r) => bi(r.teamName), cell: (r) => bi(r.teamName), list: 'meta' },
+    { id: 'groups', header: t('Groups', 'المجموعات'), width: 180, priority: 'low', list: 'none',
       cell: (r) => (r.groupNames.length ? <span className="truncate">{r.groupNames.slice(0, 2).map(bi).join(lang === 'ar' ? '، ' : ', ')}{r.groupNames.length > 2 && <span className="text-fg-tertiary tabular-nums"> +{r.groupNames.length - 2}</span>}</span> : <span className="text-fg-tertiary">{t('None', 'لا توجد')}</span>) },
-    { id: 'source', header: t('Source', 'المصدر'), width: 140, priority: 'low', sortValue: (r) => r.source, cell: (r) => w.source[r.source], list: 'none' },
-    { id: 'status', header: t('Status', 'الحالة'), width: 160, sortValue: (r) => r.status, cell: (r) => <PersonStatus p={r} />, list: 'trailing' },
-    { id: 'last', header: t('Last active', 'آخر نشاط'), width: 130, sortValue: (r) => (r.lastSeen ? Date.parse(r.lastSeen) : 0), restricted: partial,
+    { id: 'source', header: t('Source', 'المصدر'), width: 110, priority: 'low', sortValue: (r) => r.source, cell: (r) => w.source[r.source], list: 'none' },
+    { id: 'status', header: t('Status', 'الحالة'), width: 130, sortValue: (r) => r.status, cell: (r) => <PersonStatus p={r} />, list: 'trailing' },
+    { id: 'last', header: t('Last active', 'آخر نشاط'), width: 120, sortValue: (r) => (r.lastSeen ? Date.parse(r.lastSeen) : 0), restricted: partial,
       cell: (r) => (r.lastSeen ? <RelativeTime date={r.lastSeen} locale={lang} tone="inherit" /> : <span className="text-fg-tertiary">{t('Never', 'لم يسجّل الدخول')}</span>), list: 'none' },
   ];
 

@@ -9,7 +9,7 @@ import { useBi, useLang, useT } from '../../lib/i18n';
 import { WhyBody } from './AccessParts';
 import { checkAccess, listCheckActions } from './api';
 import type { AccessCheck, AccessLayer } from './types';
-import { LIST, PeopleTabs, Section, useDirectory } from './ui';
+import { LIST_FLAT, PeopleTabs, Section, useDirectory } from './ui';
 
 /** S21: why a person can or cannot do something through an agent. Every layer must allow it; layers are never
  *  added together. Names the deciding layer, the strictest autonomy, the one budget pool and the scope versions. */
@@ -87,9 +87,9 @@ function Result({ c }: { c: AccessCheck }) {
       </div>
 
       <Section title={t('Every layer must allow it', 'يجب أن تسمح كل طبقة')} divider={false}>
-        <ol className={LIST}>
+        <ol className={LIST_FLAT}>
           {c.layers.map((l) => (
-            <li key={l.id} className="flex flex-col gap-s1 px-s4 py-s3 min-[720px]:flex-row min-[720px]:items-center min-[720px]:gap-s4">
+            <li key={l.id} className="flex flex-col gap-s1 py-s3 min-[720px]:flex-row min-[720px]:items-center min-[720px]:gap-s4">
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-body-sm text-fg-primary">{bi(l.name)}{l.id === c.decidedBy && <span className="ms-s2 text-caption text-fg-tertiary">{t('decides', 'الحاسم')}</span>}</span>
                 <span className="text-caption text-fg-tertiary">{bi(l.detail)}</span>

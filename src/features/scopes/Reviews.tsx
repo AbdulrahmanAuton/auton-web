@@ -47,7 +47,7 @@ export function Reviews() {
         {(reviews) => {
           const rows = reviews.filter((r) => r.state === tab);
           return (
-            <div className="flex flex-col gap-s5">
+            <div className="mt-s6 flex flex-col gap-s5">
               <Tabs value={tab} onValueChange={(v) => setTab(v as AccessReview['state'])} label={t('Review states', 'حالات المراجعة')} items={[
                 { value: 'active', label: t('Active', 'نشطة'), count: reviews.filter((r) => r.state === 'active').length },
                 { value: 'scheduled', label: t('Scheduled', 'مجدولة'), count: reviews.filter((r) => r.state === 'scheduled').length },

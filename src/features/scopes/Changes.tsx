@@ -35,7 +35,7 @@ export function Changes() {
             <Button variant="danger" iconStart={ShieldOff} data-open="revoke" onClick={() => setDialog('revoke')}>{t('Revoke everywhere', 'إلغاء في كل مكان')}</Button>
           </div>
         ) : undefined} />
-      <div className="mt-s5 flex flex-col gap-s5">
+      <div className="mt-s6 flex flex-col gap-s5">
         <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })} label={t('Change views', 'عروض التغييرات')} items={[
           { value: 'changes', label: t('Waiting for approval', 'بانتظار الاعتماد'), count: pending },
           { value: 'revokes', label: t('Revokes', 'الإلغاءات') },
@@ -69,7 +69,7 @@ function Pending() {
         const open = pending.find((c) => c.id === params.get('change')) ?? pending[0];
         const rest = pending.filter((c) => c !== open);
         return (
-        <div className="flex flex-col gap-s8">
+        <div className="flex flex-col gap-s6">
           {open && <PendingOne key={open.id} c={open} />}
           {rest.length > 0 && (
             <section aria-labelledby="also-waiting" className="flex flex-col gap-s3">
@@ -281,7 +281,7 @@ function Expiry() {
     degraded: t('Running with less', 'يعمل بصلاحيات أقل'), paused: t('Paused', 'متوقف'), returned: t('Decisions returned', 'قرارات أُعيدت'), held: t('Step held', 'خطوة معلّقة'), release: t('Next release', 'الإصدار القادم'),
   };
   return (
-    <div className="flex flex-col gap-s7">
+    <div className="flex flex-col gap-s6">
       <Async q={d} what={{ en: 'directory status', ar: 'حالة الدليل' }}>
         {(dir) => (stale || !dir.reachable)
           ? <InlineAlert tone="warning" message={t('Directory unreachable for 3 hours. Group grants use the last synced membership until 18:00, then stop.', 'الدليل غير متاح منذ 3 ساعات، وتستخدم صلاحيات المجموعات آخر عضوية متزامنة حتى 18:00 ثم تتوقف.')} />

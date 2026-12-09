@@ -29,7 +29,7 @@ export function ScopeLayers() {
         { value: 'list', label: t('All scopes', 'كل النطاقات'), href: '/access/scopes' },
         { value: 'layers', label: t('Layers and exceptions', 'الطبقات والاستثناءات'), href: '/access/layers' },
       ]} />
-      <div className="mt-s5 flex flex-col gap-s7">
+      <div className="mt-s5 flex flex-col gap-s6">
         <Async q={scopes} what={{ en: 'scope layers', ar: 'طبقات النطاق' }}>{(all) => <LayerTable all={all} />}</Async>
         <Async q={exceptions} what={{ en: 'exceptions', ar: 'الاستثناءات' }}>
           {(ex) => <Exceptions ex={ex} all={scopes.data ?? []} />}

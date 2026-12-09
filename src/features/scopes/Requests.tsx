@@ -47,7 +47,7 @@ export function Requests() {
       empty={{ kind: 'cleared', title: t('No requests waiting.', 'لا توجد طلبات بانتظار القرار.') }}>
       {() => rows.length === 0
         ? <EmptyState kind="cleared" locale={lang} title={tab === 'mine' ? t('Nothing waits for you.', 'لا شيء بانتظارك.') : t('No requests here.', 'لا توجد طلبات هنا.')} action={tab === 'mine' && open.length ? { label: t('See all open', 'عرض كل المفتوحة'), onSelect: () => setParams({ tab: 'open' }), variant: 'text' } : undefined} />
-        : <RequestList rows={rows} selectedId={id} onOpen={go} />}
+        : <RequestList rows={rows} selectedId={id} onOpen={go} bleed={!isWide} />}
     </Async>
   );
 
@@ -57,7 +57,7 @@ export function Requests() {
         <>
           <PageHeader title={t('Scope requests', 'طلبات النطاق')}
             actions={has('admin') ? <Button variant="secondary" iconStart={Settings2} onClick={() => setDurOpen(true)}>{t('Durations', 'المدد')}</Button> : undefined} />
-          <Tabs className="mt-s5" value={tab} label={t('Request views', 'عروض الطلبات')} onValueChange={(v) => { setParams({ tab: v }); if (v === 'ending') nav({ pathname: '/access/requests', search: `tab=${v}` }); }}
+          <Tabs className="mt-s6" value={tab} label={t('Request views', 'عروض الطلبات')} onValueChange={(v) => { setParams({ tab: v }); if (v === 'ending') nav({ pathname: '/access/requests', search: `tab=${v}` }); }}
             items={[
               { value: 'mine', label: t('Waiting for me', 'بانتظاري'), count: mine.length },
               { value: 'open', label: t('All open', 'كل المفتوحة'), count: open.length },
@@ -66,7 +66,7 @@ export function Requests() {
             ]} />
         </>
       )}
-      {isForced('partial') && <InlineAlert className="mt-s4" tone="warning" message={t('Impact unavailable for 2 requests. Try again.', 'الأثر غير متاح لطلبين. حاول مجددًا.')} />}
+      {isForced('partial') && <InlineAlert className="mt-s5" tone="warning" message={t('Impact unavailable for 2 requests. Try again.', 'الأثر غير متاح لطلبين. حاول مجددًا.')} />}
       <div className="mt-s5">
         {tab === 'ending' ? (
           <Async q={ex} what={{ en: 'grants ending soon', ar: 'الصلاحيات التي تنتهي قريبًا' }}>{() => <Ending rows={ending} />}</Async>
@@ -91,7 +91,7 @@ export function Requests() {
 }
 
 /** Grouped by date like a mail list: Today, Yesterday, Earlier. */
-function RequestList({ rows, selectedId, onOpen }: { rows: ScopeRequest[]; selectedId?: string; onOpen: (id: string) => void }) {
+function RequestList({ rows, selectedId, onOpen, bleed }: { rows: ScopeRequest[]; selectedId?: string; onOpen: (id: string) => void; bleed: boolean }) {
   const t = useT();
   const bi = useBi();
   const lang = useLang();
@@ -100,16 +100,16 @@ function RequestList({ rows, selectedId, onOpen }: { rows: ScopeRequest[]; selec
   const day = (iso: string) => { const d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5); return d < 1 ? 0 : d < 2 ? 1 : 2; };
   const groups = [t('Today', 'اليوم'), t('Yesterday', 'أمس'), t('Earlier', 'سابقًا')];
   return (
-    <div className="flex flex-col gap-s4 pe-s4">
+    <div className={bleed ? 'flex flex-col gap-s4' : 'flex flex-col gap-s4 pe-s4'}>
       {groups.map((g, gi) => {
         const items = rows.filter((r) => day(r.createdAt) === gi);
         if (!items.length) return null;
         return (
           <section key={g} aria-label={g} className="flex flex-col gap-s1">
-            <h2 className="m-0 px-s3 text-caption font-medium text-fg-tertiary">{g}</h2>
+            <h2 className={`m-0 text-caption font-medium text-fg-tertiary ${bleed ? '' : 'px-s4'}`}>{g}</h2>
             <ul className="m-0 flex list-none flex-col p-0">
               {items.map((r) => (
-                <ListRow key={r.id} density="compact" selected={r.id === selectedId} locale={lang} href={`/access/requests/${r.id}`}
+                <ListRow key={r.id} density="compact" bleed={bleed} selected={r.id === selectedId} locale={lang} href={`/access/requests/${r.id}`}
                   onClick={(e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); onOpen(r.id); }}
                   leading={r.requester.kind === 'agent'
                     ? <Avatar kind="agent" agentId={r.requester.id} size="sm" name={name(r.requester.id)} decorative />

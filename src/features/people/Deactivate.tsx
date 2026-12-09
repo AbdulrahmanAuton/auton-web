@@ -11,7 +11,7 @@ import { Async, useApi } from '../../lib/query';
 import { useBi, useLang, useT } from '../../lib/i18n';
 import { deactivatePerson, getPerson, listPeople } from './api';
 import type { Holding, HoldingKind, PersonDetail } from './types';
-import { LIST, Section, useDirectory, useNum, useViewer, useWords } from './ui';
+import { LIST_FLAT, Section, useDirectory, useNum, useViewer, useWords } from './ui';
 
 const ORDER: HoldingKind[] = ['agent', 'decision', 'approval', 'scope_request', 'share', 'schedule', 'connector', 'library', 'tool', 'scope', 'group', 'api_key'];
 
@@ -120,13 +120,13 @@ function Body({ d, lastAdmin }: { d: PersonDetail; lastAdmin: boolean }) {
 
       {groups.map(([k, xs], i) => (
         <Section key={k} title={w.holding[k][1]} count={xs.length} divider={i > 0}>
-          <ul className={LIST}>
+          <ul className={LIST_FLAT}>
             {xs.map((h) => <Row key={h.id} h={h} value={plan[h.id] ?? null} onChange={(x) => setPlan((s) => ({ ...s, [h.id]: x }))} entries={entries} status={dir.status} />)}
           </ul>
         </Section>
       ))}
 
-      <StickyBar placement="bottom" locale={lang}
+      <StickyBar placement="bottom" locale={lang} className="-mx-s4 w-auto"
         start={<span className="text-label text-fg-secondary tabular-nums">
           {t(`${assigned.length} of ${d.holdings.length} reassigned`, `نُقل ${assigned.length} من ${d.holdings.length}`)}
           {pausing.length > 0 && <> · <StatusText tone="warning">{t(`${pausing.length} agents will pause`, `سيتوقف ${pausing.length} وكلاء مؤقتًا`)}</StatusText></>}
@@ -157,7 +157,7 @@ function Row({ h, value, onChange, entries, status }: { h: Holding; value: strin
   const isAgent = h.kind === 'agent';
   const hint = !value ? (isAgent ? t('Pauses until an owner is named', 'يتوقف مؤقتًا حتى تعيين مالك') : h.kind === 'decision' ? t('Moves to the next approver', 'ينتقل إلى المعتمِد التالي') : t('Left without an owner', 'يبقى دون مالك')) : undefined;
   return (
-    <li className="flex flex-col gap-s3 px-s4 py-s3 min-[720px]:flex-row min-[720px]:items-center">
+    <li className="flex flex-col gap-s3 py-s3 min-[720px]:flex-row min-[720px]:items-center">
       <div className="flex min-w-0 flex-1 items-center gap-s3">
         {isAgent && agent && <Avatar kind="agent" agentId={agent.id} name={bi(agent.name)} size="sm" decorative />}
         <div className="flex min-w-0 flex-col">

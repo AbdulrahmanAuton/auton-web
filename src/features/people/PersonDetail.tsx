@@ -29,7 +29,7 @@ export function PersonDetail() {
   const q = useApi(['people', 'person', id], () => getPerson(id));
   const name = q.data ? bi(q.data.person.name) : '';
   return (
-    <Shell title={name || t('Person', 'شخص')} breadcrumbs={[{ label: t('People', 'الأشخاص'), href: '/admin/people' }, { label: name || undefined, loading: q.isLoading }]}>
+    <Shell title={name || t('Person', 'شخص')} width="reading" breadcrumbs={[{ label: t('People', 'الأشخاص'), href: '/admin/people' }, { label: name || undefined, loading: q.isLoading }]}>
       <Async q={q} what={{ en: 'this person', ar: 'بيانات هذا الشخص' }} skeleton={<><PageHeader title="" loading facts={[{ label: '\u200b', value: '' }, { label: '\u200b\u200b', value: '' }, { label: '\u200b\u200b\u200b', value: '' }]} /><ListSkeleton /></>}>
         {(d) => <PersonBody d={d} />}
       </Async>
