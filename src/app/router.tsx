@@ -20,6 +20,7 @@ function Denied() {
   const t = useT();
   return (
     <Shell title={t('No access', 'لا توجد صلاحية')}>
+      <h1 className="sr-only">{t('No access', 'لا توجد صلاحية')}</h1>
       <ErrorState kind="permission" locale={lang} contact={{ name: t('your Auton admin', 'مسؤول أوتون لديك') }} />
     </Shell>
   );
@@ -36,6 +37,7 @@ function NotFound() {
   const t = useT();
   return (
     <Shell title={t('Not found', 'غير موجود')}>
+      <h1 className="sr-only">{t('Not found', 'غير موجود')}</h1>
       <ErrorState kind="not-found" locale={lang} link={{ label: t('Go to inbox', 'الذهاب إلى الوارد'), href: '/inbox' }} />
     </Shell>
   );
