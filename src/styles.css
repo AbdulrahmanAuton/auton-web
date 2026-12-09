@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "../vendor/auton-design/packages/tokens/dist/tokens.css";
+@import "../vendor/auton-design/packages/tokens/dist/tailwind.css";
+@import "../vendor/auton-design/packages/ui/src/styles.css";
+@source "../vendor/auton-design/packages/ui/src";
+@source "./";

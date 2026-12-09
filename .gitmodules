@@ -1,0 +1,3 @@
+[submodule "vendor/auton-design"]
+	path = vendor/auton-design
+	url = https://github.com/AbdulrahmanAuton/auton-design.git

@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+// Screenshots every `screens` entry of every feature in English and Arabic (light theme, 1440x900),
+// plus each listed state, into captures/<segment>/<flow>/ and writes captures/index.json for the review gallery.
+//   npm run capture                    all screens (needs the dev server: npm run dev)
+//   npm run capture -- --only A2,P4    some flows
+//   --dark  also capture dark theme   --phone  also a 390x844 capture
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const BASE = process.env.BASE || 'http://localhost:5500';
+const args = process.argv.slice(2);
+const only = args.includes('--only') ? args[args.indexOf('--only') + 1].split(',') : null;
+const dark = args.includes('--dark'), phone = args.includes('--phone');
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+const browser = await chromium.launch();
+const ctx0 = await browser.newContext();
+const p0 = await ctx0.newPage();
+await p0.goto(`${BASE}/__screens`);
+await p0.waitForSelector('[data-screens]');
+const screens = (await p0.evaluate(() => window.__SCREENS)).filter((s) => !only || only.includes(s.flow));
+await ctx0.close();
+
+const out = [];
+const variants = [];
+for (const lang of ['en', 'ar']) {
+  variants.push({ lang, theme: 'light', w: 1440, h: 900 });
+  if (dark) variants.push({ lang, theme: 'dark', w: 1440, h: 900 });
+  if (phone) variants.push({ lang, theme: 'light', w: 390, h: 844 });
+}
+let n = 0, failed = 0;
+for (const s of screens) {
+  for (const state of [null, ...(s.states || [])]) {
+    for (const v of variants) {
+      const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+      await ctx.addInitScript(([lang, theme, as]) => {
+        localStorage.setItem('auton-lang', lang); localStorage.setItem('auton-theme', theme);
+        if (as !== 'signed-out') localStorage.setItem('auton-session', JSON.stringify({ personId: as, orgId: 'org_rf' }));
+        else localStorage.removeItem('auton-session');
+      }, [v.lang, v.theme, s.as || 'p_noura']);
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+      const url = `${BASE}${s.path}${state ? (s.path.includes('?') ? '&' : '?') + 'state=' + state : ''}`;
+      const dir = `captures/${s.segment}/${s.flow}`;
+      mkdirSync(dir, { recursive: true });
+      const file = `${dir}/${String(s.order ?? 0).padStart(2, '0')}-${slug(s.title.en)}${state ? '-' + state : ''}-${v.lang}-${v.theme}${v.w < 600 ? '-phone' : ''}.png`;
+      try {
+        await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 });
+        await page.waitForTimeout(state === 'loading' ? 300 : 900);
+        if (s.click) { await page.click(s.click, { timeout: 5000 }); await page.waitForTimeout(700); }
+        await page.screenshot({ path: file });
+        out.push({ ...s, state, lang: v.lang, theme: v.theme, phone: v.w < 600, file, errors });
+        n++;
+      } catch (e) { failed++; console.error(`failed ${url}: ${e.message.split('\n')[0]}`); }
+      await ctx.close();
+    }
+  }
+}
+await browser.close();
+writeFileSync('captures/index.json', JSON.stringify(out, null, 1));
+console.log(`${n} screenshots, ${failed} failed, ${out.filter((o) => o.errors.length).length} with page errors`);

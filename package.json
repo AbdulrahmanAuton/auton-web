@@ -1,0 +1,38 @@
+{
+  "name": "auton-web",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "vendor/auton-design/packages/tokens",
+    "vendor/auton-design/packages/ui"
+  ],
+  "scripts": {
+    "dev": "vite --port 5500",
+    "build": "tsc --noEmit -p . && vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "node vendor/auton-design/lint/cli.mjs src",
+    "check": "npm run typecheck && npm run lint && vite build",
+    "design:update": "git submodule update --remote vendor/auton-design && npm install",
+    "capture": "node scripts/capture.mjs"
+  },
+  "dependencies": {
+    "@auton/tokens": "^0.1.0",
+    "@auton/ui": "^0.1.0",
+    "@tanstack/react-query": "^5.90.0",
+    "lucide-react": "^1.89.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^8.5.3",
+    "radix-ui": "^1.8.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "playwright": "^1.65.2"
+  }
+}
