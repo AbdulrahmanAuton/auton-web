@@ -246,6 +246,13 @@ export const DECISIONS: Decision[] = [
   })),
 ];
 
+// The demo signs in as admins first (Noura, Omar), so they get their own copy of Faisal's open items.
+for (const pid of ['p_noura', 'p_omar']) {
+  for (const d of DECISIONS.filter((x) => x.approverId === 'p_faisal' && true)) {
+    DECISIONS.push({ ...structuredClone(d), id: `${d.id}${pid === 'p_noura' ? 'a' : 'b'}`, approverId: pid });
+  }
+}
+
 /* Runs the person started or follows (M6, S9, S14). */
 export const RUNS: WorkRun[] = [
   {

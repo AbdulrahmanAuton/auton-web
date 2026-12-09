@@ -49,9 +49,11 @@ export function InboxScreen() {
             panel={<div className="h-full overflow-y-auto px-s4 pb-s7 pt-s6"><InboxList split activeId={id} onOpen={(x) => nav(`/inbox/${x}`)} /></div>}
             contentClassName="overflow-y-auto"
           >
-            <div className="mx-auto max-w-[760px] px-s5 pb-s7 pt-s6">
-              {id ? <DecisionView key={id} id={id} layout="sheet" /> : <DecisionPacket status="empty" onDecide={() => {}} locale={lang} />}
-            </div>
+            {id ? (
+              <div className="mx-auto max-w-[760px] px-s5 pb-s7 pt-s6"><DecisionView key={id} id={id} layout="sheet" /></div>
+            ) : (
+              <div className="grid h-full place-items-center px-s5 text-center"><DecisionPacket status="empty" onDecide={() => {}} locale={lang} /></div>
+            )}
           </Resizable>
         </div>
       ) : (
@@ -131,7 +133,7 @@ function InboxList({ activeId, onOpen, split }: { activeId?: string; onOpen: (id
         ]}
       />
       <FilterBar
-        label={t('Filter decisions', 'تصفية القرارات')} locale={lang} density="compact" collapse="auto"
+        label={t('Filter decisions', 'تصفية القرارات')} locale={lang} density="compact" collapse={split ? 'always' : 'auto'}
         search={<SearchField placeholder={t('Search decisions', 'ابحث في القرارات')} value={query} onValueChange={(v) => set('q', v || undefined)} shortcut size="sm" locale={lang} />}
         filters={[
           { id: 'agent', label: t('Agent', 'الوكيل'), multiple: true, options: agents.map((a) => ({ value: a, label: names.agent(a) })) },
